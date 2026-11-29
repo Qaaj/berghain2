@@ -1,4 +1,5 @@
-"""Builds the starter Friedrichshain street (public/assets/tilemaps/fhain.json) from the friedrichshain_street kit.
+"""Builds the starter Friedrichshain street (public/assets/tilemaps/fhain.json) from the friedrichshain_street kit
+(fhain pipeline).
 
 Kept deliberately basic: an Altbau and the U-Bahn stairs on the left, then the Berghain behind a gravel lot,
 a queue barrier, bare trees and a fence running off to the right.
@@ -100,9 +101,3 @@ def build():
         L.put('markers', 'marker_berghain', x, 12)
     L.put('markers', 'marker_smoker', BH + 8, 12)
     return L
-
-
-if __name__ == '__main__':
-    level = build()
-    level.write('fhain')
-    print('fhain: %dx%d tiles' % (level.width, level.height), list(level.layers))

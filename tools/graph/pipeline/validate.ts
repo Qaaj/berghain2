@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { inputsOf, nodeDef } from '../../../src/graph/nodes';
 import { OUTPUT_NODES, OUTPUT_ROOTS, PROVIDER_NODES } from '../../../src/graph/pipeline-nodes';
@@ -60,7 +60,7 @@ function checkPipeline(g: Graph, owners: Map<string, string[]>): Problem[] {
       if (!sock.optional && !g.edges.some((e) => e.to[0] === n.id && e.to[1] === sock.name)) p(`input '${sock.name}' is not connected`, n.id);
     }
 
-    if (n.type === 'source.python' || n.type === 'source.tilesheet') {
+    if (n.type === 'source.python' || n.type === 'source.tilesheet' || n.type === 'source.level') {
       const mod = str('module');
       const fn = str('function');
       const src = pySource(mod);
@@ -76,11 +76,18 @@ function checkPipeline(g: Graph, owners: Map<string, string[]>): Problem[] {
       }
     }
 
-    if (n.type === 'source.file') {
+    if (n.type === 'source.file' || n.type === 'source.text' || n.type === 'source.aseprite' || n.type === 'source.sprite_fusion') {
       const path = str('path');
+      const r = rel(resolve(ROOT, path));
       if (!path || !existsSync(resolve(ROOT, path))) p(`no file at '${path}'`, n.id, 'path');
-      else if (owners.has(rel(resolve(ROOT, path)))) p(`reads '${path}', which a pipeline writes: use that pipeline's nodes instead`, n.id, 'path', 'warning');
+      else if (n.type === 'source.aseprite' && owners.has(r)) p(`'${path}' is an Asset file's aseprite copy, which the pipeline overwrites: draw in a file of its own`, n.id, 'path');
+      else if (owners.has(r)) p(`reads '${path}', which a pipeline writes: use that pipeline's nodes instead`, n.id, 'path', 'warning');
+      if (n.type === 'source.aseprite' && !path.endsWith('.aseprite')) p('path should end in .aseprite', n.id, 'path');
+      if (n.type === 'source.sprite_fusion' && !path.endsWith('.zip')) p('path should be the exported .zip', n.id, 'path');
+      if (r.startsWith('public/assets/')) p(`sources belong outside public/assets/ (e.g. art/source/), so only pipeline outputs ship`, n.id, 'path', 'warning');
     }
+
+    if (n.type === 'source.sprite_fusion' && !str('name')) p('needs a name (the file stem the game loads, e.g. street)', n.id, 'name');
 
     const model = PROVIDER_NODES[n.type];
     if (model) {
@@ -114,6 +121,49 @@ function checkPipeline(g: Graph, owners: Map<string, string[]>): Problem[] {
     if (n.type === 'pick' && typeof n.params.picked === 'number' && (n.params.picked < 0 || !Number.isInteger(n.params.picked))) {
       p('picked must be a whole number >= 0', n.id, 'picked');
     }
+  }
+  return problems;
+}
+
+// --- ownership of the whole asset tree ---------------------------------------------------------------------------
+
+// Every file the game ships (public/assets/, minus the localisation text store the graphs edit) and every tile kit
+// file must be written by some pipeline, so the pipelines are the complete picture of the game's assets (decision
+// 5). Sources sit outside these roots: art/*.aseprite (an Asset file's copy, or read by an Aseprite file node),
+// art/source/ and art/maps/ (read by source nodes; flagged when nothing reads them).
+const OWNED_ROOTS = ['public/assets', 'art/tilesets'];
+const NOT_OWNED = ['public/assets/localisation/'];
+
+function walk(dir: string): string[] {
+  const abs = join(ROOT, dir);
+  if (!existsSync(abs)) return [];
+  return readdirSync(abs, { withFileTypes: true }).flatMap((e) =>
+    e.name.startsWith('.') ? [] : e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`],
+  );
+}
+
+export function unownedFiles(graphs: Graph[]): Problem[] {
+  const written = new Set<string>();
+  const read = new Set<string>();
+  for (const g of graphs) {
+    if (g.kind !== 'pipeline') continue;
+    for (const n of g.nodes) {
+      for (const path of ownedPaths(n.type, n.params)) written.add(path);
+      if (n.type.startsWith('source.') && typeof n.params.path === 'string' && n.params.path) read.add(rel(resolve(ROOT, n.params.path)));
+    }
+  }
+  const problems: Problem[] = [];
+  const p = (message: string, severity: 'error' | 'warning') => problems.push({ graph: 'assets', message, severity });
+  for (const f of OWNED_ROOTS.flatMap(walk)) {
+    if (!written.has(f) && !NOT_OWNED.some((x) => f.startsWith(x))) {
+      p(`${f} has no owning pipeline: give it an output node (source.file → out.asset for a file kept as it is)`, 'error');
+    }
+  }
+  for (const f of walk('art').filter((f) => f.split('/').length === 2 && f.endsWith('.aseprite'))) {
+    if (!written.has(f) && !read.has(f)) p(`${f} is neither an Asset file's aseprite copy nor read by an Aseprite file node`, 'error');
+  }
+  for (const f of [...walk('art/source'), ...walk('art/maps')]) {
+    if (!read.has(f)) p(`${f} is not read by any pipeline`, 'warning');
   }
   return problems;
 }

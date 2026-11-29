@@ -5,6 +5,8 @@ import {
   estimateCost,
   evaluateGraph,
   getNodeOutput,
+  hasLevels,
+  importMap,
   listVariants,
   pin,
   stopWorker,
@@ -56,6 +58,7 @@ checks
 
 pipelines
   run [graph...]          evaluate pipelines (default: all) and write their assets
+      --levels            only the pipelines that build levels (npm run maps)
       --nodes a,b         only these nodes and what they depend on (needs one graph)
       --regenerate a,b    call the provider for these model nodes (costs money; see cost)
       --no-aseprite       skip the .aseprite copies
@@ -66,6 +69,8 @@ pipelines
   variants <graph> <node> list a model node's generated variants and its pin
   pin <graph> <node> <i> [run]     pin variant i (of the latest run, or of run)
   unpin <graph> <node>
+  import-map <level> <map.zip>     copy a Sprite Fusion export to art/maps/<level>.zip, add it to the level's
+                                   pick, pick it and run that pipeline (npm run import-map)
 
 pipeline keys may drop the pipeline: prefix.`;
 
@@ -132,7 +137,8 @@ async function run(args: string[]) {
   const aseprite = bool(args, '--no-aseprite') ? false : undefined;
   const force = bool(args, '--force');
   const quiet = bool(args, '--quiet');
-  const keys = args.length ? args.map(pkey) : loadGraphs().filter((g) => g.kind === 'pipeline').map(graphKey);
+  const levels = bool(args, '--levels');
+  const keys = args.length ? args.map(pkey) : loadGraphs().filter((g) => g.kind === 'pipeline' && (!levels || hasLevels(g))).map(graphKey);
   if (nodes && keys.length !== 1) throw new Error('--nodes needs exactly one graph key');
   if (aseprite === false) console.warn('warning: --no-aseprite, the .aseprite copies are not updated');
   if (regenerate?.length) {
@@ -386,12 +392,19 @@ async function main() {
       if (j) return json(r);
       console.log(`${ICON[r.status]} ${r.id} (${r.type}) ${r.status}${r.error ? `: ${r.error}` : ''}`);
       for (const [s, o] of Object.entries(r.outputs)) {
-        const v = o.images ? ` ${o.images.join(', ')}` : o.text !== undefined ? ` ${JSON.stringify(o.text)}` : o.value !== undefined ? ` ${o.value}` : '';
+        const v = o.type === 'image' && o.images ? ` ${o.images.join(', ')}` : o.text !== undefined ? ` ${JSON.stringify(o.text)}${o.images ? ` (${o.images.join(', ')})` : ''}` : o.value !== undefined ? ` ${o.value}` : '';
         console.log(`  ${s}: ${o.type}${v}`);
       }
       for (const w of r.warnings) console.log(`  warning: ${w}`);
       if (r.status === 'error' || r.status === 'skipped') process.exitCode = 1;
       return;
+    }
+    case 'import-map': {
+      need(args[0], args[1]);
+      const r = importMap(args[0], args[1]);
+      wrote(r.zip);
+      wrote(`content/pipelines/${r.graph.slice('pipeline:'.length)}.graph.json`, `${r.added.length ? `added ${r.added.join(', ')}; ` : ''}${r.pick} picks ${r.node} (${r.picked})`);
+      return run([r.graph]);
     }
     case 'cost': {
       const [k, ...nodes] = args;

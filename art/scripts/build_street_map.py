@@ -1,7 +1,7 @@
-"""Builds the starter Neukölln street (public/assets/tilemaps/street.json) from the tile kit.
+"""Builds the starter Neukölln street (public/assets/tilemaps/street.json) from the tile kit (street pipeline).
 
 It is only a starting point: open art/tilesets/neukoelln_street.png in the Sprite Fusion tilemap editor,
-build your own street with the layer names below, export, and run import_map.py to replace it.
+build your own street with the layer names below, export, and `npm run import-map -- street map.zip` to A/B it.
 
 Layers, bottom to top:  far (scrolls at half speed) | buildings | details | yard (things on the empty lot) |
                         ground (collider) | props (incl. the chain-link fence) |
@@ -220,9 +220,3 @@ def fence(L, x0, w, special=()):
               'fence_post' if dx % 4 == 0 else 'fence_mesh_a', x0 + dx, top)
     for dx, name in dict(special).items():
         L.put('props', name, x0 + dx, top)
-
-
-if __name__ == '__main__':
-    level = build()
-    level.write('street')
-    print('street: %dx%d tiles' % (level.width, level.height), list(level.layers))

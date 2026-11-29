@@ -8,13 +8,13 @@
     "build": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json && npm run graph -- validate && npm run graph -- test && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
-    "import-map": "python3 art/scripts/import_map.py",
+    "import-map": "npm run graph -- import-map",
     "doctor": "bash scripts/check-setup.sh",
     "art": "npm run graph -- run",
     "graph": "tsx tools/graph/cli.ts",
     "graph-mcp": "tsx tools/graph/mcp.ts",
     "graph-mcp-check": "tsx tools/graph/mcp-check.ts",
-    "maps": "python3 art/scripts/build_street_map.py && python3 art/scripts/build_ubahn_map.py && python3 art/scripts/build_spati_map.py && python3 art/scripts/build_dj_map.py && python3 art/scripts/build_fhain_map.py"
+    "maps": "npm run graph -- run --levels"
   },
   "dependencies": {
     "phaser": "^4.2.1"

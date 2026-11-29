@@ -77,12 +77,16 @@ export interface EvalResult {
 
 type Value =
   | { type: 'image'; images: string[]; hashes: string[] } // absolute paths, one per variant
-  | { type: 'text'; text: string }
+  | TextValue
   | { type: 'number'; value: number }
   | { type: 'palette'; colors: string[] };
 
+// A level map travels as text (its Tiled JSON) with a picture of itself and a one-line summary, so the editor can
+// show and pick maps by their look. Neither is part of the value's hash: the text is the content.
+type TextValue = { type: 'text'; text: string; preview?: string; summary?: string };
+
 const valueHash = (v: Value): string =>
-  v.type === 'image' ? sha(v.hashes.join(',')) : sha(canonical(v));
+  v.type === 'image' ? sha(v.hashes.join(',')) : v.type === 'text' ? sha(canonical({ type: 'text', text: v.text })) : sha(canonical(v));
 
 interface Computed {
   outputs: Record<string, Value>;
@@ -91,6 +95,7 @@ interface Computed {
 
 interface Input {
   value?: Value; // merged value of every edge into the socket (images concatenate)
+  values: Value[]; // one per edge, in edge order
   hash: string;
   from: string[];
 }
@@ -191,7 +196,7 @@ async function runNode(ctx: Ctx, node: GraphNode): Promise<NodeResult> {
       const edges = ctx.graph.edges.filter((e) => e.to[0] === node.id && e.to[1] === sock.name);
       if (!edges.length) {
         if (!sock.optional) throw new NodeError(`input '${sock.name}' is not connected`);
-        inputs[sock.name] = { hash: 'none', from: [] };
+        inputs[sock.name] = { hash: 'none', from: [], values: [] };
         continue;
       }
       const vals: Value[] = [];
@@ -207,8 +212,10 @@ async function runNode(ctx: Ctx, node: GraphNode): Promise<NodeResult> {
         comp!.provisional.forEach((p) => provisional.add(p));
         vals.push(v);
       }
-      const merged = mergeValues(vals, sock.name);
-      inputs[sock.name] = { value: merged, hash: valueHash(merged), from: edges.map((e) => e.from[0]) };
+      // A pick chooses among whole edges when they carry text (maps), so it gets them unmerged
+      const merged = node.type === 'pick' && vals.some((v) => v.type !== 'image') ? undefined : mergeValues(vals, sock.name);
+      const hash = merged ? valueHash(merged) : sha(vals.map(valueHash).join(','));
+      inputs[sock.name] = { value: merged, values: vals, hash, from: edges.map((e) => e.from[0]) };
     }
     r.provisional = [...provisional];
     const comp = await HANDLERS[handlerFor(node.type)](ctx, node, inputs, r);
@@ -217,7 +224,8 @@ async function runNode(ctx: Ctx, node: GraphNode): Promise<NodeResult> {
     ctx.values.set(node.id, comp);
     for (const [name, v] of Object.entries(comp.outputs)) {
       r.outputs[name] = info(v);
-      if (v.type === 'image') r.thumbnails.push(...v.images.map(rel));
+      const pics = v.type === 'image' ? v.images : v.type === 'text' && v.preview ? [v.preview] : [];
+      for (const p of pics.map(rel)) if (!r.thumbnails.includes(p)) r.thumbnails.push(p);
     }
   } catch (e) {
     r.status = e instanceof NodeError ? e.status : 'error';
@@ -228,6 +236,7 @@ async function runNode(ctx: Ctx, node: GraphNode): Promise<NodeResult> {
 }
 
 function handlerFor(type: string): string {
+  if (HANDLERS[type]) return type;
   if (type.startsWith('op.')) return 'op';
   if (PROVIDER_NODES[type]) return 'model';
   return type;
@@ -247,7 +256,8 @@ function info(v: Value): OutputInfo {
     case 'image':
       return { type: 'image', images: v.images.map(rel) };
     case 'text':
-      return { type: 'text', text: v.text };
+      // A map shows as its summary and picture; the full JSON is in the file it ships to
+      return { type: 'text', text: v.summary ?? v.text, ...(v.preview ? { images: [rel(v.preview)] } : {}) };
     case 'number':
       return { type: 'number', value: v.value };
     case 'palette':
@@ -297,6 +307,10 @@ function loadCached(key: string): Record<string, Value> | undefined {
       const images = v.files.map((f) => join(dir, f));
       if (!images.every((p) => existsSync(p))) return undefined;
       out[k] = { type: 'image', images, hashes: v.hashes };
+    } else if (v.type === 'text' && v.preview) {
+      const preview = join(dir, v.preview);
+      if (!existsSync(preview)) return undefined;
+      out[k] = { ...v, preview };
     } else out[k] = v;
   }
   return out;
@@ -322,7 +336,12 @@ async function cached(
     const outputs = await make(tmp);
     const m: Manifest = { type: node.type, outputs: {} };
     for (const [k, v] of Object.entries(outputs)) {
-      m.outputs[k] = v.type === 'image' ? { type: 'image', files: v.images.map((p) => p.slice(tmp.length + 1)), hashes: v.hashes } : v;
+      m.outputs[k] =
+        v.type === 'image'
+          ? { type: 'image', files: v.images.map((p) => p.slice(tmp.length + 1)), hashes: v.hashes }
+          : v.type === 'text' && v.preview
+            ? { ...v, preview: v.preview.startsWith(tmp) ? v.preview.slice(tmp.length + 1) : undefined }
+            : v;
     }
     writeFileSync(join(tmp, 'manifest.json'), JSON.stringify(m, null, 1));
     rmSync(final, { recursive: true, force: true });
@@ -335,6 +354,40 @@ async function cached(
 }
 
 const imageValue = (paths: string[]): Value => ({ type: 'image', images: paths, hashes: paths.map(fileHash) });
+
+function isRgbaPng(path: string): boolean {
+  const head = readFileSync(path).subarray(0, 29);
+  // IHDR: bit depth 8, colour type 6 (RGBA), no interlace
+  return head.length === 29 && head.readUInt32BE(12) === 0x49484452 && head[24] === 8 && head[25] === 6 && head[28] === 0;
+}
+
+const optImage = (inp: Input | undefined, name: string): string | undefined => {
+  if (!inp?.value) return undefined;
+  const v = img(inp, name);
+  if (v.images.length !== 1) throw new NodeError(`input '${name}' gets ${v.images.length} variants; put a pick node in front`);
+  return v.images[0];
+};
+
+const optText = (inp: Input | undefined): string | undefined => (inp?.value?.type === 'text' ? inp.value.text : undefined);
+
+interface LevelResult {
+  map: string;
+  catalog: string | null;
+  summary: string;
+}
+
+function levelOutputs(dir: string, res: LevelResult): Record<string, Value> {
+  const preview = join(dir, 'preview.png');
+  const out: Record<string, Value> = {
+    map: { type: 'text', text: res.map, preview, summary: res.summary },
+    preview: imageValue([preview]),
+  };
+  if (res.catalog !== null) {
+    const blocks = Object.keys((JSON.parse(res.catalog) as { blocks: object }).blocks).length;
+    out.catalog = { type: 'text', text: res.catalog, summary: `game catalog: ${blocks} blocks` };
+  }
+  return out;
+}
 
 // --- node behaviour ----------------------------------------------------------------------------------------------
 
@@ -380,9 +433,103 @@ const HANDLERS: Record<string, Handler> = {
     if (!path || !existsSync(abs)) throw new NodeError(`no file at '${path}'`);
     return cached(ctx, node, cacheKey(ctx, node, inputs, fileHash(abs)), r, async (dir) => {
       const out = join(dir, 'image-0.png');
-      // Through Pillow, so palette/greyscale PNGs become plain RGBA like everything else
-      await worker(ctx.scripts).call('image', { kind: 'crop', srcs: [abs], dst: out, params: { mode: 'rect' } });
+      // 8-bit RGBA PNGs are taken as they are, so an Asset file at scale 1 ships the same bytes; anything else goes
+      // through Pillow and becomes plain RGBA like everything else
+      if (isRgbaPng(abs)) copyFileSync(abs, out);
+      else await worker(ctx.scripts).call('image', { kind: 'crop', srcs: [abs], dst: out, params: { mode: 'rect' } });
       return { image: imageValue([out]) };
+    });
+  },
+
+  'source.aseprite': async (ctx, node, inputs, r) => {
+    const path = str(node.params.path);
+    const abs = resolve(ROOT, path);
+    if (!path.endsWith('.aseprite') || !existsSync(abs)) throw new NodeError(`no .aseprite file at '${path}'`);
+    const params = { frame: num(node.params.frame), layer: str(node.params.layer) };
+    return cached(ctx, node, cacheKey(ctx, node, inputs, fileHash(abs)), r, async (dir) => {
+      const out = join(dir, 'image-0.png');
+      await worker(ctx.scripts).call('read_aseprite', { src: abs, out, ...params });
+      return { image: imageValue([out]) };
+    });
+  },
+
+  'source.text': async (_ctx, node, _inputs, r) => {
+    const path = str(node.params.path);
+    const abs = resolve(ROOT, path);
+    if (!path || !existsSync(abs)) throw new NodeError(`no file at '${path}'`);
+    r.status = 'ran';
+    return { outputs: { text: { type: 'text', text: readFileSync(abs, 'utf8') } }, provisional: [] };
+  },
+
+  'source.level': async (ctx, node, inputs, r) => {
+    const module = str(node.params.module);
+    const fn = str(node.params.function);
+    if (!module || !fn) throw new NodeError('module and function are required');
+    const args = parseArgs(node);
+    const kit = optImage(inputs.kit, 'kit');
+    const catalog = optText(inputs.catalog);
+    // Rooms know their props by the id of the node that draws each one
+    const sprites: Record<string, string> = {};
+    const sp = inputs.sprites;
+    sp?.values.forEach((v, i) => {
+      if (v.type !== 'image' || v.images.length !== 1) throw new NodeError(`sprite '${sp.from[i]}' needs exactly one image`);
+      if (sprites[sp.from[i]]) throw new NodeError(`two sprites come from '${sp.from[i]}'`);
+      sprites[sp.from[i]] = v.images[0];
+    });
+    // The ids are part of the content: renaming a prop's node changes the room
+    const salt = canonical(sp?.from ?? []);
+    return cached(ctx, node, cacheKey(ctx, node, inputs, salt), r, async (dir) =>
+      levelOutputs(
+        dir,
+        await worker(ctx.scripts).call<LevelResult>('level', {
+          module,
+          function: fn,
+          args,
+          name: str(node.params.name),
+          kit,
+          catalog,
+          sprites,
+          out_preview: join(dir, 'preview.png'),
+        }),
+      ),
+    );
+  },
+
+  'source.sprite_fusion': async (ctx, node, inputs, r) => {
+    const path = str(node.params.path);
+    const abs = resolve(ROOT, path);
+    if (!path.endsWith('.zip') || !existsSync(abs)) throw new NodeError(`no Sprite Fusion export (.zip) at '${path}'`);
+    const name = str(node.params.name);
+    if (!name) throw new NodeError('name is required (the file stem the game loads, e.g. street)');
+    const kit = img(inputs.kit, 'kit');
+    const catalog = optText(inputs.catalog);
+    if (!catalog) throw new NodeError(`input 'catalog' is not connected`);
+    return cached(ctx, node, cacheKey(ctx, node, inputs, fileHash(abs)), r, async (dir) =>
+      levelOutputs(
+        dir,
+        await worker(ctx.scripts).call<LevelResult>('import_map', {
+          src: abs,
+          name,
+          kit: kit.images[0],
+          catalog,
+          out_preview: join(dir, 'preview.png'),
+        }),
+      ),
+    );
+  },
+
+  'op.tile_guide': async (ctx, node, inputs, r) => {
+    const kit = img(inputs.image, 'image');
+    const catalog = optText(inputs.catalog);
+    if (!catalog) throw new NodeError(`input 'catalog' is not connected`);
+    return cached(ctx, node, cacheKey(ctx, node, inputs), r, async (dir) => {
+      const outs: string[] = [];
+      for (let i = 0; i < kit.images.length; i++) {
+        const out = join(dir, `image-${i}.png`);
+        await worker(ctx.scripts).call('tile_guide', { src: kit.images[i], catalog, out, scale: num(node.params.scale, 3) });
+        outs.push(out);
+      }
+      return { image: imageValue(outs) };
     });
   },
 
@@ -410,12 +557,20 @@ const HANDLERS: Record<string, Handler> = {
   },
 
   pick: async (_ctx, node, inputs, r) => {
-    const v = img(inputs.variants, 'variants');
+    const vals = inputs.variants?.values ?? [];
+    if (!vals.length) throw new NodeError(`input 'variants' is not connected`);
     const idx = inputs.index?.value?.type === 'number' ? inputs.index.value.value : num(node.params.picked);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= v.images.length) {
-      throw new NodeError(`picked ${idx}, but there are ${v.images.length} candidates (0-${v.images.length - 1})`);
-    }
+    const check = (n: number) => {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= n) throw new NodeError(`picked ${idx}, but there are ${n} candidates (0-${n - 1})`);
+    };
     r.status = 'ran';
+    if (vals.every((v) => v.type === 'text')) {
+      check(vals.length);
+      return { outputs: { image: vals[idx] }, provisional: [] };
+    }
+    if (!vals.every((v) => v.type === 'image')) throw new NodeError('candidates must be all images or all texts');
+    const v = img(inputs.variants, 'variants');
+    check(v.images.length);
     return { outputs: { image: { type: 'image', images: [v.images[idx]], hashes: [v.hashes[idx]] } }, provisional: [] };
   },
 
@@ -489,6 +644,7 @@ const HANDLERS: Record<string, Handler> = {
     const res = await worker(ctx.scripts).call<{ changed: boolean }>('write_text', { text: t.text, dst });
     if (res.changed) r.written.push(rel(dst));
     r.status = r.written.length ? 'ran' : 'cached';
+    if (t.preview) r.thumbnails.push(rel(t.preview));
     return { outputs: {}, provisional: [] };
   },
 

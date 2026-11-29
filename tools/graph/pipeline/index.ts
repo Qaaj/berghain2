@@ -4,6 +4,7 @@
 //   evaluateGraph('experiments', { regenerate: ['gen'] })  call the provider for node 'gen' (costs money)
 //   listVariants('experiments', 'gen') / pin('experiments', 'gen', 2)
 //   estimateCost('experiments', ['gen'])                   before asking the user to confirm a Generate
+//   importMap('street', '~/Downloads/map.zip')              wire a Sprite Fusion export into the street's pick
 //
 // Call stopWorker() when done so the Python worker exits and Node can too.
 
@@ -28,8 +29,9 @@ export {
   type VariantList,
   type VariantRun,
 } from './evaluate';
-export { pipelineValidator } from './validate';
+export { pipelineValidator, unownedFiles } from './validate';
 export { stopWorker } from './worker';
+export { hasLevels, importMap, type ImportResult } from './levels';
 
 import { evaluateGraph, type NodeResult } from './evaluate';
 

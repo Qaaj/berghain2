@@ -1,22 +1,21 @@
-"""Imports a map exported from the Sprite Fusion tilemap editor into the game.
+"""Reads a map exported from the Sprite Fusion tilemap editor, for the pipeline's source.sprite_fusion node.
 
-    python3 art/scripts/import_map.py <street|ubahn> <map.zip | folder with map.json + spritesheet.png>
+    npm run import-map -- <level> <map.zip>     copies the zip to art/maps/<level>.zip and wires it in
 
 Works with the Phaser/TMX-style Tiled JSON export and with Sprite Fusion's own JSON export. Tiles are matched
-to the master tileset (art/tilesets/*.png) by their pixels, so tile ids may differ in the export and it
-still lands right. Layers keep their names and their `collider` flag.
+to the master tileset (the tile kit wired into the node) by their pixels, so tile ids may differ in the export
+and it still lands right. Layers keep their names and their `collider` flag.
 """
 import json
 import os
-import sys
+import shutil
 import tempfile
 import zipfile
 
 from PIL import Image
 
-from tilemaplib import is_blank, load_kit, tile_images, tile_key, write_level
+from tilemaplib import is_blank, tile_images, tile_key
 
-KIT_FOR = {'street': 'neukoelln_street', 'ubahn': 'ubahn_station'}
 FLIP_MASK = 0x1FFFFFFF
 
 
@@ -24,7 +23,7 @@ def find(folder, name):
     for root, _, files in os.walk(folder):
         if name in files:
             return os.path.join(root, name)
-    raise SystemExit('%s not found in %s' % (name, folder))
+    raise ValueError('%s not found in the export' % name)
 
 
 def collider_flag(layer):
@@ -58,9 +57,8 @@ def read_export(map_json, sheet_img):
     return w, h, t, layers
 
 
-def main(name, source):
-    kit = KIT_FOR[name]
-    master, catalog = load_kit(kit)
+def import_export(source, master, catalog):
+    """Canonical (width, height, layers) of the export at `source` (a .zip or a folder), in the kit's tile ids."""
     mt = catalog['tile']
     by_key = {}
     for i, img in enumerate(tile_images(master, mt)):
@@ -68,15 +66,19 @@ def main(name, source):
             by_key.setdefault(tile_key(img), i)
 
     tmp = None
-    if source.endswith('.zip'):
-        tmp = tempfile.mkdtemp()
-        zipfile.ZipFile(source).extractall(tmp)
-        source = tmp
-    map_json = json.load(open(find(source, 'map.json')))
-    sheet = Image.open(find(source, 'spritesheet.png')).convert('RGBA')
+    try:
+        if source.endswith('.zip'):
+            tmp = tempfile.mkdtemp()
+            zipfile.ZipFile(source).extractall(tmp)
+            source = tmp
+        map_json = json.load(open(find(source, 'map.json')))
+        sheet = Image.open(find(source, 'spritesheet.png')).convert('RGBA')
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
     width, height, t, layers = read_export(map_json, sheet)
     if t != mt:
-        raise SystemExit('tile size in the export is %d, the kit uses %d' % (t, mt))
+        raise ValueError('tile size in the export is %d, the kit uses %d' % (t, mt))
     exported = tile_images(sheet, t)
 
     remap, missing = {}, set()
@@ -94,14 +96,6 @@ def main(name, source):
             data[y * width + x] = cid
         out_layers.append({'name': lname, 'collider': collider, 'data': data})
     if missing:
-        raise SystemExit('%d tile(s) in the export are not in the master tileset (ids %s). Did you edit the '
-                         'tileset image? Re-import the original from art/tilesets/.' % (len(missing), sorted(missing)[:10]))
-    path = write_level(name, kit, width, height, out_layers)
-    print('imported %s: %dx%d tiles, layers: %s' % (path, width, height,
-          ', '.join('%s%s' % (l['name'], '*' if l['collider'] else '') for l in out_layers)))
-
-
-if __name__ == '__main__':
-    if len(sys.argv) != 3 or sys.argv[1] not in KIT_FOR:
-        raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+        raise ValueError('%d tile(s) in the export are not in the tile kit (ids %s). Did you edit the tileset '
+                         'image? Re-import the original from art/tilesets/.' % (len(missing), sorted(missing)[:10]))
+    return width, height, out_layers

@@ -1,4 +1,5 @@
-"""Builds the starter U-Bahn station (public/assets/tilemaps/ubahn.json) from the station tile kit.
+"""Builds the starter U-Bahn stations (public/assets/tilemaps/ubahn.json, ubahn_fhain.json) from the station tile kits
+(ubahn pipeline).
 
 Layers, bottom to top:  wall | details | tracks | ground (collider) | props | markers (hidden) | front
 Marker tiles: P player start, E stairs up to the street, T where the train's nose stops (the train drives in
@@ -146,11 +147,3 @@ def build_fhain():
     L.put('markers', 'marker_exit', 61, 12)
     return L
 
-
-if __name__ == '__main__':
-    level = build()
-    level.write('ubahn')
-    print('ubahn: %dx%d tiles' % (level.width, level.height), list(level.layers))
-    level = build_fhain()
-    level.write('ubahn_fhain')
-    print('ubahn_fhain: %dx%d tiles' % (level.width, level.height), list(level.layers))

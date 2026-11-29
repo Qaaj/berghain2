@@ -10,7 +10,7 @@ import { formatSim } from '../../src/graph/simulate';
 import type { FlowState } from '../../src/graph/types';
 import { ROOT } from './io';
 import * as ops from './ops';
-import { estimateCost, evaluateGraph, getNodeOutput, listVariants, pin, stopWorker, unpin, type EvalResult, type NodeResult } from './pipeline';
+import { estimateCost, evaluateGraph, getNodeOutput, importMap, listVariants, pin, stopWorker, unpin, type EvalResult, type NodeResult } from './pipeline';
 
 // The content graphs as MCP tools (docs/content-graphs.md, decision 6): the same operations as the editor and
 // `npm run graph`, over tools/graph/ops.ts and the pipeline evaluator. Registered in .mcp.json, so Claude Code offers
@@ -277,6 +277,17 @@ tool(
     force: z.boolean().optional().describe('ignore the cache and rewrite every output'),
   },
   async ({ graph, nodes, aseprite, force }) => reply(json(evalSummary(await evaluateGraph(pkey(graph), { nodes, aseprite, force })))),
+);
+
+tool(
+  'import_map',
+  "Bring in a map exported from the Sprite Fusion tilemap editor (map.zip): copies it to art/maps/<level>.zip, adds a source.sprite_fusion node next to the level's built layout in its pick, picks it and runs that pipeline. Pick 0 again to go back to the built layout.",
+  { level: z.string().describe('tile level file stem: street, fhain, ubahn or ubahn_fhain'), zip: z.string().describe('path to the exported .zip') },
+  async ({ level, zip }) => {
+    const r = importMap(level, zip);
+    const res = await evaluateGraph(r.graph);
+    return reply(json({ ...r, ...evalSummary(res) }), ...images(res.nodes[r.node]?.thumbnails ?? [], 1));
+  },
 );
 
 tool('estimate_cost', 'Estimate what regenerating model nodes (default: all in the graph) would cost in USD. Free, needs no keys.', { graph, nodes: z.array(z.string()).optional() }, async ({ graph, nodes }) =>

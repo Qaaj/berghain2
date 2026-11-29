@@ -1,8 +1,10 @@
 """Level files for the game, from the tileset catalog or from a Sprite Fusion export.
 
 The game loads 48px-tile Tiled JSON (art is drawn at 16px and scaled 3x, like all sprites). This module
-writes that format from canonical layers, and `import_map.py` uses it to convert what the editor exports.
-A layer is {'name', 'collider', 'data'} where data is width*height canonical tile ids (-1 = empty).
+turns canonical layers into that format (`level_doc`), and `import_map.py` uses it to convert what the editor
+exports. A layer is {'name', 'collider', 'data'} where data is width*height canonical tile ids (-1 = empty).
+The pipeline worker (source.level / source.sprite_fusion nodes) calls the builders with the tile kit that is
+connected in the graph (`use_kit`), so a level always matches the kit it was built from.
 """
 import hashlib
 import json
@@ -12,17 +14,22 @@ from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 KITS = os.path.join(ROOT, 'art', 'tilesets')
-OUT = os.path.join(ROOT, 'public', 'assets', 'tilemaps')
 SCALE = 3
 
+_kit = None  # (sheet, catalog) set by use_kit: the kit wired into the level node
 
-def kit_paths(kit):
-    return os.path.join(KITS, kit + '.png'), os.path.join(KITS, kit + '.json')
+
+def use_kit(sheet, catalog):
+    """Make every load_kit() return this kit (None goes back to reading art/tilesets/)."""
+    global _kit
+    _kit = (sheet, catalog) if sheet is not None else None
 
 
 def load_kit(kit):
-    png, js = kit_paths(kit)
-    return Image.open(png).convert('RGBA'), json.load(open(js))
+    if _kit:
+        return _kit
+    return (Image.open(os.path.join(KITS, kit + '.png')).convert('RGBA'),
+            json.load(open(os.path.join(KITS, kit + '.json'))))
 
 
 def tile_images(sheet, tile):
@@ -73,22 +80,25 @@ class Level:
                 n = variants[(x + dx + dy * 7) % len(variants)] if variants else name
                 self.set(layer, x + dx, y + dy, id_of(self.catalog, n))
 
-    def write(self, out_name):
-        write_level(out_name, self.kit, self.width, self.height, list(self.layers.values()))
+    def doc(self, name):
+        return level_doc(name, self.kit, self.width, self.height, list(self.layers.values()))
 
 
 def prop_list(layer):
     return [{'name': 'collider', 'type': 'bool', 'value': bool(layer.get('collider'))}]
 
 
-def write_level(out_name, kit, width, height, layers):
+def game_catalog(catalog):
+    """What the game reads as tilemaps/<name>_catalog.json: block ids and sizes, for spawning by block name."""
+    return {'blocks': {n: {'id': b['id'], 'w': b['w'], 'h': b['h']} for n, b in catalog['blocks'].items()}}
+
+
+def level_doc(out_name, kit, width, height, layers):
+    """The Tiled JSON the game loads as tilemaps/<out_name>.json. Its tileset is <out_name>_sheet.png, the kit at 3x
+    (written by the pipeline's out.asset node)."""
     sheet, catalog = load_kit(kit)
     tile = catalog['tile']
-    os.makedirs(OUT, exist_ok=True)
-    big = sheet.resize((sheet.width * SCALE, sheet.height * SCALE), Image.NEAREST)
-    big.save(os.path.join(OUT, out_name + '_sheet.png'))
-    with open(os.path.join(OUT, out_name + '_catalog.json'), 'w') as f:
-        json.dump({'blocks': {n: {'id': b['id'], 'w': b['w'], 'h': b['h']} for n, b in catalog['blocks'].items()}}, f)
+    bw, bh = sheet.width * SCALE, sheet.height * SCALE
     out_layers = []
     for i, ly in enumerate(layers):
         out_layers.append({
@@ -102,11 +112,21 @@ def write_level(out_name, kit, width, height, layers):
         'tilewidth': tile * SCALE, 'tileheight': tile * SCALE, 'nextlayerid': len(out_layers) + 1,
         'nextobjectid': 1, 'properties': [], 'layers': out_layers,
         'tilesets': [{'firstgid': 1, 'name': out_name, 'image': out_name + '_sheet.png',
-                      'imagewidth': big.width, 'imageheight': big.height, 'tilewidth': tile * SCALE,
+                      'imagewidth': bw, 'imageheight': bh, 'tilewidth': tile * SCALE,
                       'tileheight': tile * SCALE, 'margin': 0, 'spacing': 0,
                       'columns': sheet.width // tile, 'tilecount': (sheet.width // tile) * (sheet.height // tile)}],
     }
-    path = os.path.join(OUT, out_name + '.json')
-    with open(path, 'w') as f:
-        json.dump(doc, f)
-    return path
+    return doc
+
+
+def render(layers, width, height, sheet, tile, skip=('markers',)):
+    """A native-size picture of the level (every tile layer but the hidden markers), for the editor's preview."""
+    tiles = tile_images(sheet, tile)
+    out = Image.new('RGBA', (width * tile, height * tile), (26, 22, 30, 255))
+    for ly in layers:
+        if any(ly['name'].startswith(s) for s in skip):
+            continue
+        for i, t in enumerate(ly['data']):
+            if 0 <= t < len(tiles):
+                out.alpha_composite(tiles[t], ((i % width) * tile, (i // width) * tile))
+    return out

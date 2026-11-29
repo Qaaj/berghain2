@@ -1,11 +1,10 @@
-"""Generates public/assets/tilemaps/dj.json: the record shop on the far end of the street.
+"""The record shop on the far end of the street (public/assets/tilemaps/dj.json), built by the dj pipeline.
 
 Same 16x10 room as the Späti (see interiorlib.py), laid out in pixels. The DJ plays behind a booth
 against the back wall, flanked by PA speakers; record bins fill the floor, a listening station sits
 on the right and a worn sofa in the corner by the door.
-Run:  python3 art/scripts/build_dj_map.py
 """
-from interiorlib import FLOOR_TOP, build
+from interiorlib import FLOOR_TOP, room
 
 # (sprite, foot x, foot y, solid footprint height or 0, kind)
 PROPS = [
@@ -41,5 +40,5 @@ INTERACTS = [
 ]
 
 
-if __name__ == '__main__':
-    build('dj', 'dj_tiles', 'dj', PROPS, EXTRA_SOLIDS, INTERACTS)
+def build():
+    return room('dj_tiles', 'dj', PROPS, EXTRA_SOLIDS, INTERACTS)

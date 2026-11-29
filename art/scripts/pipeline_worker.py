@@ -1,7 +1,8 @@
 """Long-lived worker for the asset pipeline evaluator (tools/graph/pipeline/).
 
-TypeScript orchestrates; this process does the pixel work: it calls the drawing functions in art/scripts/*_art.py,
-runs the image ops with Pillow, writes the shipped PNGs and pushes editable copies into Aseprite through pixel-mcp.
+TypeScript orchestrates; this process does the pixel work: it calls the drawing functions in art/scripts/*_art.py
+and the level builders in build_*_map.py, reads hand-drawn .aseprite files and Sprite Fusion exports, runs the image
+ops with Pillow, writes the shipped files and pushes editable copies into Aseprite through pixel-mcp.
 
 Protocol: one JSON object per line on stdin, {"id", "op", ...args}; one reply per line on stdout,
 {"id", "ok": true, "result"} or {"id", "ok": false, "error"}. Anything the drawing code prints goes to stderr.
@@ -9,7 +10,10 @@ Protocol: one JSON object per line on stdin, {"id", "op", ...args}; one reply pe
 import importlib
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import traceback
 
 from PIL import Image
@@ -85,6 +89,125 @@ def op_draw(module, function, out, args=None, kwargs=None):
         raise ValueError('%s.%s() returned %s, expected a Sprite, TileSheet or PIL image' % (module, function, type(res).__name__))
     save(img, out)
     return {'width': img.width, 'height': img.height, 'catalog': catalog}
+
+
+def aseprite_binary():
+    """Aseprite as configured for pixel-mcp (npm run doctor), or $ASEPRITE; None when it isn't set up."""
+    path = os.environ.get('ASEPRITE')
+    if not path:
+        try:
+            path = json.load(open(os.path.expanduser('~/.config/pixel-mcp/config.json'))).get('aseprite_path')
+        except (OSError, ValueError):
+            path = None
+    return path if path and os.path.exists(path) else None
+
+
+def op_read_aseprite(src, out, frame=0, layer=''):
+    """Flatten one frame of a hand-drawn .aseprite (read-only) to a PNG: with the Aseprite CLI when it is set up,
+    else with aseprite_file.py, which reads the subset of the format the repo uses."""
+    frame = int(frame or 0)
+    ase = aseprite_binary()
+    if ase:
+        tmp = tempfile.mkdtemp()
+        try:
+            png = os.path.join(tmp, 'out.png')
+            cmd = [ase, '-b'] + (['--layer', layer] if layer else []) + ['--frame-range', '%d,%d' % (frame, frame), src,
+                                                                        '--save-as', png]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+            if res.returncode or not os.path.exists(png):
+                raise RuntimeError('aseprite could not export %s: %s' % (src, (res.stderr or res.stdout).strip()))
+            img = load(png)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        via = 'aseprite'
+    else:
+        from aseprite_file import read
+        img = read(src, frame, layer)
+        via = 'reader'
+    save(img, out)
+    return {'width': img.width, 'height': img.height, 'via': via}
+
+
+# ------------------------------------------------------------------ levels
+
+def tile_summary(name, doc):
+    layers = [ly for ly in doc['layers'] if ly['type'] == 'tilelayer']
+    names = ', '.join(ly['name'] + ('*' if any(p['name'] == 'collider' and p['value'] for p in ly.get('properties', []))
+                                    else '') for ly in layers)
+    markers = sum(1 for ly in layers if ly['name'].startswith('markers') for t in ly['data'] if t)
+    return '%s: %d×%d tiles · %s · %d marker tiles' % (name, doc['width'], doc['height'], names, markers)
+
+
+def room_summary(doc):
+    count = {}
+    for ly in doc['layers']:
+        for o in ly.get('objects', []):
+            k = o['properties'].get('type', '?')
+            count[k] = count.get(k, 0) + 1
+    return 'room %d×%d tiles · %s' % (doc['width'], doc['height'], ', '.join('%d %s' % (n, k) for k, n in count.items()))
+
+
+def finish_level(doc, name, preview, out_preview, catalog=None):
+    from tilemaplib import game_catalog
+    save(preview, out_preview)
+    return {
+        'map': json.dumps(doc),  # the same bytes json.dump wrote when the builders wrote their own files
+        'catalog': json.dumps(game_catalog(catalog)) if catalog else None,
+        'summary': tile_summary(name, doc) if catalog else room_summary(doc),
+    }
+
+
+def op_level(module, function, out_preview, name='', args=None, kit=None, catalog=None, sprites=None):
+    """Call a level builder with the wired-in kit (and props, for rooms). A tilemaplib.Level becomes a tile level
+    named `name`; a dict is a finished room document (interiorlib.room)."""
+    import interiorlib
+    import tilemaplib
+    from tilemaplib import Level, render
+    kit_img = load(kit) if kit else None
+    cat = json.loads(catalog) if catalog else None
+    tilemaplib.use_kit(kit_img if cat else None, cat)
+    interiorlib.use_sprites({k: load(v) for k, v in (sprites or {}).items()}, kit_img)
+    try:
+        mod = importlib.import_module(module)
+        fn = getattr(mod, function, None)
+        if not callable(fn):
+            raise ValueError('%s.py has no function %s()' % (module, function))
+        res = fn(*(args or []))
+        if isinstance(res, Level):
+            if not cat:
+                raise ValueError('%s.%s() builds a tile level: connect the tile kit (image and catalog)' % (module, function))
+            if not name:
+                raise ValueError('a tile level needs a name (the file stem, e.g. street)')
+            doc = res.doc(name)
+            return finish_level(doc, name, render(list(res.layers.values()), res.width, res.height, kit_img, cat['tile']),
+                                out_preview, cat)
+        if isinstance(res, dict):
+            return finish_level(res, name, interiorlib.render(res), out_preview)
+        raise ValueError('%s.%s() returned %s, expected a tilemaplib.Level or a room dict' % (module, function, type(res).__name__))
+    finally:
+        tilemaplib.use_kit(None, None)
+        interiorlib.use_sprites({}, None)
+
+
+def op_import_map(src, name, kit, catalog, out_preview):
+    """A Sprite Fusion export (zip), matched tile by tile against the wired-in kit."""
+    import tilemaplib
+    from import_map import import_export
+    kit_img, cat = load(kit), json.loads(catalog)
+    width, height, layers = import_export(src, kit_img, cat)
+    tilemaplib.use_kit(kit_img, cat)
+    try:
+        doc = tilemaplib.level_doc(name, None, width, height, layers)
+    finally:
+        tilemaplib.use_kit(None, None)
+    return finish_level(doc, name, tilemaplib.render(layers, width, height, kit_img, cat['tile']), out_preview, cat)
+
+
+def op_tile_guide(src, catalog, out, scale=3):
+    from tile_guide import guide
+    img = guide(load(src), json.loads(catalog), int(scale or 3))
+    save(img, out)
+    return {'width': img.width, 'height': img.height}
 
 
 def op_palette():
@@ -280,7 +403,8 @@ def compose(layers, x=0, y=0, **_):
 # ------------------------------------------------------------------ outputs
 
 def op_write(src, dst, scale_by=1):
-    """Write the shipped PNG, unless the file already holds exactly these pixels (keeps git quiet)."""
+    """Write the shipped PNG, unless the file already holds exactly these pixels (keeps git quiet). At scale 1 the
+    source bytes are copied as they are, so a carried-over file (source.file) ships byte for byte."""
     img = scale(load(src), scale_by)
     if os.path.exists(dst):
         try:
@@ -288,15 +412,19 @@ def op_write(src, dst, scale_by=1):
                 return {'changed': False, 'width': img.width, 'height': img.height}
         except OSError:
             pass
-    save(img, dst)
+    if int(scale_by) == 1:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+    else:
+        save(img, dst)
     return {'changed': True, 'width': img.width, 'height': img.height}
 
 
 def op_write_text(text, dst):
-    if os.path.exists(dst) and open(dst).read() == text:
+    if os.path.exists(dst) and open(dst, encoding='utf8', newline='').read() == text:
         return {'changed': False}
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with open(dst, 'w') as f:
+    with open(dst, 'w', encoding='utf8', newline='') as f:
         f.write(text)
     return {'changed': True}
 
@@ -334,6 +462,10 @@ def op_aseprite(src, dst):
 
 OPS = {
     'draw': op_draw,
+    'read_aseprite': op_read_aseprite,
+    'level': op_level,
+    'import_map': op_import_map,
+    'tile_guide': op_tile_guide,
     'palette': op_palette,
     'info': op_info,
     'image': op_image,

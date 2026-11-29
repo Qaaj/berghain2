@@ -1,10 +1,9 @@
-"""Generates public/assets/tilemaps/building.json: the compact Späti interior.
+"""The compact Späti interior (public/assets/tilemaps/building.json), built by the spati pipeline (npm run maps).
 
 Everything is laid out in pixels (a 16x10 room of 48px tiles = 768x480, see interiorlib.py). Props are
 placed by their foot position; collision rects come from each prop's footprint.
-Run:  python3 art/scripts/build_spati_map.py
 """
-from interiorlib import FLOOR_TOP, build
+from interiorlib import FLOOR_TOP, room
 
 # (sprite, foot x, foot y, solid footprint height or 0, kind)
 PROPS = [
@@ -30,7 +29,6 @@ PROPS = [
 ]
 
 TEXTURE = {'fridge': 'spati_fridge'}
-PROP_DIR = {'fridge': 'building/inside/spati_fridge.png'}
 
 EXTRA_SOLIDS = [
     ('counter', 516, FLOOR_TOP, 204, 238 - FLOOR_TOP),
@@ -52,6 +50,5 @@ PICKUPS = [
 ]
 
 
-if __name__ == '__main__':
-    build('building', 'spati_tiles', 'spati', PROPS, EXTRA_SOLIDS, INTERACTS, PICKUPS,
-          texture=TEXTURE, prop_dir=PROP_DIR)
+def build():
+    return room('spati_tiles', 'spati', PROPS, EXTRA_SOLIDS, INTERACTS, PICKUPS, texture=TEXTURE)
