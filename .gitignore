@@ -5,3 +5,4 @@ dist/
 # content graphs
 .graph-cache/
 .env.local
+__pycache__/
