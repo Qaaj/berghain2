@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json && npm run graph -- validate && npm run graph -- test && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "import-map": "python3 art/scripts/import_map.py",

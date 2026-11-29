@@ -1,0 +1,10 @@
+{
+  "name": "Too broke for a bag: the dealer's broke line, nothing sold",
+  "state": { "chapter": 1, "money": 500 },
+  "steps": ["talk dealer: what, weed, buy, discount, no"],
+  "expect": {
+    "money": 500,
+    "inventory": [],
+    "flags": ["dealer.met", "dealer.asked_discount"]
+  }
+}

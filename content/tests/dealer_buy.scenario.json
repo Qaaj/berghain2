@@ -1,0 +1,10 @@
+{
+  "name": "Buying a bag from the dealer makes you a regular",
+  "state": { "chapter": 1, "money": 1200 },
+  "steps": ["talk dealer: what, weed, buy, no", "talk dealer: what, nothing"],
+  "expect": {
+    "money": 200,
+    "inventory": ["weed"],
+    "flags": ["dealer.met", "dealer.customer"]
+  }
+}

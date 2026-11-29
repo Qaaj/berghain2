@@ -1,0 +1,19 @@
+{
+  "name": "Jule fronts a tenner, the dealer sells a bag, Jule tips a fiver",
+  "state": { "chapter": 1 },
+  "steps": [
+    "boot",
+    "talk jule: sure, deal, take",
+    "expect at(jule_errand, asked) && money == price(weed)",
+    "talk jule: notyet",
+    "talk dealer: what, weed, buy, no",
+    "talk jule: give",
+    "talk jule"
+  ],
+  "expect": {
+    "money": 500,
+    "inventory": [],
+    "flags": ["jule.met", "dealer.met", "dealer.customer"],
+    "missions": { "story": "chapter1", "jule_errand": "done" }
+  }
+}

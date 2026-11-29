@@ -1,0 +1,10 @@
+{
+  "name": "Spending Jule's tenner elsewhere: she notices, the errand stays open",
+  "state": { "chapter": 1 },
+  "steps": ["boot", "talk jule: sure, deal, take", "charge 1000", "talk jule: spent"],
+  "expect": {
+    "money": 0,
+    "inventory": [],
+    "missions": { "jule_errand": "asked" }
+  }
+}

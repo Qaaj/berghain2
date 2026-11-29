@@ -1,0 +1,11 @@
+{
+  "name": "Arriving with weed: Jule buys it outright and the errand is done in one go",
+  "state": { "chapter": 1, "inventory": ["weed"] },
+  "steps": ["boot", "talk jule: sure, have", "expect done(jule_errand)"],
+  "expect": {
+    "money": 1500,
+    "inventory": [],
+    "flags": ["jule.met"],
+    "missions": { "story": "chapter1", "jule_errand": "done" }
+  }
+}

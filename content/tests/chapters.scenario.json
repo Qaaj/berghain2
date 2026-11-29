@@ -1,0 +1,17 @@
+{
+  "name": "Chapters 1 to 3: cigarettes, then a Pfand bottle",
+  "steps": [
+    "boot",
+    "expect chapter == 1",
+    "emit pfand.returned",
+    "expect chapter == 1",
+    "give cigarettes",
+    "expect chapter == 2 && at(story, chapter2)",
+    "emit pfand.returned"
+  ],
+  "expect": {
+    "chapter": 3,
+    "inventory": ["cigarettes"],
+    "missions": { "story": "done" }
+  }
+}
