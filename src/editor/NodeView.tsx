@@ -204,6 +204,7 @@ function ListParam({ node, p, kind, graphId }: { node: GraphNode; p: ParamDef; k
   const lang = useEditor((s) => s.lang);
   useEditor((s) => s.loc); // re-render on text changes
   const linked = useLinkedSockets(node.id);
+  const outs = outputsOf(node);
   const noun = p.name === 'branches' ? 'branch' : p.name.replace(/s$/, '');
   // Fields the user just added but hasn't typed into yet (an empty string isn't stored in the graph)
   const [added, setAdded] = useState<Set<string>>(() => new Set());
@@ -243,7 +244,7 @@ function ListParam({ node, p, kind, graphId }: { node: GraphNode; p: ParamDef; k
                 onDown={i < rows.length - 1 ? () => moveRow(node, p, i, 1) : undefined}
                 onRemove={() => removeRow(node, p, i)}
               />
-              {sock && <Sock s={{ name: sock, type: 'flow' }} side="out" />}
+              {sock && <Sock s={outs.find((o) => o.name === sock) ?? { name: sock, type: 'any' }} side="out" />}
             </div>
             {shown.map((f) =>
               EXPR_TYPES.has(f.type) ? (

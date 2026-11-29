@@ -165,6 +165,7 @@ export function ExprField({
           className="inset mono"
           spellCheck={false}
           value={value}
+          title={value.length > 30 ? value : undefined}
           placeholder={placeholder ?? (type === 'effects' ? 'give(item); set(flag)' : type === 'event' ? 'event.id' : type === 'number-expr' ? 'price(item)' : 'has(item)')}
           onChange={(e) => {
             setDismissed(false);

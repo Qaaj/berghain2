@@ -3,6 +3,7 @@ import '@xyflow/react/dist/base.css';
 import './editor.css';
 import { App } from './App';
 import * as store from './store';
+import { registerNodeTypes } from '../graph/nodes';
 import { boot, externalChange } from './store';
 
 // The content graph editor (docs/content-graphs.md). Dev only: served by the game's Vite dev server at /editor and
@@ -17,7 +18,7 @@ if (import.meta.hot) {
 }
 
 // For scripted checks in a browser (like `game` / `playerState` on the game page)
-(window as unknown as { editor: typeof store }).editor = store;
+(window as unknown as { editor: unknown }).editor = { ...store, registerNodeTypes };
 
 createRoot(document.getElementById('root')!).render(<App />);
 void boot();

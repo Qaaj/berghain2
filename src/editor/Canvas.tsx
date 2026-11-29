@@ -199,7 +199,7 @@ function ZoomControls() {
       <button title="Zoom out" onClick={() => rf.zoomOut({ duration: 150 })}>
         −
       </button>
-      <button title="Fit graph (F)" onClick={() => rf.fitView({ duration: 250, padding: 0.15 })}>
+      <button title="Fit graph (F)" onClick={() => rf.fitView({ duration: 250, padding: 0.15, maxZoom: 1.2 })}>
         <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden>
           <path d="M1 1v10M13 1v10" stroke="currentColor" strokeWidth="1.4" />
           <rect x="4.5" y="3.5" width="5" height="5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />

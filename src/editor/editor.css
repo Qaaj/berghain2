@@ -522,7 +522,7 @@ kbd {
 }
 .field-label {
   color: var(--muted);
-  width: 38px;
+  min-width: 38px;
   flex: none;
 }
 .inset {
@@ -761,7 +761,7 @@ textarea.inset {
   flex: 1;
 }
 .row .field-label {
-  width: 32px;
+  min-width: 32px;
   padding-left: 2px;
 }
 .row .diag {
