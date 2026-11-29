@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "id": "inspect",
+  "kind": "pipeline",
+  "title": "Inspect close-ups",
+  "notes": "Close-ups for the Inspect overlay. Drawn by art/scripts/inspect_art.py.",
+  "nodes": [
+    {
+      "id": "container",
+      "type": "source.python",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "inspect_art",
+        "function": "container"
+      }
+    },
+    {
+      "id": "container_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "public/assets/inspect/container.png",
+        "scale": 3,
+        "aseprite": "art/inspect_container.aseprite"
+      }
+    },
+    {
+      "id": "container_bottle",
+      "type": "source.python",
+      "pos": [
+        0,
+        150
+      ],
+      "params": {
+        "module": "inspect_art",
+        "function": "container_bottle"
+      }
+    },
+    {
+      "id": "container_bottle_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        150
+      ],
+      "params": {
+        "path": "public/assets/inspect/container_bottle.png",
+        "scale": 3,
+        "aseprite": "art/inspect_container_bottle.aseprite"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "container",
+        "image"
+      ],
+      "to": [
+        "container_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "container_bottle",
+        "image"
+      ],
+      "to": [
+        "container_bottle_png",
+        "image"
+      ]
+    }
+  ]
+}

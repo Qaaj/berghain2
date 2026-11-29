@@ -1,0 +1,641 @@
+{
+  "version": 1,
+  "id": "spati",
+  "kind": "pipeline",
+  "title": "Späti interior",
+  "notes": "Interior floor/wall tiles and props (placed by foot position in the map builder). Drawn by art/scripts/spati_art.py.",
+  "nodes": [
+    {
+      "id": "tiles",
+      "type": "source.python",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "tiles"
+      }
+    },
+    {
+      "id": "tiles_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "public/assets/building/spati/spati_tiles.png",
+        "scale": 3,
+        "aseprite": "art/spati_tiles.aseprite"
+      }
+    },
+    {
+      "id": "counter",
+      "type": "source.python",
+      "pos": [
+        0,
+        150
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "counter"
+      }
+    },
+    {
+      "id": "counter_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        150
+      ],
+      "params": {
+        "path": "public/assets/building/spati/counter.png",
+        "scale": 3,
+        "aseprite": "art/spati_counter.aseprite"
+      }
+    },
+    {
+      "id": "shopkeeper",
+      "type": "source.python",
+      "pos": [
+        0,
+        300
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "shopkeeper"
+      }
+    },
+    {
+      "id": "shopkeeper_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "path": "public/assets/building/spati/shopkeeper.png",
+        "scale": 3,
+        "aseprite": "art/spati_shopkeeper.aseprite"
+      }
+    },
+    {
+      "id": "gondola",
+      "type": "source.python",
+      "pos": [
+        0,
+        450
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "gondola"
+      }
+    },
+    {
+      "id": "gondola_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        450
+      ],
+      "params": {
+        "path": "public/assets/building/spati/gondola.png",
+        "scale": 3,
+        "aseprite": "art/spati_gondola.aseprite"
+      }
+    },
+    {
+      "id": "magazine_rack",
+      "type": "source.python",
+      "pos": [
+        0,
+        600
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "magazine_rack"
+      }
+    },
+    {
+      "id": "magazine_rack_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        600
+      ],
+      "params": {
+        "path": "public/assets/building/spati/magazine_rack.png",
+        "scale": 3,
+        "aseprite": "art/spati_magazine_rack.aseprite"
+      }
+    },
+    {
+      "id": "crates",
+      "type": "source.python",
+      "pos": [
+        0,
+        750
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "crates"
+      }
+    },
+    {
+      "id": "crates_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        750
+      ],
+      "params": {
+        "path": "public/assets/building/spati/crates.png",
+        "scale": 3,
+        "aseprite": "art/spati_crates.aseprite"
+      }
+    },
+    {
+      "id": "freezer",
+      "type": "source.python",
+      "pos": [
+        0,
+        900
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "freezer"
+      }
+    },
+    {
+      "id": "freezer_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        900
+      ],
+      "params": {
+        "path": "public/assets/building/spati/freezer.png",
+        "scale": 3,
+        "aseprite": "art/spati_freezer.aseprite"
+      }
+    },
+    {
+      "id": "cig_wall",
+      "type": "source.python",
+      "pos": [
+        0,
+        1050
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "cig_wall"
+      }
+    },
+    {
+      "id": "cig_wall_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1050
+      ],
+      "params": {
+        "path": "public/assets/building/spati/cig_wall.png",
+        "scale": 3,
+        "aseprite": "art/spati_cig_wall.aseprite"
+      }
+    },
+    {
+      "id": "poster_party",
+      "type": "source.python",
+      "pos": [
+        0,
+        1200
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "poster_party"
+      }
+    },
+    {
+      "id": "poster_party_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1200
+      ],
+      "params": {
+        "path": "public/assets/building/spati/poster_party.png",
+        "scale": 3,
+        "aseprite": "art/spati_poster_party.aseprite"
+      }
+    },
+    {
+      "id": "poster_beer",
+      "type": "source.python",
+      "pos": [
+        0,
+        1350
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "poster_beer"
+      }
+    },
+    {
+      "id": "poster_beer_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1350
+      ],
+      "params": {
+        "path": "public/assets/building/spati/poster_beer.png",
+        "scale": 3,
+        "aseprite": "art/spati_poster_beer.aseprite"
+      }
+    },
+    {
+      "id": "poster_hours",
+      "type": "source.python",
+      "pos": [
+        0,
+        1500
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "poster_hours"
+      }
+    },
+    {
+      "id": "poster_hours_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1500
+      ],
+      "params": {
+        "path": "public/assets/building/spati/poster_hours.png",
+        "scale": 3,
+        "aseprite": "art/spati_poster_hours.aseprite"
+      }
+    },
+    {
+      "id": "neon_open",
+      "type": "source.python",
+      "pos": [
+        0,
+        1650
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "neon_open"
+      }
+    },
+    {
+      "id": "neon_open_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1650
+      ],
+      "params": {
+        "path": "public/assets/building/spati/neon_open.png",
+        "scale": 3,
+        "aseprite": "art/spati_neon_open.aseprite"
+      }
+    },
+    {
+      "id": "plant",
+      "type": "source.python",
+      "pos": [
+        0,
+        1800
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "plant"
+      }
+    },
+    {
+      "id": "plant_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1800
+      ],
+      "params": {
+        "path": "public/assets/building/spati/plant.png",
+        "scale": 3,
+        "aseprite": "art/spati_plant.aseprite"
+      }
+    },
+    {
+      "id": "trash_bin",
+      "type": "source.python",
+      "pos": [
+        0,
+        1950
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "trash_bin"
+      }
+    },
+    {
+      "id": "trash_bin_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1950
+      ],
+      "params": {
+        "path": "public/assets/building/spati/trash_bin.png",
+        "scale": 3,
+        "aseprite": "art/spati_trash_bin.aseprite"
+      }
+    },
+    {
+      "id": "doormat",
+      "type": "source.python",
+      "pos": [
+        0,
+        2100
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "doormat"
+      }
+    },
+    {
+      "id": "doormat_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2100
+      ],
+      "params": {
+        "path": "public/assets/building/spati/doormat.png",
+        "scale": 3,
+        "aseprite": "art/spati_doormat.aseprite"
+      }
+    },
+    {
+      "id": "cat",
+      "type": "source.python",
+      "pos": [
+        0,
+        2250
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "cat"
+      }
+    },
+    {
+      "id": "cat_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2250
+      ],
+      "params": {
+        "path": "public/assets/building/spati/cat.png",
+        "scale": 3,
+        "aseprite": "art/spati_cat.aseprite"
+      }
+    },
+    {
+      "id": "pfand",
+      "type": "source.python",
+      "pos": [
+        0,
+        2400
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "pfand"
+      }
+    },
+    {
+      "id": "pfand_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2400
+      ],
+      "params": {
+        "path": "public/assets/building/spati/pfand.png",
+        "scale": 3,
+        "aseprite": "art/spati_pfand.aseprite"
+      }
+    },
+    {
+      "id": "clock",
+      "type": "source.python",
+      "pos": [
+        0,
+        2550
+      ],
+      "params": {
+        "module": "spati_art",
+        "function": "clock"
+      }
+    },
+    {
+      "id": "clock_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2550
+      ],
+      "params": {
+        "path": "public/assets/building/spati/clock.png",
+        "scale": 3,
+        "aseprite": "art/spati_clock.aseprite"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "tiles",
+        "image"
+      ],
+      "to": [
+        "tiles_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "counter",
+        "image"
+      ],
+      "to": [
+        "counter_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "shopkeeper",
+        "image"
+      ],
+      "to": [
+        "shopkeeper_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "gondola",
+        "image"
+      ],
+      "to": [
+        "gondola_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "magazine_rack",
+        "image"
+      ],
+      "to": [
+        "magazine_rack_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "crates",
+        "image"
+      ],
+      "to": [
+        "crates_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "freezer",
+        "image"
+      ],
+      "to": [
+        "freezer_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cig_wall",
+        "image"
+      ],
+      "to": [
+        "cig_wall_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "poster_party",
+        "image"
+      ],
+      "to": [
+        "poster_party_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "poster_beer",
+        "image"
+      ],
+      "to": [
+        "poster_beer_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "poster_hours",
+        "image"
+      ],
+      "to": [
+        "poster_hours_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "neon_open",
+        "image"
+      ],
+      "to": [
+        "neon_open_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "plant",
+        "image"
+      ],
+      "to": [
+        "plant_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "trash_bin",
+        "image"
+      ],
+      "to": [
+        "trash_bin_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "doormat",
+        "image"
+      ],
+      "to": [
+        "doormat_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cat",
+        "image"
+      ],
+      "to": [
+        "cat_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "pfand",
+        "image"
+      ],
+      "to": [
+        "pfand_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "clock",
+        "image"
+      ],
+      "to": [
+        "clock_png",
+        "image"
+      ]
+    }
+  ]
+}
