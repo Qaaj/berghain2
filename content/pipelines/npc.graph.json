@@ -3,7 +3,7 @@
   "id": "npc",
   "kind": "pipeline",
   "title": "NPCs and pickups",
-  "notes": "The talking NPCs (street sprite sheets, conversation close-ups) and the HUD pickups the dealer sells. Drawn by art/scripts/npc_art.py.",
+  "notes": "The talking NPCs (street sprite sheets, conversation close-ups) and the HUD pickups the dealer sells. Drawn by art/scripts/npc_art.py. The bottle and the cigarettes are hand-drawn in Aseprite (art/pickup_*.aseprite).",
   "nodes": [
     {
       "id": "dealer",
@@ -229,6 +229,58 @@
         "scale": 3,
         "aseprite": "art/npc_pickup_poppers.aseprite"
       }
+    },
+    {
+      "id": "bottle",
+      "type": "source.aseprite",
+      "pos": [
+        1288,
+        772
+      ],
+      "params": {
+        "path": "art/pickup_bottle.aseprite",
+        "frame": 0,
+        "layer": ""
+      }
+    },
+    {
+      "id": "bottle_png",
+      "type": "out.asset",
+      "pos": [
+        1572,
+        772
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_bottle.png",
+        "scale": 3,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "cigarettes",
+      "type": "source.aseprite",
+      "pos": [
+        1288,
+        1158
+      ],
+      "params": {
+        "path": "art/pickup_cigarettes.aseprite",
+        "frame": 0,
+        "layer": ""
+      }
+    },
+    {
+      "id": "cigarettes_png",
+      "type": "out.asset",
+      "pos": [
+        1572,
+        1158
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_cigarettes.png",
+        "scale": 3,
+        "aseprite": ""
+      }
     }
   ],
   "edges": [
@@ -319,6 +371,26 @@
       ],
       "to": [
         "poppers_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "bottle",
+        "image"
+      ],
+      "to": [
+        "bottle_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cigarettes",
+        "image"
+      ],
+      "to": [
+        "cigarettes_png",
         "image"
       ]
     }

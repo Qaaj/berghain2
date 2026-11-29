@@ -3,7 +3,7 @@
   "id": "dj",
   "kind": "pipeline",
   "title": "Record shop interior",
-  "notes": "Interior floor/wall tiles and props (placed by foot position in the map builder). Drawn by art/scripts/dj_art.py.",
+  "notes": "Interior floor/wall tiles and props (placed by foot position in the map builder). Drawn by art/scripts/dj_art.py. The room (tilemaps/dj.json) is laid out by build_dj_map.py from the tileset and every prop.",
   "nodes": [
     {
       "id": "tiles",
@@ -304,6 +304,29 @@
         "scale": 3,
         "aseprite": "art/dj_doormat_dj.aseprite"
       }
+    },
+    {
+      "id": "dj_map",
+      "type": "source.level",
+      "pos": [
+        1932,
+        0
+      ],
+      "params": {
+        "module": "build_dj_map",
+        "function": "build"
+      }
+    },
+    {
+      "id": "dj_json",
+      "type": "out.data",
+      "pos": [
+        2216,
+        0
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/dj.json"
+      }
     }
   ],
   "edges": [
@@ -425,6 +448,136 @@
       "to": [
         "doormat_dj_png",
         "image"
+      ]
+    },
+    {
+      "from": [
+        "tiles",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "kit"
+      ]
+    },
+    {
+      "from": [
+        "dj_booth",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "dj",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "record_bin",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "record_wall",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "speaker",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "neon_records",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "poster_techno",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "disco_ball",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "listening_station",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "sofa",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "doormat_dj",
+        "image"
+      ],
+      "to": [
+        "dj_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "dj_map",
+        "map"
+      ],
+      "to": [
+        "dj_json",
+        "text"
       ]
     }
   ]

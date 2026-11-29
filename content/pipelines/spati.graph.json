@@ -3,7 +3,7 @@
   "id": "spati",
   "kind": "pipeline",
   "title": "Späti interior",
-  "notes": "Interior floor/wall tiles and props (placed by foot position in the map builder). Drawn by art/scripts/spati_art.py.",
+  "notes": "Interior floor/wall tiles and props (placed by foot position in the map builder). Drawn by art/scripts/spati_art.py. The fridge is hand-drawn (art/spati_fridge.aseprite). The room itself (tilemaps/building.json) is laid out by build_spati_map.py from the tileset and every prop.",
   "nodes": [
     {
       "id": "tiles",
@@ -454,6 +454,55 @@
         "scale": 3,
         "aseprite": "art/spati_clock.aseprite"
       }
+    },
+    {
+      "id": "fridge",
+      "type": "source.aseprite",
+      "pos": [
+        2576,
+        752
+      ],
+      "params": {
+        "path": "art/spati_fridge.aseprite",
+        "frame": 0,
+        "layer": ""
+      }
+    },
+    {
+      "id": "fridge_png",
+      "type": "out.asset",
+      "pos": [
+        2860,
+        752
+      ],
+      "params": {
+        "path": "public/assets/building/inside/spati_fridge.png",
+        "scale": 3,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "building_map",
+      "type": "source.level",
+      "pos": [
+        3220,
+        0
+      ],
+      "params": {
+        "module": "build_spati_map",
+        "function": "build"
+      }
+    },
+    {
+      "id": "building_json",
+      "type": "out.data",
+      "pos": [
+        3504,
+        0
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/building.json"
+      }
     }
   ],
   "edges": [
@@ -635,6 +684,216 @@
       "to": [
         "clock_png",
         "image"
+      ]
+    },
+    {
+      "from": [
+        "fridge",
+        "image"
+      ],
+      "to": [
+        "fridge_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "tiles",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "kit"
+      ]
+    },
+    {
+      "from": [
+        "counter",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "shopkeeper",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "gondola",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "magazine_rack",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "crates",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "freezer",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "cig_wall",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "poster_party",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "poster_beer",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "poster_hours",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "neon_open",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "plant",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "trash_bin",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "doormat",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "cat",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "pfand",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "clock",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "fridge",
+        "image"
+      ],
+      "to": [
+        "building_map",
+        "sprites"
+      ]
+    },
+    {
+      "from": [
+        "building_map",
+        "map"
+      ],
+      "to": [
+        "building_json",
+        "text"
       ]
     }
   ]

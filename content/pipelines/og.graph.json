@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "id": "og",
+  "kind": "pipeline",
+  "title": "From the 2015 original",
+  "notes": "Art carried over from the Phaser 2 game (OG/) and shipped as it is: the punk, the NPC sheet, the fire bin, the logo and the Carrier Command bitmap font. The sources live in art/source/og/; redraw one by swapping its source node.",
+  "nodes": [
+    {
+      "id": "npc",
+      "type": "source.file",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "path": "art/source/og/npc.png"
+      }
+    },
+    {
+      "id": "npc_png",
+      "type": "out.asset",
+      "pos": [
+        284,
+        0
+      ],
+      "params": {
+        "path": "public/assets/npc.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "punker",
+      "type": "source.file",
+      "pos": [
+        644,
+        0
+      ],
+      "params": {
+        "path": "art/source/og/punker.png"
+      }
+    },
+    {
+      "id": "punker_png",
+      "type": "out.asset",
+      "pos": [
+        928,
+        0
+      ],
+      "params": {
+        "path": "public/assets/punker.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "fire_bin",
+      "type": "source.file",
+      "pos": [
+        0,
+        420
+      ],
+      "params": {
+        "path": "art/source/og/fire_bin.png"
+      }
+    },
+    {
+      "id": "fire_bin_png",
+      "type": "out.asset",
+      "pos": [
+        284,
+        420
+      ],
+      "params": {
+        "path": "public/assets/fire_bin.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "logo",
+      "type": "source.file",
+      "pos": [
+        644,
+        420
+      ],
+      "params": {
+        "path": "art/source/og/logo.png"
+      }
+    },
+    {
+      "id": "logo_png",
+      "type": "out.asset",
+      "pos": [
+        928,
+        420
+      ],
+      "params": {
+        "path": "public/assets/logo.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "font",
+      "type": "source.file",
+      "pos": [
+        0,
+        840
+      ],
+      "params": {
+        "path": "art/source/og/fonts/carrier_command.png"
+      }
+    },
+    {
+      "id": "font_png",
+      "type": "out.asset",
+      "pos": [
+        284,
+        840
+      ],
+      "params": {
+        "path": "public/assets/fonts/carrier_command.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "font_xml",
+      "type": "source.text",
+      "pos": [
+        644,
+        840
+      ],
+      "params": {
+        "path": "art/source/og/fonts/carrier_command.xml"
+      }
+    },
+    {
+      "id": "font_xml_out",
+      "type": "out.data",
+      "pos": [
+        928,
+        840
+      ],
+      "params": {
+        "path": "public/assets/fonts/carrier_command.xml"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "npc",
+        "image"
+      ],
+      "to": [
+        "npc_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "punker",
+        "image"
+      ],
+      "to": [
+        "punker_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "fire_bin",
+        "image"
+      ],
+      "to": [
+        "fire_bin_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "logo",
+        "image"
+      ],
+      "to": [
+        "logo_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "font",
+        "image"
+      ],
+      "to": [
+        "font_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "font_xml",
+        "text"
+      ],
+      "to": [
+        "font_xml_out",
+        "text"
+      ]
+    }
+  ]
+}

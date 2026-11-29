@@ -2,8 +2,8 @@
   "version": 1,
   "id": "street",
   "kind": "pipeline",
-  "title": "Neukölln street tile kit",
-  "notes": "The Neukölln street tileset (native 16px, imported into Sprite Fusion) and its block catalog. Drawn by art/scripts/street_art.py.",
+  "title": "Neukölln street",
+  "notes": "The Neukölln street tile kit (native 16px, imported into Sprite Fusion), its block catalog and guide, and the street level built from it. Kit drawn by art/scripts/street_art.py, level laid out by build_street_map.py; a Sprite Fusion import (npm run import-map -- street map.zip) joins the pick.",
   "nodes": [
     {
       "id": "neukoelln_street",
@@ -40,6 +40,89 @@
       "params": {
         "path": "art/tilesets/neukoelln_street.json"
       }
+    },
+    {
+      "id": "neukoelln_street_guide",
+      "type": "op.tile_guide",
+      "pos": [
+        644,
+        560
+      ],
+      "params": {
+        "scale": 3
+      }
+    },
+    {
+      "id": "neukoelln_street_guide_png",
+      "type": "out.asset",
+      "pos": [
+        928,
+        560
+      ],
+      "params": {
+        "path": "art/tilesets/neukoelln_street_guide.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "street_map",
+      "type": "source.level",
+      "pos": [
+        644,
+        0
+      ],
+      "params": {
+        "module": "build_street_map",
+        "function": "build",
+        "name": "street"
+      }
+    },
+    {
+      "id": "street_layout",
+      "type": "pick",
+      "pos": [
+        928,
+        0
+      ],
+      "params": {
+        "picked": 0
+      }
+    },
+    {
+      "id": "street_map_json",
+      "type": "out.data",
+      "pos": [
+        1284,
+        0
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/street.json"
+      }
+    },
+    {
+      "id": "street_map_catalog",
+      "type": "out.data",
+      "pos": [
+        1284,
+        260
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/street_catalog.json"
+      }
+    },
+    {
+      "id": "street_map_sheet",
+      "type": "out.asset",
+      "pos": [
+        1284,
+        420
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/street_sheet.png",
+        "scale": 3,
+        "aseprite": ""
+      }
     }
   ],
   "edges": [
@@ -61,6 +144,96 @@
       "to": [
         "neukoelln_street_catalog",
         "text"
+      ]
+    },
+    {
+      "from": [
+        "neukoelln_street",
+        "image"
+      ],
+      "to": [
+        "neukoelln_street_guide",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "neukoelln_street",
+        "catalog"
+      ],
+      "to": [
+        "neukoelln_street_guide",
+        "catalog"
+      ]
+    },
+    {
+      "from": [
+        "neukoelln_street_guide",
+        "image"
+      ],
+      "to": [
+        "neukoelln_street_guide_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "neukoelln_street",
+        "image"
+      ],
+      "to": [
+        "street_map",
+        "kit"
+      ]
+    },
+    {
+      "from": [
+        "neukoelln_street",
+        "catalog"
+      ],
+      "to": [
+        "street_map",
+        "catalog"
+      ]
+    },
+    {
+      "from": [
+        "street_map",
+        "map"
+      ],
+      "to": [
+        "street_layout",
+        "variants"
+      ]
+    },
+    {
+      "from": [
+        "street_layout",
+        "image"
+      ],
+      "to": [
+        "street_map_json",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "street_map",
+        "catalog"
+      ],
+      "to": [
+        "street_map_catalog",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "neukoelln_street",
+        "image"
+      ],
+      "to": [
+        "street_map_sheet",
+        "image"
       ]
     }
   ]

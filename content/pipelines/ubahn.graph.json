@@ -3,7 +3,7 @@
   "id": "ubahn",
   "kind": "pipeline",
   "title": "U-Bahn",
-  "notes": "Both station tile kits (Neukölln U7, Friedrichshain U5) and the train cars; the cab display shows the line. Drawn by art/scripts/ubahn_art.py.",
+  "notes": "Both station tile kits (Neukölln U7, Friedrichshain U5) and the train cars; the cab display shows the line. Drawn by art/scripts/ubahn_art.py. The station levels (ubahn, ubahn_fhain) are built from the two kits by build_ubahn_map.py.",
   "nodes": [
     {
       "id": "ubahn_station",
@@ -234,6 +234,172 @@
         "scale": 3,
         "aseprite": "art/ubahn_train_cab_u5_open.aseprite"
       }
+    },
+    {
+      "id": "ubahn_station_guide",
+      "type": "op.tile_guide",
+      "pos": [
+        1932,
+        560
+      ],
+      "params": {
+        "scale": 3
+      }
+    },
+    {
+      "id": "ubahn_station_guide_png",
+      "type": "out.asset",
+      "pos": [
+        2216,
+        560
+      ],
+      "params": {
+        "path": "art/tilesets/ubahn_station_guide.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "ubahn_map",
+      "type": "source.level",
+      "pos": [
+        1932,
+        0
+      ],
+      "params": {
+        "module": "build_ubahn_map",
+        "function": "build",
+        "name": "ubahn"
+      }
+    },
+    {
+      "id": "ubahn_layout",
+      "type": "pick",
+      "pos": [
+        2216,
+        0
+      ],
+      "params": {
+        "picked": 0
+      }
+    },
+    {
+      "id": "ubahn_map_json",
+      "type": "out.data",
+      "pos": [
+        2572,
+        0
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn.json"
+      }
+    },
+    {
+      "id": "ubahn_map_catalog",
+      "type": "out.data",
+      "pos": [
+        2572,
+        260
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn_catalog.json"
+      }
+    },
+    {
+      "id": "ubahn_map_sheet",
+      "type": "out.asset",
+      "pos": [
+        2572,
+        420
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn_sheet.png",
+        "scale": 3,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "ubahn_fhain_guide",
+      "type": "op.tile_guide",
+      "pos": [
+        1932,
+        1660
+      ],
+      "params": {
+        "scale": 3
+      }
+    },
+    {
+      "id": "ubahn_fhain_guide_png",
+      "type": "out.asset",
+      "pos": [
+        2216,
+        1660
+      ],
+      "params": {
+        "path": "art/tilesets/ubahn_fhain_guide.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "ubahn_fhain_map",
+      "type": "source.level",
+      "pos": [
+        1932,
+        1100
+      ],
+      "params": {
+        "module": "build_ubahn_map",
+        "function": "build_fhain",
+        "name": "ubahn_fhain"
+      }
+    },
+    {
+      "id": "ubahn_fhain_layout",
+      "type": "pick",
+      "pos": [
+        2216,
+        1100
+      ],
+      "params": {
+        "picked": 0
+      }
+    },
+    {
+      "id": "ubahn_fhain_map_json",
+      "type": "out.data",
+      "pos": [
+        2572,
+        1100
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn_fhain.json"
+      }
+    },
+    {
+      "id": "ubahn_fhain_map_catalog",
+      "type": "out.data",
+      "pos": [
+        2572,
+        1360
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn_fhain_catalog.json"
+      }
+    },
+    {
+      "id": "ubahn_fhain_map_sheet",
+      "type": "out.asset",
+      "pos": [
+        2572,
+        1520
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn_fhain_sheet.png",
+        "scale": 3,
+        "aseprite": ""
+      }
     }
   ],
   "edges": [
@@ -334,6 +500,186 @@
       ],
       "to": [
         "train_cab_u5_open_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_station",
+        "image"
+      ],
+      "to": [
+        "ubahn_station_guide",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_station",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_station_guide",
+        "catalog"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_station_guide",
+        "image"
+      ],
+      "to": [
+        "ubahn_station_guide_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_station",
+        "image"
+      ],
+      "to": [
+        "ubahn_map",
+        "kit"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_station",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_map",
+        "catalog"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_map",
+        "map"
+      ],
+      "to": [
+        "ubahn_layout",
+        "variants"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_layout",
+        "image"
+      ],
+      "to": [
+        "ubahn_map_json",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_map",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_map_catalog",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_station",
+        "image"
+      ],
+      "to": [
+        "ubahn_map_sheet",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain",
+        "image"
+      ],
+      "to": [
+        "ubahn_fhain_guide",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_fhain_guide",
+        "catalog"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain_guide",
+        "image"
+      ],
+      "to": [
+        "ubahn_fhain_guide_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain",
+        "image"
+      ],
+      "to": [
+        "ubahn_fhain_map",
+        "kit"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_fhain_map",
+        "catalog"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain_map",
+        "map"
+      ],
+      "to": [
+        "ubahn_fhain_layout",
+        "variants"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain_layout",
+        "image"
+      ],
+      "to": [
+        "ubahn_fhain_map_json",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain_map",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_fhain_map_catalog",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain",
+        "image"
+      ],
+      "to": [
+        "ubahn_fhain_map_sheet",
         "image"
       ]
     }
