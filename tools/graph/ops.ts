@@ -4,7 +4,8 @@ import * as edit from '../../src/graph/edit';
 import { FUNCTIONS, SIZES, VARIABLES } from '../../src/graph/expr';
 import { allNodeDefs, nodeDef, type NodeTypeDef } from '../../src/graph/nodes';
 import { simulate, type Scenario, type SimResult } from '../../src/graph/simulate';
-import type { Graph, GraphKind, GraphNode, Registry, SocketRef } from '../../src/graph/types';
+import { inspectKey, sayKey } from '../../src/graph/places';
+import type { Graph, GraphKind, GraphNode, InspectSpot, Registry, SocketRef } from '../../src/graph/types';
 import { lookup, validate, type Problem } from '../../src/graph/validate';
 import { buildDraftPrompt, parseDraft, type Draft } from './draft';
 import {
@@ -25,6 +26,7 @@ import {
   writeText,
 } from './io';
 import { pipelineValidator } from './pipeline';
+import { placeValidator } from './places';
 import { defaultProvider, getProvider, listProviders } from './providers/index';
 
 // Every content operation the CLI and the MCP server offer (docs/content-graphs.md, decision 6), as plain functions
@@ -86,7 +88,7 @@ export function showGraph(key: string, lang = 'en'): string {
 }
 
 export function createGraph(kind: GraphKind, id: string, title?: string): Graph {
-  if (!['story', 'mission', 'dialogue', 'pipeline'].includes(kind)) throw new Error(`kind must be story, mission, dialogue or pipeline`);
+  if (!['story', 'mission', 'dialogue', 'place', 'pipeline'].includes(kind)) throw new Error(`kind must be story, mission, dialogue, place or pipeline`);
   if (!edit.ID.test(id)) throw new Error('id must be lowercase letters, digits and _');
   if (existsSync(graphPath(kind, id))) throw new Error(`${kind}:${id} already exists`);
   const g = edit.blankGraph(kind, id, title);
@@ -105,7 +107,10 @@ export function setGraphField(key: string, path: string, value: unknown) {
   return change(key, (g) => edit.setPath(g, path, value));
 }
 
-// Renames a graph and moves its text keys (talk.<id>.* or missions.<id>.*) along
+// Where a graph's text lives in localisation, keyed by graph id
+export const TEXT_BRANCH: Partial<Record<GraphKind, string>> = { dialogue: 'talk', mission: 'missions', place: 'place' };
+
+// Renames a graph and moves its text keys (talk.<id>.*, missions.<id>.* or place.<id>.*) along
 export function renameGraph(key: string, newId: string): Graph {
   const { kind, id: old } = parseKey(resolveKey(key));
   if (!edit.ID.test(newId)) throw new Error('id must be lowercase letters, digits and _');
@@ -114,7 +119,7 @@ export function renameGraph(key: string, newId: string): Graph {
   g.id = newId;
   writeGraph(g);
   unlinkSync(graphPath(kind, old));
-  const branch = kind === 'dialogue' ? 'talk' : kind === 'mission' ? 'missions' : null;
+  const branch = TEXT_BRANCH[kind];
   if (branch) moveText(branch, old, newId);
   return g;
 }
@@ -139,16 +144,17 @@ export const addNode = (key: string, a: edit.AddNode) => change(key, (g) => edit
 
 export function updateNode(key: string, nodeId: string, u: edit.UpdateNode) {
   const res = change(key, (g) => edit.updateNode(g, nodeId, u));
-  // A dialogue node's text lives under its id
-  if (u.id && u.id !== nodeId && res.graph.kind === 'dialogue') moveNodeText(res.graph.id, nodeId, u.id);
+  // Dialogue and place nodes keep their text under their id
+  const branch = res.graph.kind === 'dialogue' || res.graph.kind === 'place' ? TEXT_BRANCH[res.graph.kind]! : null;
+  if (u.id && u.id !== nodeId && branch) moveNodeText(branch, res.graph.id, nodeId, u.id);
   return res;
 }
 
-function moveNodeText(npc: string, from: string, to: string) {
+function moveNodeText(branch: string, graphId: string, from: string, to: string) {
   const loc = readLocalisation();
   let moved = false;
   for (const tree of Object.values(loc)) {
-    const sub = (tree.talk as Record<string, Record<string, unknown>> | undefined)?.[npc];
+    const sub = (tree[branch] as Record<string, Record<string, unknown>> | undefined)?.[graphId];
     if (sub && from in sub) {
       sub[to] = sub[from];
       delete sub[from];
@@ -208,6 +214,14 @@ export function textKeys(key: string, lang = 'en'): Record<string, string | unde
       for (const c of (n.params.choices as { id: string }[] | undefined) ?? []) keys.push(`talk.${g.id}.${n.id}.${c.id}`);
     }
     if (g.kind === 'mission' && n.type === 'machine.step') keys.push(`missions.${g.id}.${n.id}`);
+    if (n.type === 'place.say') keys.push(sayKey(g.id, n.id));
+    if (n.type === 'place.interact' && typeof n.params.prompt === 'string') keys.push(n.params.prompt);
+    if (n.type === 'place.inspect') {
+      keys.push(inspectKey(g.id, n.id, 'title'), inspectKey(g.id, n.id, 'intro'));
+      for (const s of (n.params.spots as InspectSpot[] | undefined) ?? []) {
+        keys.push(inspectKey(g.id, n.id, `${s.id}.look`), inspectKey(g.id, n.id, `${s.id}.${s.item ? 'take' : 'use'}`));
+      }
+    }
   }
   return Object.fromEntries(keys.map((k) => [k, lookup(tree, k) as string | undefined]));
 }
@@ -229,11 +243,13 @@ export function setRegistry(path: string, value: unknown): Registry {
 
 export function validateContent(): { problems: Problem[]; errors: number; warnings: number; graphs: number } {
   const graphs = loadGraphs();
+  const pipelines = pipelineValidator(graphs);
+  const places = placeValidator(graphs);
   const { problems } = validate({
     graphs,
     registry: readRegistry(),
     localisation: readLocalisation().en as Record<string, unknown> | undefined,
-    extra: pipelineValidator(graphs),
+    extra: (g) => [...pipelines(g), ...places(g)],
   });
   const errors = problems.filter((p) => p.severity === 'error').length;
   return { problems, errors, warnings: problems.length - errors, graphs: graphs.length };

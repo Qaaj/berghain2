@@ -1,4 +1,5 @@
 import { cachedEffects, cachedExpr, evaluate, resolveEffect, type Effect, type EvalEnv } from './expr';
+import { sayKey } from './places';
 import type {
   DialogueBranch,
   DialogueChoice,
@@ -8,6 +9,12 @@ import type {
   MachineEndParams,
   MachineExit,
   MachineStepParams,
+  InspectSpot,
+  PlaceBranchParams,
+  PlaceInspectParams,
+  PlaceInteractParams,
+  PlaceSayParams,
+  PlaceStep,
   Registry,
 } from './types';
 
@@ -33,6 +40,13 @@ export interface PickResult {
 }
 
 const MAX_STEPS = 100; // per settle(): guards against exit loops that always hold
+const MAX_SAYS = 50; // per place script: guards against say nodes chained in a circle
+
+export interface PlaceTarget {
+  target: string;
+  prompt: string; // text key
+  node: string;
+}
 
 export class FlowRuntime {
   private graphs = new Map<string, Graph>();
@@ -60,8 +74,10 @@ export class FlowRuntime {
     }
   }
 
+  private here: string[] = [];
+
   private env(): EvalEnv {
-    return { state: this.state, registry: this.registry };
+    return { state: this.state, registry: this.registry, here: this.here };
   }
 
   private test(cond: string | undefined) {
@@ -136,6 +152,101 @@ export class FlowRuntime {
     return { next, broke: false };
   }
 
+  // --- Places ------------------------------------------------------------------------------------------------------
+
+  places() {
+    return [...this.graphs.values()].filter((g) => g.kind === 'place').map((g) => g.id);
+  }
+
+  hasPlace(place: string) {
+    return this.graphs.has(`place:${place}`);
+  }
+
+  // Every interactable a place graph handles, for the scene to put prompts on
+  placeTargets(place: string): PlaceTarget[] {
+    const g = this.graphs.get(`place:${place}`);
+    if (!g) return [];
+    return g.nodes
+      .filter((n) => n.type === 'place.interact' && (n.params as PlaceInteractParams).target)
+      .map((n) => ({ target: (n.params as PlaceInteractParams).target!, prompt: (n.params as PlaceInteractParams).prompt ?? '', node: n.id }));
+  }
+
+  // The scene started: what to show (messages arrive through the host as message() effects, before the steps)
+  enter(place: string, here: string[] = []): PlaceStep[] {
+    const g = this.graphs.get(`place:${place}`);
+    const node = g?.nodes.find((n) => n.type === 'place.enter');
+    if (!g || !node) return [];
+    return this.inPlace(here, () => this.script(g, this.branch(g, node.id)));
+  }
+
+  // The action button near `target`: the bubbles and close-ups to play, or null when the place has no node for it
+  interact(place: string, target: string, here: string[] = []): PlaceStep[] | null {
+    const g = this.graphs.get(`place:${place}`);
+    const node = g?.nodes.find((n) => n.type === 'place.interact' && (n.params as PlaceInteractParams).target === target);
+    if (!g || !node) return null;
+    return this.inPlace(here, () => this.script(g, this.branch(g, node.id)));
+  }
+
+  // The hotspots of a close-up that are there right now (their `when` holds)
+  inspectSpots(place: string, nodeId: string, here: string[] = []): InspectSpot[] {
+    const node = this.nodes.get(`place:${place}`)?.get(nodeId);
+    if (!node || node.type !== 'place.inspect') throw new Error(`place '${place}' has no inspect node '${nodeId}'`);
+    return this.inPlace(here, () => ((node.params as PlaceInspectParams).spots ?? []).filter((s) => this.test(s.when)));
+  }
+
+  // A hotspot was used: its item goes into the inventory and its effects run. Which placement it was taken from is
+  // the scene's business (playerState.looted).
+  inspectUse(place: string, nodeId: string, spotId: string, here: string[] = []): InspectSpot {
+    const spot = this.inspectSpots(place, nodeId, here).find((s) => s.id === spotId);
+    if (!spot) throw new Error(`place '${place}.${nodeId}' has no spot '${spotId}' here`);
+    this.inPlace(here, () => {
+      if (spot.item) this.apply({ fn: 'give', id: spot.item }, `place:${place}`);
+      this.run(spot.do, `place:${place}`);
+    });
+    return spot;
+  }
+
+  private inPlace<T>(here: string[], fn: () => T): T {
+    this.here = here;
+    try {
+      const out = fn();
+      this.settle();
+      return out;
+    } finally {
+      this.here = [];
+    }
+  }
+
+  // An enter or interact node: the first branch that holds runs its effects; returns where its edge goes
+  private branch(g: Graph, nodeId: string): string | null {
+    const p = this.nodes.get(`place:${g.id}`)!.get(nodeId)!.params as PlaceBranchParams;
+    const hit = (p.branches ?? []).find((b) => this.test(b.when));
+    this.run(hit ? hit.do : p.else, `place:${g.id}`);
+    return this.target(g, nodeId, hit ? `branch:${hit.id}` : 'else');
+  }
+
+  private script(g: Graph, from: string | null): PlaceStep[] {
+    const out: PlaceStep[] = [];
+    const nodes = this.nodes.get(`place:${g.id}`)!;
+    for (let id = from, n = 0; id; n++) {
+      if (n >= MAX_SAYS) throw new Error(`place '${g.id}': say nodes keep leading to each other`);
+      const node = nodes.get(id);
+      if (!node) throw new Error(`place '${g.id}' has no node '${id}'`);
+      if (node.type === 'place.inspect') {
+        out.push({ kind: 'inspect', place: g.id, node: id, art: (node.params as PlaceInspectParams).art ?? '' });
+        break;
+      }
+      if (node.type !== 'place.say') break;
+      const p = node.params as PlaceSayParams;
+      this.run(p.do, `place:${g.id}`);
+      const vars: Record<string, number> = { money: this.state.money };
+      for (const v of p.vars ?? []) if (v.value?.trim()) vars[v.id] = evaluate(cachedExpr(v.value), this.env()) as number;
+      out.push({ kind: 'say', node: id, speaker: p.speaker ?? 'target', key: sayKey(g.id, id), vars, ...(p.ms !== undefined && { ms: p.ms }) });
+      id = this.target(g, id, 'then');
+    }
+    return out;
+  }
+
   // --- Story and missions --------------------------------------------------------------------------------------------
 
   // Called once per new game: starts every machine marked autostart (the story)
@@ -174,10 +285,10 @@ export class FlowRuntime {
     const start = g.nodes.find((n) => n.type === 'machine.start');
     const first = start && this.target(g, start.id, 'next');
     if (!first) throw new Error(`mission '${id}' has no start edge`);
-    this.enter(g, first);
+    this.enterStep(g, first);
   }
 
-  private enter(g: Graph, nodeId: string) {
+  private enterStep(g: Graph, nodeId: string) {
     const node = this.nodes.get(`${g.kind}:${g.id}`)!.get(nodeId);
     if (!node) throw new Error(`${g.kind} '${g.id}' has no node '${nodeId}'`);
     if (node.type === 'machine.end') {
@@ -230,7 +341,7 @@ export class FlowRuntime {
     const next = this.target(g, node.id, `exit:${exit.id}`);
     if (!next) return false; // unconnected exit: the validator flags it, firing it forever would repeat its effects
     this.run(exit.do, `${g.kind}:${g.id}`);
-    this.enter(g, next);
+    this.enterStep(g, next);
     return exit.on ? 'event' : 'condition';
   }
 

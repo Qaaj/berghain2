@@ -11,7 +11,7 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const CONTENT = join(ROOT, 'content');
 export const LOCALISATION = join(ROOT, 'public/assets/localisation/data.json');
 
-const DIRS: Record<GraphKind, string> = { story: 'story', mission: 'missions', dialogue: 'dialogue', pipeline: 'pipelines' };
+const DIRS: Record<GraphKind, string> = { story: 'story', mission: 'missions', dialogue: 'dialogue', place: 'places', pipeline: 'pipelines' };
 
 export function graphPath(kind: GraphKind, id: string) {
   return join(CONTENT, DIRS[kind], `${id}.graph.json`);
@@ -24,7 +24,7 @@ export function graphKey(g: Pick<Graph, 'kind' | 'id'>) {
 
 export function parseKey(key: string): { kind: GraphKind; id: string } {
   const [kind, id] = key.split(':');
-  if (!(kind in DIRS) || !id) throw new Error(`bad graph key '${key}', expected <story|mission|dialogue|pipeline>:<id>`);
+  if (!(kind in DIRS) || !id) throw new Error(`bad graph key '${key}', expected <story|mission|dialogue|place|pipeline>:<id>`);
   return { kind: kind as GraphKind, id };
 }
 

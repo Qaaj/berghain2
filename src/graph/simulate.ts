@@ -1,6 +1,7 @@
 import { cachedExpr, evaluate, type Effect } from './expr';
+import { fillVars, inspectKey, variants } from './places';
 import { FlowRuntime } from './runtime';
-import type { FlowState, Graph, Registry } from './types';
+import type { FlowState, Graph, PlaceStep, Registry } from './types';
 
 // Runs a flow scenario without the game: a starting state and a script of steps, the same FlowRuntime the game uses.
 // The CLI (`npm run graph -- simulate/test`) and the MCP server call it so agents can check a story, mission or
@@ -13,6 +14,10 @@ import type { FlowState, Graph, Registry } from './types';
 //   give weed [n] / take weed    the game changes the inventory (then re-checks condition exits)
 //   pay 500 / charge 500 / money 1500
 //   set jule.met / unset jule.met
+//   enter ubahn: neukoelln, arriving     a place's scene starts (after ':' the here() tags the scene passes)
+//   interact spati pfand                 the action button at a place's interactable (here tags after ':' too)
+//   use neukoelln container bottle       use (or take) a spot in a place's close-up
+//   says Price tag: 15.00                the last enter/interact said this (any variant contains it)
 //   expect done(jule_errand) && money == 500    a condition that must hold here
 //   # comment
 
@@ -36,6 +41,7 @@ export interface SimResult {
   state: FlowState;
   failures: string[];
   talk?: { npc: string; node: string | null; offered: string[] }; // where the last conversation stopped
+  script?: PlaceStep[]; // what the last enter / interact played
 }
 
 export interface SimOptions {
@@ -64,6 +70,24 @@ export function simulate(graphs: Graph[], registry: Registry, scenario: Scenario
     },
   });
   let talk: SimResult['talk'];
+  let script: PlaceStep[] | undefined;
+  // Every variant of a say step, with its vars filled in
+  const lines = (st: PlaceStep) => (st.kind === 'say' ? variants(opts.text?.(st.key) ?? `(${st.key})`).map((v) => fillVars(v, st.vars)) : []);
+  const play = (place: string, steps: PlaceStep[]) => {
+    script = steps;
+    for (const st of steps) {
+      if (st.kind === 'inspect') log.push({ kind: 'say', text: `${place} [${st.node}]: opens the close-up inspect_${st.art}` });
+      else {
+        const all = lines(st);
+        log.push({ kind: 'say', text: `${place} [${st.node}] ${st.speaker}: “${all[0]}”${all.length > 1 ? ` (+${all.length - 1} variant${all.length > 2 ? 's' : ''})` : ''}` });
+      }
+    }
+    if (!steps.length) log.push({ kind: 'info', text: 'nothing to play' });
+  };
+  const tags = (rest: string) => {
+    const [head, t = ''] = rest.split(':');
+    return { words: head.trim().split(/\s+/).filter(Boolean), here: t.split(',').map((x) => x.trim()).filter(Boolean) };
+  };
   const say = (npc: string, node: string) => text(`talk.${npc}.${node}.line`) ?? `(${node})`;
 
   const fail = (msg: string) => {
@@ -135,11 +159,40 @@ export function simulate(graphs: Graph[], registry: Registry, scenario: Scenario
           state.flags = state.flags.filter((f) => f !== need(arg, 'unset <flag>'));
           rt.changed();
           break;
+        case 'enter': {
+          const { words, here } = tags(arg);
+          if (!words[0]) throw new Error('usage: enter <place>[: here, tags]');
+          if (!rt.hasPlace(words[0])) throw new Error(`no place '${words[0]}'`);
+          play(words[0], rt.enter(words[0], here));
+          break;
+        }
+        case 'interact': {
+          const { words, here } = tags(arg);
+          if (words.length !== 2) throw new Error('usage: interact <place> <target>[: here, tags]');
+          const steps = rt.interact(words[0], words[1], here);
+          if (!steps) throw new Error(`place '${words[0]}' has no interact for '${words[1]}' (has: ${rt.placeTargets(words[0]).map((t) => t.target).join(', ') || 'none'})`);
+          play(words[0], steps);
+          break;
+        }
+        case 'use': {
+          const { words, here } = tags(arg);
+          if (words.length !== 3) throw new Error('usage: use <place> <inspect node> <spot>[: here, tags]');
+          const spot = rt.inspectUse(words[0], words[1], words[2], here);
+          const sub = spot.item ? 'take' : 'use';
+          log.push({ kind: 'say', text: `${words[0]} [${words[1]}.${spot.id}]: “${text(inspectKey(words[0], words[1], `${spot.id}.${sub}`)) ?? '(nothing useful)'}”` });
+          break;
+        }
+        case 'says': {
+          const want = need(arg, 'says <text>');
+          const said = (script ?? []).flatMap(lines);
+          if (!said.some((l) => l.includes(want))) fail(`expected the last script to say “${want}”, it said: ${said.map((l) => `“${l}”`).join(', ') || 'nothing'}`);
+          break;
+        }
         case 'expect':
           if (!evaluate(cachedExpr(need(arg, 'expect <condition>')), { state, registry })) fail(`expected ${arg}`);
           break;
         default:
-          throw new Error(`unknown step '${verb}' (boot, talk, emit, give, take, pay, charge, money, set, unset, expect)`);
+          throw new Error(`unknown step '${verb}' (boot, talk, emit, give, take, pay, charge, money, set, unset, enter, interact, use, says, expect)`);
       }
     } catch (e) {
       fail(`${step}: ${e instanceof Error ? e.message : String(e)}`);
@@ -151,7 +204,7 @@ export function simulate(graphs: Graph[], registry: Registry, scenario: Scenario
   }
 
   if (scenario.expect) for (const f of compareState(state, scenario.expect)) fail(f);
-  return { ok: !failures.length, log, state, failures, talk };
+  return { ok: !failures.length, log, state, failures, talk, script };
 }
 
 function need(arg: string, usage: string) {

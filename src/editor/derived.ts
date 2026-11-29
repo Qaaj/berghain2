@@ -29,7 +29,7 @@ export interface Derived {
   problems: Problem[];
   uses: Use[];
   byId: Map<string, Use[]>; // `${kind}:${id}` -> uses
-  vocab: Record<'item' | 'flag' | 'mission' | 'event' | 'const' | 'key', string[]>;
+  vocab: Record<'item' | 'flag' | 'mission' | 'event' | 'const' | 'key' | 'here', string[]>;
   steps: Record<string, string[]>;
 }
 
@@ -84,6 +84,7 @@ export function computeDerived(graphs: Graph[], registry: Registry, en: Record<s
     event: [...new Set([...Object.keys(registry.events), ...ids('event')])].sort(),
     flag: ids('flag').sort(),
     key: ids('key').sort(),
+    here: [...new Set(graphs.flatMap((g) => (g.kind === 'place' && Array.isArray(g.meta?.here) ? (g.meta.here as string[]) : [])))].sort(),
   };
   return { graphs, ctx, problems, uses, byId, vocab, steps: ctx.missions };
 }

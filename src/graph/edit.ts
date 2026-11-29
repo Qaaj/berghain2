@@ -15,6 +15,8 @@ export function blankGraph(kind: GraphKind, id: string, title?: string): Graph {
     g.nodes.push({ id: 'start', type: 'dialogue.start', pos: [0, 0], params: { branches: [] } });
     g.nodes.push({ id: 'hello', type: 'dialogue.line', pos: [340, 0], params: { choices: [] } });
     g.edges.push({ from: ['start', 'else'], to: ['hello', 'in'] });
+  } else if (kind === 'place') {
+    g.nodes.push({ id: 'enter', type: 'place.enter', pos: [0, 0], params: { branches: [] } });
   } else if (kind !== 'pipeline') {
     g.nodes.push({ id: 'start', type: 'machine.start', pos: [0, 0], params: {} });
   }
@@ -213,7 +215,7 @@ export function setPath(obj: object, path: string, value: unknown) {
 
 // --- Human summary -------------------------------------------------------------------------------------------------
 
-const PARAM_SKIP = new Set(['choices', 'branches', 'exits']);
+const PARAM_SKIP = new Set(['choices', 'branches', 'exits', 'spots', 'vars', 'else']);
 
 export function summarize(g: Graph, text?: (key: string) => string | undefined): string {
   const lines: string[] = [`${g.kind}:${g.id}  "${g.title ?? g.id}"  (${g.nodes.length} nodes, ${g.edges.length} edges)`];
@@ -226,22 +228,31 @@ export function summarize(g: Graph, text?: (key: string) => string | undefined):
     return t.length ? ` → ${t.join(', ')}` : familyOf(g.kind) === 'flow' ? ' → (end)' : '';
   };
   const textKey = (node: string, sub: string) =>
-    g.kind === 'dialogue' ? `talk.${g.id}.${node}.${sub}` : g.kind === 'mission' ? `missions.${g.id}.${node}` : '';
+    g.kind === 'dialogue' ? `talk.${g.id}.${node}.${sub}` : g.kind === 'mission' ? `missions.${g.id}.${node}` : g.kind === 'place' ? `place.${g.id}.${node}` : '';
   const quote = (k: string) => {
     const v = k && text?.(k);
     return typeof v === 'string' ? `  “${v.length > 70 ? v.slice(0, 67) + '…' : v}”` : '';
   };
   for (const n of g.nodes) {
     lines.push('');
-    lines.push(`[${n.id}] ${n.type}${n.type === 'dialogue.line' ? quote(textKey(n.id, 'line')) : n.type === 'machine.step' ? quote(textKey(n.id, '')) : ''}`);
+    const head =
+      n.type === 'dialogue.line' ? quote(textKey(n.id, 'line')) : n.type === 'machine.step' || n.type === 'place.say' ? quote(textKey(n.id, '')) : '';
+    lines.push(`[${n.id}] ${n.type}${head}`);
     const p = n.params as Record<string, unknown>;
     for (const [k, v] of Object.entries(p)) {
       if (PARAM_SKIP.has(k) || v === '' || v === undefined) continue;
       lines.push(`    ${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
     }
     const rows = (k: string) => (p[k] as Record<string, string>[] | undefined) ?? [];
-    for (const b of rows('branches')) lines.push(`    branch ${b.id}${b.when ? ` when ${b.when}` : ''}${arrow(n.id, `branch:${b.id}`)}`);
+    for (const b of rows('branches')) lines.push(`    branch ${b.id}${b.when ? ` when ${b.when}` : ''}${b.do ? `; do ${b.do}` : ''}${arrow(n.id, `branch:${b.id}`)}`);
+    for (const b of rows('vars')) lines.push(`    var ${b.id} = ${b.value ?? ''}`);
+    for (const sp of rows('spots') as unknown as Record<string, unknown>[]) {
+      const bits = [sp.item && `item ${sp.item}`, sp.when && `when ${sp.when}`, sp.do && `do ${sp.do}`].filter(Boolean).join('; ');
+      lines.push(`    spot ${sp.id} (${sp.x},${sp.y} ${sp.w}x${sp.h})${bits ? ` ${bits}` : ''}${quote(`place.${g.id}.${n.id}.${sp.id}.look`)}`);
+    }
     if (n.type === 'dialogue.start') lines.push(`    else${arrow(n.id, 'else')}`);
+    if (n.type === 'place.enter' || n.type === 'place.interact') lines.push(`    else${p.else ? ` (do ${p.else})` : ''}${arrow(n.id, 'else')}`);
+    if (n.type === 'place.say') lines.push(`    then${arrow(n.id, 'then')}`);
     for (const c of rows('choices')) {
       const bits = [c.when && `when ${c.when}`, c.price && `price ${c.price}`, c.do && `do ${c.do}`].filter(Boolean).join('; ');
       lines.push(`    choice ${c.id}${bits ? ` (${bits})` : ''}${arrow(n.id, `choice:${c.id}`)}${quote(textKey(n.id, c.id))}`);

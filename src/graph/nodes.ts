@@ -1,4 +1,4 @@
-import type { DialogueBranch, DialogueChoice, GraphKind, GraphNode, MachineExit } from './types';
+import type { DialogueBranch, DialogueChoice, GraphKind, GraphNode, MachineExit, PlaceBranch } from './types';
 
 // Node type definitions: what a node looks like (title, colour, sockets, params) independent of how it runs. The editor
 // renders any node from its definition; the flow runtime (runtime.ts) and the pipeline evaluator (tools/graph/) give
@@ -172,8 +172,110 @@ const flowDefs: NodeTypeDef[] = [
   },
 ];
 
+// Branch rows shared by place.enter and place.interact: the first row whose `when` holds runs its `do` and follows its
+// socket; otherwise `else` runs and the else socket is followed. A socket without an edge just ends there.
+const placeBranches: ParamDef[] = [
+  {
+    name: 'branches',
+    type: 'list',
+    socketPrefix: 'branch',
+    fields: [
+      { name: 'id', type: 'string' },
+      { name: 'when', type: 'condition' },
+      { name: 'do', type: 'effects' },
+    ],
+  },
+  { name: 'else', type: 'effects', label: 'else do', doc: 'effects when no branch holds' },
+];
+
+const branchOutputs = (n: GraphNode) => [
+  ...((n.params.branches as PlaceBranch[] | undefined) ?? []).map((b) => ({ name: `branch:${b.id}`, type: 'flow' as const, label: b.id })),
+  { name: 'else', type: 'flow' as const },
+];
+
+const placeDefs: NodeTypeDef[] = [
+  {
+    type: 'place.enter',
+    kinds: ['place'],
+    title: 'Enter',
+    category: 'place',
+    color: '#c9b8f0',
+    doc: 'Runs when the scene starts: the first branch whose condition holds (its effects, then its edge), otherwise else. Welcome and level-name messages go here as message() effects.',
+    inputs: [],
+    outputs: [],
+    params: placeBranches,
+    dynamicOutputs: branchOutputs,
+  },
+  {
+    type: 'place.interact',
+    kinds: ['place'],
+    title: 'Interact',
+    category: 'place',
+    color: '#e8c35a',
+    doc: 'The action button near `target` (interior zone id, street/platform marker, npc.<role>, door.<marker>, block.<tile block>). `prompt` is the text key of the label shown near it. Branches like Enter.',
+    inputs: [],
+    outputs: [],
+    params: [
+      { name: 'target', type: 'string', doc: 'the interactable as the scene names it' },
+      { name: 'prompt', type: 'string', doc: 'text key of the action label, prompt.<verb>' },
+      ...placeBranches,
+    ],
+    dynamicOutputs: branchOutputs,
+  },
+  {
+    type: 'place.say',
+    kinds: ['place'],
+    title: 'Say',
+    category: 'place',
+    color: '#9fd36b',
+    doc: 'A speech bubble with place.<place>.<node> ("a|b" picks one at random). `do` runs when it is said and the text sees the result; {name} shows a var in euros, {money} the wallet. `then` follows after the bubble.',
+    inputs: [FLOW_IN],
+    outputs: [{ name: 'then', type: 'flow' }],
+    params: [
+      { name: 'speaker', type: 'enum', options: ['target', 'player', 'keeper'], default: 'target' },
+      { name: 'ms', type: 'number', doc: 'how long the bubble stays (empty: the scene default)' },
+      { name: 'do', type: 'effects' },
+      {
+        name: 'vars',
+        type: 'list',
+        fields: [
+          { name: 'id', type: 'string' },
+          { name: 'value', type: 'number-expr' },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'place.inspect',
+    kinds: ['place'],
+    title: 'Inspect',
+    category: 'place',
+    color: '#e08a3c',
+    doc: 'Opens the close-up over inspect_<art>. Spots are native-pixel rects; text at place.<place>.<node>.title / .intro / .<spot>.look / .use / .take. A spot with an item is taken once per placement.',
+    inputs: [FLOW_IN],
+    outputs: [],
+    params: [
+      { name: 'art', type: 'string', doc: 'texture inspect_<art> (public/assets/inspect/<art>.png)' },
+      {
+        name: 'spots',
+        type: 'list',
+        fields: [
+          { name: 'id', type: 'string' },
+          { name: 'x', type: 'number' },
+          { name: 'y', type: 'number' },
+          { name: 'w', type: 'number' },
+          { name: 'h', type: 'number' },
+          { name: 'item', type: 'string' },
+          { name: 'when', type: 'condition' },
+          { name: 'do', type: 'effects' },
+        ],
+      },
+    ],
+  },
+];
+
 const defs = new Map<string, NodeTypeDef>();
-for (const d of flowDefs) defs.set(d.type, d);
+for (const d of [...flowDefs, ...placeDefs]) defs.set(d.type, d);
 
 export function registerNodeTypes(list: NodeTypeDef[]) {
   for (const d of list) defs.set(d.type, d);
