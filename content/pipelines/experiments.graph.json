@@ -22,7 +22,7 @@
       "type": "source.llm_image",
       "pos": [
         0,
-        370
+        430
       ],
       "params": {
         "provider": "",
@@ -41,7 +41,7 @@
       "type": "op.remove_bg",
       "pos": [
         284,
-        0
+        430
       ],
       "params": {
         "mode": "corners",
@@ -54,7 +54,7 @@
       "type": "op.crop",
       "pos": [
         568,
-        0
+        430
       ],
       "params": {
         "mode": "trim",
@@ -70,7 +70,7 @@
       "type": "op.downscale",
       "pos": [
         852,
-        0
+        430
       ],
       "params": {
         "width": 9,
@@ -82,8 +82,8 @@
       "id": "palette",
       "type": "palette.spriteart",
       "pos": [
-        0,
-        864
+        852,
+        900
       ],
       "params": {
         "only": ""
@@ -94,7 +94,7 @@
       "type": "op.quantize",
       "pos": [
         1136,
-        0
+        430
       ],
       "params": {
         "alpha_threshold": 128,
@@ -107,7 +107,7 @@
       "type": "op.outline",
       "pos": [
         1420,
-        0
+        430
       ],
       "params": {
         "color": "#262525",
@@ -120,7 +120,7 @@
       "type": "pick",
       "pos": [
         1704,
-        0
+        200
       ],
       "params": {
         "picked": 0
