@@ -126,7 +126,7 @@
         "choices": [
           {
             "id": "take",
-            "do": "pay(price(weed)); start(jule_errand)"
+            "do": "pay(price(weed)); start(jule_errand); message(missions.jule_errand.asked, small)"
           },
           {
             "id": "no"

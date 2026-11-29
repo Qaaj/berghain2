@@ -22,7 +22,6 @@
         0
       ],
       "params": {
-        "enter": "message(missions.jule_errand.asked, small)",
         "exits": [
           {
             "id": "delivered",
