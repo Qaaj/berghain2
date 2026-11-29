@@ -46,7 +46,10 @@ Useful state: `s.inFront` (street/U-Bahn interaction target), `s.zones`, `player
 
 ## Checklist
 
-1. `npm run build` passes.
+1. `npm run build` passes (types, graph validation, `content/tests/` scenarios).
+   For story, mission or dialogue changes, simulate the path first (`simulate` on the `berghain-graph` MCP server, or
+   `npm run graph -- simulate boot 'talk jule: sure, deal, take' 'give weed' 'talk jule: give'`) so you know which
+   messages, money and mission states the browser should show.
 2. Start the scene you changed, take a screenshot, read it.
 3. Exercise what changed with keys, not just state pokes: walk to it, press the action key, watch the result.
 4. Check the console for errors (`read_console_messages` or equivalent) and the screenshot for visual glitches

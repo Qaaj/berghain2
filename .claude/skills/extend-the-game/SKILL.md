@@ -47,6 +47,25 @@ The `Inspect` scene shows a close-up over the paused scene; `src/systems/inspect
 4. Text, under `inspect.<view>`: `prompt`, `title`, `intro`, and per spot `look`, plus `use` (junk; it falls back
    to `inspect.nothing`) or `take` (items). The item's pickup message is `inventory.<item>` as usual.
 
+## Editing content graphs
+
+Dialogue, missions, the story and the registry are edited through the graph tools, never by hand-editing the JSON
+when an op exists: the `berghain-graph` MCP server when it's connected (`get_graph`, `add_node`, `connect`,
+`set_param`, `set_text`, `update_registry`, `node_types` for the vocabulary and expression functions), otherwise the
+same ops on the CLI:
+
+```bash
+npm run graph -- show jule                                   # readable outline with the current text
+npm run graph -- node add jule dialogue.line --id late
+npm run graph -- set jule ask 'choices[why].when' '!flag(jule.asked_why)'
+npm run graph -- connect jule ask.choice:why why
+npm run graph -- text set talk.jule.late.line "It's late."
+npm run graph -- validate && npm run graph -- simulate boot 'talk jule: sure, deal, take' 'give weed' 'talk jule: give'
+```
+
+Simulate every path you touched before opening the browser, and add a `content/tests/<name>.scenario.json` for a new
+errand or chapter (initial `state`, `steps`, `expect`ed final state); `npm run build` runs them.
+
 ## An NPC you can have a conversation with
 
 Talkers open the `Talk` overlay (`src/scenes/TalkScene.ts`): their close-up on top, their line typed out under it,
@@ -80,7 +99,7 @@ flags, never edges across files. Messages are `message(<key>, small|medium|large
 When the game itself is the trigger (a machine, a door), list the event in the registry's `events` and call
 `flow.emit('<event>')` from the scene; after code changes the inventory or money, call `flow.changed()` so `when`
 exits re-check. Numbers the code and graphs share go in the registry's `constants`. Check everything with
-`validate()` from `src/graph/validate.ts` (zero errors), then play it: `window.flow` and `playerState.missions` show
+`npm run graph -- validate` (zero errors) and `simulate`, then play it: `window.flow` and `playerState.missions` show
 where things stand.
 
 ## State and progress
@@ -98,4 +117,5 @@ Tile collision: `physics.add.collider(player, level.solid)` where `level.solid` 
 
 ## Before you finish
 
-`npm run build`, then play-test (`playtest-in-browser`): walk to the new thing and use it.
+`npm run build` (it also validates the graphs and runs `content/tests/`), then play-test (`playtest-in-browser`):
+walk to the new thing and use it.

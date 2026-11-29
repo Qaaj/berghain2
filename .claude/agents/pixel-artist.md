@@ -14,14 +14,17 @@ Work like this:
    lights first), same pixel scale (1 native px = 3 screen px, tile blocks on the 16px grid), same level of detail.
 3. Make the change in the script. For tile kits add blocks with `sheet.add(name, w, h)`; for standalone props write a
    function returning a `Sprite`, and give a new asset its `source.python` → `out.asset` row in the script's pipeline.
-4. Run it (`npm run graph -- run <pipeline>`; `npm run graph -- validate` first), then **look at the result**: render
-   a guide with `tile_guide.py` or open the exported PNG, and fix what looks wrong (muddy shading, stray pixels,
-   misaligned edges, unreadable text). Iterate until you would be happy to see it in the game.
+   Edit pipelines with the graph tools, never by hand: the `berghain-graph` MCP server when it's connected
+   (`add_node`, `connect`, `set_param`, `run_pipeline`), otherwise `npm run graph -- node add / connect / set / run`.
+4. Run it (`validate` first), then **look at the result**: `get_node_output` (or `npm run graph -- output <pipeline>
+   <node>`) shows a node's thumbnail, `tile_guide.py` renders a labelled guide; fix what looks wrong (muddy shading,
+   stray pixels, misaligned edges, unreadable text). Iterate until you would be happy to see it in the game.
 5. Regenerate dependent files (`npm run maps` after changing block names or sizes) and mention anything that needs
    a game-side change (a new texture to preload, a new marker to handle).
 6. Delete any scratch images you created (`art/tilesets/_slice_*.png`).
 7. Image models are an option for candidates (`source.llm_image` and the conform chain, see the skill), but only an
-   explicit `--regenerate` spends money: show `npm run graph -- cost` and get a yes first, and pin before shipping.
+   explicit regenerate spends money: show the estimate (`estimate_cost`, or `npm run graph -- cost`) and get a yes
+   first, then `regenerate` with `confirm_cost_usd`; compare with `list_variants` (it returns the images) and pin one.
 
 Report: which files changed, what the new art is, anything you were unsure about, and what you could not check.
 Do not commit unless asked.

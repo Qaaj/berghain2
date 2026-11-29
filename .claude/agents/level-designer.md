@@ -15,6 +15,10 @@ Start by reading `CLAUDE.md`, `art/EDITOR.md` and the `level-editor-workflow` sk
   `build_ubahn_map.py` (`Level.put(layer, block, x, y)`, then `npm run maps`) or import an editor export with
   `npm run import-map -- <street|ubahn> <map.zip>`.
 
+Talkers, missions and the story are content graphs (`content/`, `docs/content-graphs.md`). If a level change needs
+one (a new NPC marker, an event the street emits), change it with the graph tools (`berghain-graph` MCP server, or
+`npm run graph -- …`), never by editing the JSON, and run `npm run graph -- validate` and `test`.
+
 When designing: vary building widths and heights, mix shop and apartment fronts, leave plazas and gaps so the skyline
 shows, put lamps and bins on a rhythm, keep doors and the U-Bahn entrance reachable, and never leave a hole in the
 ground by accident.

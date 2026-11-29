@@ -42,10 +42,19 @@ picture of a tileset).
 4. **Wire it into the pipeline** if it's new: in the script's `content/pipelines/<name>.graph.json` add a
    `source.python` node (`module`, `function`, optional `args` as a JSON array) and an `out.asset` node (`path` under
    `public/assets/`, `scale` 3, `aseprite` `art/<name>.aseprite`), connected `image` → `image`, one row lower than the
-   last one (`pos` steps of 150). Then `npm run graph -- validate` and `npm run graph -- run <name>`. Only changed
-   nodes re-run; outputs whose pixels didn't change aren't rewritten. `--no-aseprite` skips the Aseprite step (with a
-   warning) when pixel-mcp isn't available. The old `python3 art/scripts/<script>.py` entry points still work.
-5. **Look at it.** `python3 art/scripts/tile_guide.py neukoelln_street 3 14` writes labelled slices to
+   last one (`pos` steps of 150). Use the graph tools rather than editing the JSON: the `berghain-graph` MCP server
+   (`add_node`, `connect`, `run_pipeline`) or the CLI:
+   ```bash
+   npm run graph -- node add npc source.python --id kiosk --pos 0,1350 --params '{"module":"npc_art","function":"kiosk"}'
+   npm run graph -- node add npc out.asset --id kiosk_png --pos 340,1350 --params '{"path":"public/assets/npc/kiosk.png","scale":3,"aseprite":"art/npc_kiosk.aseprite"}'
+   npm run graph -- connect npc kiosk kiosk_png
+   npm run graph -- validate && npm run graph -- run npc
+   ```
+   Only changed nodes re-run; outputs whose pixels didn't change aren't rewritten. `--no-aseprite` skips the Aseprite
+   step (with a warning) when pixel-mcp isn't available. The old `python3 art/scripts/<script>.py` entry points still
+   work.
+5. **Look at it.** `get_node_output` on the MCP server returns a node's thumbnail as an image (CLI:
+   `npm run graph -- output npc kiosk` prints the PNG path). `python3 art/scripts/tile_guide.py neukoelln_street 3 14` writes labelled slices to
    `art/tilesets/_slice_*.png` (delete them afterwards); read the PNG, don't assume. Check at 3x, on the game's dark
    background, next to neighbouring tiles.
 6. If you added or renamed blocks, regenerate the starter maps (`npm run maps`) and play-test (`playtest-in-browser`).
@@ -68,7 +77,8 @@ Pipelines can also start from `source.llm_image` / `source.llm_edit` (and write 
 size) → `op.quantize` (with `palette.spriteart`) → `op.outline`, and compare against the drawn version in a `pick`
 node. Model nodes never call a provider while evaluating: `npm run graph -- cost <graph>` shows the price,
 `run <graph> --regenerate <node>` calls it (keys in `.env.local`), `variants <graph> <node>` lists the results and
-`pin <graph> <node> <i>` commits one to `art/generated/`. An `out.asset` refuses unpinned input. See
+`pin <graph> <node> <i>` commits one to `art/generated/`. On MCP: `estimate_cost`, then `regenerate` with
+`confirm_cost_usd` (it refuses without it; ask the user first), `list_variants` (returns the images) and `pin`. An `out.asset` refuses unpinned input. See
 `content/pipelines/experiments.graph.json` and `tools/graph/providers/README.md`.
 
 ## pixel-mcp quirks
