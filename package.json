@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "import-map": "python3 art/scripts/import_map.py",
     "doctor": "bash scripts/check-setup.sh",
     "art": "python3 art/scripts/street_art.py && python3 art/scripts/ubahn_art.py && python3 art/scripts/spati_art.py && python3 art/scripts/dj_art.py && python3 art/scripts/inspect_art.py && python3 art/scripts/fhain_art.py && python3 art/scripts/npc_art.py",
@@ -17,6 +17,7 @@
     "phaser": "^4.2.1"
   },
   "devDependencies": {
+    "@types/node": "^24.19.4",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^8.3.5"
