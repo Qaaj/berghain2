@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "berghain-graph": {
+      "command": "npx",
+      "args": ["tsx", "tools/graph/mcp.ts"]
+    }
+  }
+}
