@@ -10,7 +10,7 @@ import type { FlowState, Graph, PlaceStep, Registry } from './types';
 // Steps, one per string:
 //   boot                         start autostart machines (the story), like a new game
 //   talk jule: sure, deal, take  open a conversation and pick these choices in order (fails if one isn't offered)
-//   emit pfand.returned          the game announces an event
+//   emit pfand.returned          an event arrives (as if the game or a graph emitted it)
 //   give weed [n] / take weed    the game changes the inventory (then re-checks condition exits)
 //   pay 500 / charge 500 / money 1500
 //   set jule.met / unset jule.met

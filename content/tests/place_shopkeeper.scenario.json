@@ -1,0 +1,11 @@
+{
+  "name": "The shopkeeper notices the cigarettes",
+  "steps": [
+    "interact spati shopkeeper",
+    "says Cigarettes? Floor. Do not ask.",
+    "says We close at never.",
+    "give cigarettes",
+    "interact spati shopkeeper",
+    "says Enjoy the smokes. Bis spaeter."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "The ticket machine names the price and what you have, on both platforms",
+  "state": { "money": 1234 },
+  "steps": [
+    "enter ubahn: neukoelln",
+    "interact ubahn ticket: neukoelln",
+    "says Single ticket 3.50 EUR. You have 12.34 EUR",
+    "pay 25",
+    "interact ubahn ticket: fhain, arriving",
+    "says You have 12.59 EUR"
+  ],
+  "expect": { "money": 1259 }
+}

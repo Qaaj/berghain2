@@ -1,10 +1,12 @@
 import * as Phaser from 'phaser';
 import { config, MessageType } from '../config';
+import { zoneTarget } from '../graph/places';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
-import { flow, showFlowMessages } from '../systems/content';
+import { enterPlace, flow } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
+import { PlaceScript } from '../systems/place';
 import { playerState } from '../systems/state';
 import { localise } from '../systems/text';
 
@@ -20,19 +22,17 @@ function prop<T = unknown>(obj: TiledObject, name: string): T | undefined {
 interface Zone {
   id: string;
   rect: Phaser.Geom.Rectangle;
+  prompt: string; // text key
 }
 
 export type ShopId = 'spati' | 'dj';
 
 // Each interior: its generated map (art/scripts/build_<shop>_map.py), the tileset name inside that map,
-// and where the person behind the counter talks from
+// and where the person behind the counter talks from. What happens in it is its place graph, content/places/<shop>.
 const INTERIORS: Record<ShopId, { map: string; tiles: string; keeper: { x: number; y: number } }> = {
   spati: { map: 'building', tiles: 'spati_tiles', keeper: { x: 603, y: 92 } },
   dj: { map: 'dj', tiles: 'dj_tiles', keeper: { x: 384, y: 68 } },
 };
-
-// What a record costs in the DJ shop, in cents
-const RECORD_PRICE = 1500;
 
 // The shop interiors (the Späti and the record shop): compact top-down rooms built from
 // art/scripts/<shop>_art.py and the generated maps in public/assets/tilemaps/. Props are depth
@@ -44,6 +44,7 @@ export class BuildingScene extends Phaser.Scene {
   private messages!: MessageQueue;
   private notification!: PlayerNotification;
   private bubble!: SpeechBubble;
+  private script!: PlaceScript;
   private zones: Zone[] = [];
   private current: Zone | null = null;
   private leaving = false;
@@ -78,12 +79,17 @@ export class BuildingScene extends Phaser.Scene {
       walls.add(this.add.zone(o.x!, o.y!, o.width!, o.height!).setOrigin(0, 0));
     }
 
+    // The exit is the scene's; every other zone is interactive when the place graph has a node for it
+    const prompts = new Map(flow.placeTargets(this.shop).map((t) => [t.target, t.prompt]));
     const objects = map.getObjectLayer('objectsLayer')?.objects ?? [];
     for (const o of objects) {
       const type = prop<string>(o, 'type');
       if (type === 'prop' || type === 'decor' || type === 'flat') this.placeProp(o, type);
       else if (type === 'interact') {
-        this.zones.push({ id: prop<string>(o, 'id')!, rect: new Phaser.Geom.Rectangle(o.x!, o.y!, o.width!, o.height!) });
+        const id = prop<string>(o, 'id')!;
+        const target = zoneTarget(id);
+        const prompt = target ? prompts.get(target) : 'interactable.object.exit';
+        if (prompt) this.zones.push({ id, rect: new Phaser.Geom.Rectangle(o.x!, o.y!, o.width!, o.height!), prompt });
       }
     }
 
@@ -112,8 +118,15 @@ export class BuildingScene extends Phaser.Scene {
     this.messages = new MessageQueue(this);
     this.notification = new PlayerNotification(this);
     this.bubble = new SpeechBubble(this);
-    this.messages.show(localise(this, `building.welcome.${this.shop}`), MessageType.MEDIUM);
-    showFlowMessages(this, this.messages);
+    // The shopkeeper talks from behind the counter; everything else answers from where you stand
+    this.script = new PlaceScript(this, this.bubble, {
+      defaultMs: 2800,
+      position: (step) => {
+        const { keeper } = INTERIORS[this.shop];
+        return step.speaker === 'keeper' ? { ...keeper, minX: 56, maxX: 712 } : { x: this.player.x + 48, y: this.player.y - 6, minX: 56, maxX: 712 };
+      },
+    });
+    this.script.play(enterPlace(this, this.messages, this.shop));
 
     if (config.debug) this.physics.world.createDebugGraphic();
     this.cameras.main.fadeIn(300);
@@ -143,7 +156,7 @@ export class BuildingScene extends Phaser.Scene {
       this.zones.find((z) => Phaser.Geom.Intersects.RectangleToRectangle(z.rect, new Phaser.Geom.Rectangle(feet.x, feet.y, feet.width, feet.height))) ??
       null;
     if (this.current && !this.leaving && !this.bubble.active) {
-      const key = `interactable.object.${this.current.id}`;
+      const key = this.current.prompt;
       this.notification.show(key, localise(this, key));
     } else {
       this.notification.hide();
@@ -156,18 +169,6 @@ export class BuildingScene extends Phaser.Scene {
     this.messages.show(localise(this, `inventory.${sprite.name}`), MessageType.SMALL);
     sprite.destroy();
     flow.changed(); // the story waits for the cigarettes
-  }
-
-  // Reply from the shopkeeper (above the counter) or from the thing the player is facing
-  private say(key: string, fromKeeper = false) {
-    this.sayText(localise(this, key), fromKeeper);
-  }
-
-  private sayText(text: string, fromKeeper = false) {
-    const { keeper } = INTERIORS[this.shop];
-    const x = fromKeeper ? keeper.x : this.player.x + 48;
-    const y = fromKeeper ? keeper.y : this.player.y - 6;
-    this.bubble.say(text, x, y, 2800, 56, 712);
   }
 
   // Action button near something. Returns true when it did something.
@@ -184,64 +185,9 @@ export class BuildingScene extends Phaser.Scene {
       this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Street'));
       return true;
     }
-    return this.shop === 'dj' ? this.interactDj(zone.id) : this.interactSpati(zone.id);
-  }
-
-  private interactSpati(id: string): boolean {
-    switch (id) {
-      case 'shopkeeper': {
-        const has = playerState.inventory.includes('cigarettes');
-        const line = has ? 'greet_c' : Phaser.Utils.Array.GetRandom(['greet_a', 'greet_b']);
-        this.say(`spati.shopkeeper.${line}`, true);
-        return true;
-      }
-      case 'pfand': {
-        // The newest bottle, so a stack shrinks in place instead of the HUD slots reshuffling
-        const i = playerState.inventory.lastIndexOf('bottle');
-        if (i === -1) {
-          this.say('spati.pfand.empty');
-        } else {
-          playerState.inventory.splice(i, 1);
-          playerState.money += flow.registry.constants.pfand_deposit;
-          this.say('spati.pfand.ok');
-          flow.emit('pfand.returned');
-        }
-        return true;
-      }
-      case 'cat':
-        this.say('spati.cat.purr');
-        return true;
-      case 'fridge':
-      case 'freezer':
-        this.say(`spati.${id}.look`);
-        return true;
-      case 'magazines':
-        this.say('spati.magazines.look');
-        return true;
-    }
-    return false;
-  }
-
-  private interactDj(id: string): boolean {
-    switch (id) {
-      case 'dj': {
-        const line = Phaser.Utils.Array.GetRandom(['greet_a', 'greet_b', 'greet_c']);
-        this.say(`dj.dj.${line}`, true);
-        return true;
-      }
-      case 'record_bin': {
-        // Digging is free; the price tag is there to show how far Pfand money goes
-        const find = localise(this, `dj.record_bin.find_${Phaser.Math.Between(1, 4)}`);
-        const price = (RECORD_PRICE / 100).toFixed(2);
-        this.sayText(`${find} ${localise(this, 'dj.record_bin.price')} ${price} EUR`);
-        return true;
-      }
-      case 'listening':
-      case 'speaker':
-      case 'sofa':
-        this.say(`dj.${id}.look`);
-        return true;
-    }
-    return false;
+    const steps = flow.interact(this.shop, zone.id);
+    if (!steps) return false;
+    this.script.play(steps);
+    return true;
   }
 }

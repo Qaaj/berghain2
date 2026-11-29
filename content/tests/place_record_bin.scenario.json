@@ -1,0 +1,5 @@
+{
+  "name": "Digging in the record bin shows the price tag",
+  "steps": ["interact dj record_bin", "says Detroit, 1993. Mint. Price tag: 15.00 EUR", "says Minimal techno, white label. Price tag: 15.00 EUR"],
+  "expect": { "money": 0 }
+}

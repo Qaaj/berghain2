@@ -1,0 +1,17 @@
+{
+  "name": "Street people: you greet, they answer; Neukölln welcomes you once",
+  "steps": [
+    "enter neukoelln",
+    "expect flag(seen.neukoelln)",
+    "interact neukoelln npc.cop",
+    "says G'day",
+    "says Keep your distance",
+    "interact neukoelln npc.weirdo",
+    "says burp",
+    "interact fhain npc.smoker",
+    "says ...",
+    "interact ubahn npc.weirdo: fhain",
+    "says Where's the party?"
+  ],
+  "expect": { "flags": ["seen.neukoelln"] }
+}

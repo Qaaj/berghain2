@@ -171,6 +171,21 @@ export class FlowRuntime {
       .map((n) => ({ target: (n.params as PlaceInteractParams).target!, prompt: (n.params as PlaceInteractParams).prompt ?? '', node: n.id }));
   }
 
+  // Textures the close-ups need: each inspect node's art, and inspect_<art>_<item> for the spots you can take
+  inspectArt(): string[] {
+    const out = new Set<string>();
+    for (const g of this.graphs.values()) {
+      if (g.kind !== 'place') continue;
+      for (const n of g.nodes) {
+        const p = n.params as PlaceInspectParams;
+        if (n.type !== 'place.inspect' || !p.art) continue;
+        out.add(p.art);
+        for (const s of p.spots ?? []) if (s.item) out.add(`${p.art}_${s.item}`);
+      }
+    }
+    return [...out];
+  }
+
   // The scene started: what to show (messages arrive through the host as message() effects, before the steps)
   enter(place: string, here: string[] = []): PlaceStep[] {
     const g = this.graphs.get(`place:${place}`);
@@ -259,7 +274,7 @@ export class FlowRuntime {
     this.settle();
   }
 
-  // Game code announces something happened (registry.events), e.g. "pfand.returned"
+  // Game code announces something happened (registry.events lists the ones it emits)
   emit(event: string) {
     this.queue.push(event);
     this.settle();

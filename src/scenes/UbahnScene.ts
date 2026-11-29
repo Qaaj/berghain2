@@ -2,10 +2,12 @@ import * as Phaser from 'phaser';
 import { config, Depth, FONT, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
-import { showFlowMessages } from '../systems/content';
+import { markerTarget, NPC_ROLES } from '../graph/places';
+import { enterPlace, flow } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
-import { playerState, type District } from '../systems/state';
+import { PlaceScript } from '../systems/place';
+import { type District } from '../systems/state';
 import { localise } from '../systems/text';
 import { TileLevel } from '../systems/tilelevel';
 
@@ -32,11 +34,15 @@ const STATIONS: Record<District, { level: string; next: District; cab: string }>
   fhain: { level: 'ubahn_fhain', next: 'neukoelln', cab: 'cab_u5' },
 };
 const RIDE_MS = 4200;
+// Both platforms share one place graph (content/places/ubahn); here() tells them apart
+const PLACE = 'ubahn';
 
 interface Zone {
-  type: 'exit' | 'ticket' | 'door' | 'npc';
+  type: 'exit' | 'door' | 'content';
   x: number;
   width: number;
+  prompt: string; // text key
+  target?: string; // place.interact target
   npc?: Phaser.GameObjects.Sprite;
 }
 
@@ -50,6 +56,8 @@ export class UbahnScene extends Phaser.Scene {
   private messages!: MessageQueue;
   private notification!: PlayerNotification;
   private bubble!: SpeechBubble;
+  private script!: PlaceScript;
+  private speaking: Zone | null = null;
   private zones: Zone[] = [];
   private fixedZones: Zone[] = [];
   private inFront: Zone | null = null;
@@ -76,6 +84,7 @@ export class UbahnScene extends Phaser.Scene {
     this.fixedZones = [];
     this.leaving = false;
     this.talking = false;
+    this.speaking = null;
     this.cars = [];
 
     this.add.rectangle(0, 0, W, H, 0x0d0c12).setOrigin(0, 0).setScrollFactor(0).setDepth(-1);
@@ -83,16 +92,21 @@ export class UbahnScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx + 200);
     this.cameras.main.setBounds(0, 0, level.widthPx, level.heightPx).setBackgroundColor(0x0d0c12);
 
-    for (const m of level.markersNamed('exit')) this.fixedZones.push({ type: 'exit', x: m.x, width: m.w });
-    for (const m of level.markersNamed('ticket')) this.fixedZones.push({ type: 'ticket', x: m.x, width: m.w });
-    for (const role of ['smoker', 'weirdo'] as const) {
+    // The stairs are the scene's; the ticket machine and the people waiting are the place graph's
+    const prompts = new Map(flow.placeTargets(PLACE).map((t) => [t.target, t.prompt]));
+    const content = (target: string | null, z: Omit<Zone, 'type' | 'prompt' | 'target'>) => {
+      if (target && prompts.has(target)) this.fixedZones.push({ ...z, type: 'content', target, prompt: prompts.get(target)! });
+    };
+    for (const m of level.markersNamed('exit')) this.fixedZones.push({ type: 'exit', x: m.x, width: m.w, prompt: 'interactable.ubahn.exit' });
+    for (const m of level.markersNamed('ticket')) content(markerTarget('ticket', []), { x: m.x, width: m.w });
+    for (const role of NPC_ROLES) {
       for (const m of level.markersNamed(role)) {
         const npc = this.add
-          .sprite(m.x + m.w / 2 - 48, m.y - 96, 'npc', role === 'smoker' ? 0 : 1)
+          .sprite(m.x + m.w / 2 - 48, m.y - 96, 'npc', NPC_ROLES.indexOf(role))
           .setOrigin(0, 0)
           .setDepth(Depth.NPC)
           .setName(role);
-        this.fixedZones.push({ type: 'npc', x: npc.x - 50, width: npc.width + 50, npc });
+        content(markerTarget(role, []), { x: npc.x - 50, width: npc.width + 50, npc });
       }
     }
 
@@ -115,11 +129,24 @@ export class UbahnScene extends Phaser.Scene {
     this.messages = new MessageQueue(this);
     this.notification = new PlayerNotification(this);
     this.bubble = new SpeechBubble(this);
-    this.messages.show(localise(this, `ubahn.${this.station}.name`), this.arriving ? MessageType.MEDIUM : MessageType.SMALL);
-    showFlowMessages(this, this.messages);
+    // People answer from over their heads, the ticket machine from over yours
+    this.script = new PlaceScript(this, this.bubble, {
+      defaultMs: 2600,
+      here: () => this.here(),
+      position: () => {
+        const npc = this.speaking?.npc;
+        return npc ? { x: npc.x + 48, y: npc.y - 6 } : { x: this.player.x + 48, y: this.player.y - 6 };
+      },
+    });
+    // The station's name, bigger when you step off a train
+    this.script.play(enterPlace(this, this.messages, PLACE, this.here()));
 
     if (config.debug) this.physics.world.createDebugGraphic();
     this.cameras.main.fadeIn(300);
+  }
+
+  private here() {
+    return this.arriving ? [this.station, 'arriving'] : [this.station];
   }
 
   // ------------------------------------------------------------------ train
@@ -188,7 +215,7 @@ export class UbahnScene extends Phaser.Scene {
     CONSIST.forEach((c, i) => {
       for (const dx of DOORS[c.kind]) {
         const native = c.flip ? 128 - dx - DOOR_W : dx; // a flipped car mirrors its doors
-        zones.push({ type: 'door', x: this.train.x + i * CAR_W + (native + PAD) * SCALE, width: DOOR_W * SCALE });
+        zones.push({ type: 'door', x: this.train.x + i * CAR_W + (native + PAD) * SCALE, width: DOOR_W * SCALE, prompt: 'interactable.ubahn.door' });
       }
     });
     return zones;
@@ -201,7 +228,7 @@ export class UbahnScene extends Phaser.Scene {
     const x = this.player.body.center.x;
     this.inFront = this.zones.find((z) => x > z.x + 5 && x < z.x + z.width - 5) ?? null;
     if (this.inFront && !this.leaving && !this.talking && !this.bubble.active) {
-      const key = this.inFront.type === 'npc' ? `interactable.npc.${this.inFront.npc!.name}.action` : `interactable.ubahn.${this.inFront.type}`;
+      const key = this.inFront.prompt;
       this.notification.show(key, localise(this, key));
     } else {
       this.notification.hide();
@@ -209,10 +236,6 @@ export class UbahnScene extends Phaser.Scene {
     this.player.tick(this.controls);
     this.notification.follow(this.player.body);
     this.hud.update();
-  }
-
-  private say(text: string, x: number, y: number, ms = 2600) {
-    this.bubble.say(text, x, y, ms);
   }
 
   private interact(): boolean {
@@ -228,21 +251,17 @@ export class UbahnScene extends Phaser.Scene {
         this.cameras.main.fadeOut(400);
         this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Street', { district: this.station }));
         return true;
-      case 'ticket': {
-        const euros = (playerState.money / 100).toFixed(2);
-        this.say(`${localise(this, 'ubahn.ticket')} ${euros} EUR`, p.x + 48, p.y - 6, 3200);
-        return true;
-      }
       case 'door':
         this.board();
         return true;
-      case 'npc': {
-        const npc = zone.npc!;
-        this.say(localise(this, `interactable.npc.${npc.name}.greet2`), npc.x + 48, npc.y - 6);
+      case 'content': {
+        const steps = flow.interact(PLACE, zone.target!, this.here());
+        if (!steps) return false;
+        this.speaking = zone;
+        this.script.play(steps);
         return true;
       }
     }
-    return false;
   }
 
   private board() {

@@ -12,11 +12,11 @@
     "dealer": { "notes": "The guy in the doorway on Neukölln's main street. Terse, suspicious, sells to anyone with cash, wants nothing to do with Pfand." },
     "jule": { "notes": "On the stoop of her building near the Späti. Wry, tired, a bit dramatic. Won't buy from the dealer herself." }
   },
-  "events": {
-    "pfand.returned": { "notes": "The game emits this when a bottle goes into the Späti Pfand machine" }
-  },
+  "events": {},
   "constants": {
     "jule_tip": 500,
-    "pfand_deposit": 25
+    "pfand_deposit": 25,
+    "record_price": 1500,
+    "ticket_price": 350
   }
 }

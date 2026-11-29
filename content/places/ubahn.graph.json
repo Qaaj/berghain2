@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "id": "ubahn",
+  "kind": "place",
+  "title": "U-Bahn",
+  "notes": "Both platforms of the line: Neukölln (U7) and Friedrichshain (U5). The scene passes the station and, coming off a train, arriving.",
+  "meta": {
+    "maps": [
+      "ubahn",
+      "ubahn_fhain"
+    ],
+    "here": [
+      "neukoelln",
+      "fhain",
+      "arriving"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "enter",
+      "type": "place.enter",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "neukoelln_arriving",
+            "when": "here(neukoelln) && here(arriving)",
+            "do": "message(ubahn.neukoelln.name, medium)"
+          },
+          {
+            "id": "fhain_arriving",
+            "when": "here(fhain) && here(arriving)",
+            "do": "message(ubahn.fhain.name, medium)"
+          },
+          {
+            "id": "neukoelln",
+            "when": "here(neukoelln)",
+            "do": "message(ubahn.neukoelln.name, small)"
+          },
+          {
+            "id": "fhain",
+            "when": "here(fhain)",
+            "do": "message(ubahn.fhain.name, small)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "machine",
+      "type": "place.interact",
+      "pos": [
+        0,
+        260
+      ],
+      "params": {
+        "branches": [],
+        "target": "ticket",
+        "prompt": "prompt.buy_ticket"
+      }
+    },
+    {
+      "id": "ticket",
+      "type": "place.say",
+      "pos": [
+        380,
+        260
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [
+          {
+            "id": "price",
+            "value": "const(ticket_price)"
+          }
+        ],
+        "ms": 3200
+      }
+    },
+    {
+      "id": "smoker",
+      "type": "place.interact",
+      "pos": [
+        0,
+        460
+      ],
+      "params": {
+        "branches": [],
+        "target": "npc.smoker",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "smoker_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        460
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2600
+      }
+    },
+    {
+      "id": "weirdo",
+      "type": "place.interact",
+      "pos": [
+        0,
+        610
+      ],
+      "params": {
+        "branches": [],
+        "target": "npc.weirdo",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "weirdo_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        610
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2600
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "machine",
+        "else"
+      ],
+      "to": [
+        "ticket",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "smoker",
+        "else"
+      ],
+      "to": [
+        "smoker_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "weirdo",
+        "else"
+      ],
+      "to": [
+        "weirdo_greet",
+        "in"
+      ]
+    }
+  ]
+}
