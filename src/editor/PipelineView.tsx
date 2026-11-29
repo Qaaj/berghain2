@@ -28,6 +28,7 @@ import { edit, useEditor } from './store';
 // canvas toolbar: Run graph, Run selected, the cost of what's not generated yet and the last run.
 
 const BOX_W = 198; // inside a 220px card with 10px margins
+const WIDE_W = 262; // inside a 284px (.wide) card
 const BOX_H = 150;
 
 const usd = (n: number | undefined) => (n === undefined ? '?' : n < 0.01 && n > 0 ? '<$0.01' : `$${n.toFixed(2)}`);
@@ -45,7 +46,7 @@ function Pix({ path, v, maxW, maxH, title, onClick, className = '', badge }: { p
   const [broken, setBroken] = useState<string | null>(null);
   const src = fileUrl(path, v);
   const known = size && size.src === src ? size : null;
-  const s = known ? fit(known.w, known.h, maxW - 8, maxH - 8) : 1;
+  const s = known ? fit(known.w, known.h, maxW - 4, maxH - 4) : 1;
   return (
     <div
       className={`pix checker ${onClick ? 'clickable nodrag' : ''} ${className}`}
@@ -79,7 +80,7 @@ function Grid({ children, n }: { children: ReactNode; n: number }) {
   return <div className={`pix-grid cols-${n <= 1 ? 1 : n <= 4 ? 2 : 3}`}>{children}</div>;
 }
 
-const tileSize = (n: number) => (n <= 1 ? BOX_W : n <= 4 ? (BOX_W - 4) / 2 : (BOX_W - 8) / 3);
+const tileSize = (n: number, w = BOX_W) => (n <= 1 ? w : n <= 4 ? (w - 4) / 2 : (w - 8) / 3);
 
 // --- status --------------------------------------------------------------------------------------------------------
 
@@ -340,8 +341,8 @@ function PickCandidates({ node, r }: { node: GraphNode; r: NodeResult | undefine
               key={i}
               path={c.path}
               v={c.v}
-              maxW={tileSize(n)}
-              maxH={tileSize(n)}
+              maxW={tileSize(n, WIDE_W)}
+              maxH={tileSize(n, WIDE_W)}
               className={on ? 'picked' : ''}
               title={`${i} · from ${c.from}${indexed ? ' (index input decides)' : on ? ' · picked' : ' · click to pick'}`}
               onClick={
@@ -376,7 +377,7 @@ export function PipelinePreview({ node }: { node: GraphNode }) {
   // Variants belong to the saved params; ignore them while the working copy's hash differs
   const vlist = list && r?.hash && list.hash === r.hash ? list : undefined;
   const status: NodeStatus | 'running' | 'idle' = running ? 'running' : r ? r.status : 'idle';
-  const fresh = r && r.status === 'ran' ? `fresh-${r.v}` : '';
+  const fresh = r && r.target && r.status === 'ran' ? `fresh-${r.v}` : '';
 
   let body: ReactNode = null;
   if (out) body = <AssetOut node={node} r={r} />;

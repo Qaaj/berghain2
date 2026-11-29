@@ -31,6 +31,7 @@ export interface NodeResult {
   costUsd?: number;
   ms: number;
   v: number; // arrival sequence, to restart the "fresh" animation and bust thumbnails that change in place
+  target: boolean; // one of the nodes the run was asked for (not just something it needed)
 }
 
 export interface Sidecar {
@@ -136,7 +137,7 @@ export function fileUrl(path: string, v = 0) {
 
 interface StreamHandlers {
   start?: (d: { targets: string[] }) => void;
-  node?: (d: Omit<NodeResult, 'v'>) => void;
+  node?: (d: Omit<NodeResult, 'v' | 'target'>) => void;
   done?: (d: { summary: RunSummary }) => void;
   fail?: (d: { error: string }) => void;
 }
@@ -224,14 +225,12 @@ export async function runPipeline(o: RunOptions): Promise<RunSummary | undefined
   return summary;
 }
 
-// Upstream nodes come back too (from the cache); only take them if we have nothing for them yet, so the canvas shows
-// which nodes this run actually touched
-function accept(key: string, r: Omit<NodeResult, 'v'>, targets: Set<string>) {
+// Upstream nodes come back too (normally from the cache, so they read "cached"); only the run's targets flash
+function accept(key: string, r: Omit<NodeResult, 'v' | 'target'>, targets: Set<string>) {
   if (state.key !== key) return;
-  if (!targets.has(r.id) && state.results[r.id]) return;
   const running = { ...state.running };
   delete running[r.id];
-  set((p) => ({ results: { ...p.results, [r.id]: { ...r, v: ++seq } }, running }));
+  set((p) => ({ results: { ...p.results, [r.id]: { ...r, v: ++seq, target: targets.has(r.id) } }, running }));
   if (PROVIDER_NODES[r.type] && r.status !== 'error' && r.status !== 'skipped') void loadVariants(r.id);
 }
 

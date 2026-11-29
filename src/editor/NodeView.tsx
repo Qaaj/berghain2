@@ -367,7 +367,7 @@ function GraphNodeViewImpl({ data, selected }: NodeProps<FlowNode>) {
   const headIn = ins.length === 1 && staticOuts.length === 0 ? ins[0] : null;
   const rowIns = headIn ? [] : ins;
   const rowsCount = Math.max(rowIns.length, staticOuts.length);
-  const wide = node.type === 'dialogue.line' || def.params.some((p) => p.type === 'list');
+  const wide = node.type === 'dialogue.line' || node.type === 'pick' || def.params.some((p) => p.type === 'list');
 
   const sockRow = (i: number): ReactNode => {
     const a = rowIns[i];
