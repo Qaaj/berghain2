@@ -9,16 +9,6 @@
     },
     "interactable": {
       "npc": {
-        "smoker": {
-          "reply2": "..."
-        },
-        "cop": {
-          "greet2": "...",
-          "reply2": "..."
-        },
-        "weirdo": {
-          "reply2": "hiccup"
-        },
         "dealer": {
           "action": "TALK"
         },
@@ -30,7 +20,6 @@
         "ubahn": "Enter Ubahn",
         "door": "Enter Building",
         "exit": "Leave",
-        "bottle": "Pick up",
         "djdoor": "Enter Record Shop"
       },
       "ubahn": {
@@ -39,9 +28,7 @@
       }
     },
     "menu": {
-      "presskey": "Press any key to start",
-      "start": "Start Game",
-      "exit": "Exit Game"
+      "presskey": "Press any key to start"
     },
     "levels": {
       "level1": {
@@ -64,18 +51,8 @@
       "heroin": "A wrap of heroin.",
       "cocaine": "A paper wrap of cocaine."
     },
-    "building": {
-      "ubahn": {
-        "welcome": "U-Bahn. Press any key to go back"
-      }
-    },
     "game": {
       "over": "Game Over"
-    },
-    "spati": {
-      "pfand": {
-        "nomoney": "Machine is thirsty."
-      }
     },
     "ubahn": {
       "closing": "Zurueckbleiben bitte!",
@@ -267,9 +244,6 @@
       "neukoelln": {
         "welcome": "Welcome to Berghain2",
         "name": "Neukolln",
-        "purr": "Purr.",
-        "smoker_greet": "Hi",
-        "smoker_reply": "...",
         "cop_greet": "G'day",
         "cop_reply": "Keep your distance",
         "weirdo_greet": "Hi",
@@ -337,8 +311,6 @@
       },
       "fhain": {
         "name": "Friedrichshain",
-        "smoker_greet": "Hi",
-        "smoker_reply": "...",
         "bouncer": "Not tonight."
       },
       "ubahn": {
@@ -352,7 +324,6 @@
         "greet_smokes": "Enjoy the smokes. Bis spaeter.",
         "pfand_ok": "Pfand! +{deposit} EUR",
         "pfand_empty": "Bring me bottles.",
-        "purr": "Purr.",
         "fridge_look": "Ice cold. Not free.",
         "freezer_look": "Eis. Mostly freezer burn.",
         "magazines_look": "Old flyers. All sold out."
@@ -364,6 +335,11 @@
         "listening_look": "Unz. Unz. Unz. Unz.",
         "speaker_look": "Your ribcage is now part of the bassline.",
         "sofa_look": "Someone has been sleeping here since Friday."
+      },
+      "shared": {
+        "purr": "Purr.",
+        "smoker_greet": "Hi",
+        "smoker_reply": "..."
       }
     }
   },
@@ -377,16 +353,6 @@
     },
     "interactable": {
       "npc": {
-        "smoker": {
-          "reply2": "..."
-        },
-        "cop": {
-          "greet2": "...",
-          "reply2": "..."
-        },
-        "weirdo": {
-          "reply2": "hiccup"
-        },
         "dealer": {
           "action": "TALK"
         },
@@ -398,7 +364,6 @@
         "ubahn": "Enter Ubahn",
         "door": "Enter Building",
         "exit": "Leave",
-        "bottle": "Pick up",
         "djdoor": "Enter Record Shop"
       },
       "ubahn": {
@@ -407,9 +372,7 @@
       }
     },
     "menu": {
-      "presskey": "Press any key to start",
-      "start": "Start Game",
-      "exit": "Exit Game"
+      "presskey": "Press any key to start"
     },
     "levels": {
       "level1": {
@@ -432,18 +395,8 @@
       "heroin": "A wrap of heroin.",
       "cocaine": "A paper wrap of cocaine."
     },
-    "building": {
-      "ubahn": {
-        "welcome": "U-Bahn. Press any key to go back"
-      }
-    },
     "game": {
       "over": "Game Over"
-    },
-    "spati": {
-      "pfand": {
-        "nomoney": "Machine is thirsty."
-      }
     },
     "ubahn": {
       "closing": "Zurueckbleiben bitte!",
@@ -635,9 +588,6 @@
       "neukoelln": {
         "welcome": "Welcome to Berghain2",
         "name": "Neukolln",
-        "purr": "Purr.",
-        "smoker_greet": "Hi",
-        "smoker_reply": "...",
         "cop_greet": "G'day",
         "cop_reply": "Keep your distance",
         "weirdo_greet": "Hi",
@@ -705,8 +655,6 @@
       },
       "fhain": {
         "name": "Friedrichshain",
-        "smoker_greet": "Hi",
-        "smoker_reply": "...",
         "bouncer": "Heute nicht."
       },
       "ubahn": {
@@ -720,7 +668,6 @@
         "greet_smokes": "Enjoy the smokes. Bis spaeter.",
         "pfand_ok": "Pfand! +{deposit} EUR",
         "pfand_empty": "Bring me bottles.",
-        "purr": "Purr.",
         "fridge_look": "Ice cold. Not free.",
         "freezer_look": "Eis. Mostly freezer burn.",
         "magazines_look": "Old flyers. All sold out."
@@ -732,6 +679,11 @@
         "listening_look": "Unz. Unz. Unz. Unz.",
         "speaker_look": "Your ribcage is now part of the bassline.",
         "sofa_look": "Someone has been sleeping here since Friday."
+      },
+      "shared": {
+        "purr": "Purr.",
+        "smoker_greet": "Hi",
+        "smoker_reply": "..."
       }
     }
   }

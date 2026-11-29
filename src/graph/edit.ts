@@ -1,6 +1,7 @@
 import { inputsOf, nodeDef, outputsOf, type NodeTypeDef } from './nodes';
 import type { Graph, GraphKind, GraphNode, SocketRef } from './types';
 import { familyOf } from './types';
+import { sayKey } from './places';
 
 // Graph edits as pure functions over a Graph, with the same rules as the editor's canvas: one edge per flow output,
 // one per single (non-multi) pipeline input, sockets must exist and their types match. tools/graph/ops.ts wraps them
@@ -236,7 +237,7 @@ export function summarize(g: Graph, text?: (key: string) => string | undefined):
   for (const n of g.nodes) {
     lines.push('');
     const head =
-      n.type === 'dialogue.line' ? quote(textKey(n.id, 'line')) : n.type === 'machine.step' || n.type === 'place.say' ? quote(textKey(n.id, '')) : '';
+      n.type === 'dialogue.line' ? quote(textKey(n.id, 'line')) : n.type === 'place.say' ? quote(sayKey(g.id, n)) : n.type === 'machine.step' ? quote(textKey(n.id, '')) : '';
     lines.push(`[${n.id}] ${n.type}${head}`);
     const p = n.params as Record<string, unknown>;
     for (const [k, v] of Object.entries(p)) {

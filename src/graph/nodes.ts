@@ -228,10 +228,11 @@ const placeDefs: NodeTypeDef[] = [
     title: 'Say',
     category: 'place',
     color: '#9fd36b',
-    doc: 'A speech bubble with place.<place>.<node> ("a|b" picks one at random). `do` runs when it is said and the text sees the result; {name} shows a var in euros, {money} the wallet. `then` follows after the bubble.',
+    doc: 'A speech bubble with place.<place>.<node>, or the shared key in `text` ("a|b" picks one at random). `do` runs when it is said and the text sees the result; {name} shows a var in euros, {money} the wallet. `then` follows after the bubble.',
     inputs: [FLOW_IN],
     outputs: [{ name: 'then', type: 'flow' }],
     params: [
+      { name: 'text', type: 'string', doc: 'a shared text key (place.shared.<line>) instead of place.<place>.<node>; empty: its own' },
       { name: 'speaker', type: 'enum', options: ['target', 'player', 'keeper'], default: 'target' },
       { name: 'ms', type: 'number', doc: 'how long the bubble stays (empty: the scene default)' },
       { name: 'do', type: 'effects' },

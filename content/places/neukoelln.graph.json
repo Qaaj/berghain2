@@ -50,7 +50,8 @@
       "params": {
         "speaker": "target",
         "vars": [],
-        "ms": 2000
+        "ms": 2000,
+        "text": "place.shared.purr"
       }
     },
     {
@@ -76,7 +77,8 @@
       "params": {
         "speaker": "player",
         "vars": [],
-        "ms": 1500
+        "ms": 1500,
+        "text": "place.shared.smoker_greet"
       }
     },
     {
@@ -89,7 +91,8 @@
       "params": {
         "speaker": "target",
         "vars": [],
-        "ms": 2000
+        "ms": 2000,
+        "text": "place.shared.smoker_reply"
       }
     },
     {

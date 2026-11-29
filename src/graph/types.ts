@@ -89,6 +89,7 @@ export interface PlaceVar {
 }
 
 export interface PlaceSayParams {
+  text?: string; // a shared text key (place.shared.<line>) instead of the node's own place.<place>.<node>
   speaker?: PlaceSpeaker;
   ms?: number;
   do?: string;

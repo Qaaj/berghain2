@@ -6,7 +6,7 @@ import type { DialogueChoice, Graph, GraphNode, PlaceBranch, PlaceInteractParams
 export const DRAFTABLE = ['dialogue.line', 'place.say'];
 
 export function draftKeys(graph: Graph, node: GraphNode, draft: Draft): Record<string, string> {
-  if (node.type === 'place.say') return { [sayKey(graph.id, node.id)]: draft.line };
+  if (node.type === 'place.say') return { [sayKey(graph.id, node)]: draft.line };
   const keys: Record<string, string> = { [`talk.${graph.id}.${node.id}.line`]: draft.line };
   for (const [c, v] of Object.entries(draft.choices)) keys[`talk.${graph.id}.${node.id}.${c}`] = v;
   return keys;
@@ -110,7 +110,8 @@ function buildSayPrompt(ctx: DraftContext): { system: string; prompt: string } {
   const { graph: g, node: n } = ctx;
   const p = n.params as PlaceSayParams;
   const said = (id: string) => {
-    const v = lookup(ctx.text, sayKey(g.id, id));
+    const node = g.nodes.find((x) => x.id === id);
+    const v = node && lookup(ctx.text, sayKey(g.id, node));
     return typeof v === 'string' ? v : undefined;
   };
   // Walk back to the interact/enter node this bubble hangs off, collecting the bubbles before it

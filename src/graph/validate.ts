@@ -1,6 +1,6 @@
 import { checkCondition, checkEffects, checkNumber, type CheckContext, type Ref } from './expr';
 import { inputsOf, nodeDef, outputsOf } from './nodes';
-import { inspectKey, placeholders, sayKey } from './places';
+import { inspectKey, placeholders, sayKey, SHARED_TEXT } from './places';
 import type { DialogueBranch, DialogueChoice, Graph, MachineExit, PlaceBranch, PlaceInspectParams, PlaceInteractParams, PlaceSayParams, Registry } from './types';
 import { familyOf } from './types';
 
@@ -203,7 +203,8 @@ export function validate(input: ValidateInput): { problems: Problem[]; refs: Ref
             expr(v.value, 'number', n.id, `vars[${i}].value`);
           });
           if (sp.ms !== undefined && !(typeof sp.ms === 'number' && sp.ms > 0)) p(`ms is a positive number of milliseconds`, n.id, 'ms');
-          const key = sayKey(g.id, n.id);
+          const key = sayKey(g.id, n);
+          if (sp.text !== undefined && sp.text.trim() && !sp.text.trim().startsWith(SHARED_TEXT)) p(`text is a shared key, place.shared.<line>`, n.id, 'text');
           textKey(input, key, gid, n.id, problems);
           const said = input.localisation && lookup(input.localisation, key);
           if (typeof said === 'string') {

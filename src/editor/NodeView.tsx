@@ -6,7 +6,7 @@ import { useDerived } from './derived';
 import { BufferedInput, CommitInput, ExprField, Segmented, TextField, type ExprType } from './fields';
 import { PipelinePreview } from './PipelineView';
 import { ProviderSelect } from './ProviderSelect';
-import { inspectKey, sayKey } from '../graph/places';
+import { inspectKey, sayKey, SHARED_TEXT } from '../graph/places';
 import { edit, getState, setState, textOf, useEditor, writeText } from './store';
 
 // Renders any node from its NodeTypeDef: header, socket rows, inline params. List params become compact rows, each
@@ -43,7 +43,10 @@ function setRowField(nodeId: string, list: string, i: number, field: string, val
 function textKeys(kind: GraphKind, graphId: string, nodeId: string, type: string, params?: Record<string, unknown>) {
   if (kind === 'dialogue' && type === 'dialogue.line') return { line: `talk.${graphId}.${nodeId}.line`, row: (id: string) => `talk.${graphId}.${nodeId}.${id}` };
   if (kind === 'mission' && (type === 'machine.step' || type === 'machine.end')) return { line: `missions.${graphId}.${nodeId}`, row: null };
-  if (type === 'place.say') return { line: sayKey(graphId, nodeId), row: null };
+  if (type === 'place.say') {
+    const line = sayKey(graphId, { id: nodeId, params: params ?? {} });
+    return line.startsWith(SHARED_TEXT) ? { line, row: null, shared: true } : { line, row: null };
+  }
   if (type === 'place.inspect') return { line: inspectKey(graphId, nodeId, 'title'), row: (id: string) => inspectKey(graphId, nodeId, `${id}.look`) };
   if (type === 'place.interact' && typeof params?.prompt === 'string' && params.prompt) return { line: params.prompt, row: null, shared: true };
   return null;
@@ -441,7 +444,7 @@ function GraphNodeViewImpl({ data, selected }: NodeProps<FlowNode>) {
       <div className="gnode-body">
         {Array.from({ length: rowsCount }, (_, i) => sockRow(i))}
         {keys && (
-          <div className="line-text" title={'shared' in keys ? `${keys.line}: shared by every interactable with this prompt` : keys.line}>
+          <div className="line-text" title={'shared' in keys ? `${keys.line}: shared${node.type === 'place.say' ? ' by every say node that points at it' : ' by every interactable with this prompt'}` : keys.line}>
             <TextField
               className="npc-line"
               value={textOf(keys.line, lang)}

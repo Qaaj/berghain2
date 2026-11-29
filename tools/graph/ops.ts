@@ -212,7 +212,7 @@ export function textKeys(key: string, lang = 'en'): Record<string, string | unde
       for (const c of (n.params.choices as { id: string }[] | undefined) ?? []) keys.push(`talk.${g.id}.${n.id}.${c.id}`);
     }
     if (g.kind === 'mission' && n.type === 'machine.step') keys.push(`missions.${g.id}.${n.id}`);
-    if (n.type === 'place.say') keys.push(sayKey(g.id, n.id));
+    if (n.type === 'place.say') keys.push(sayKey(g.id, n));
     if (n.type === 'place.interact' && typeof n.params.prompt === 'string') keys.push(n.params.prompt);
     if (n.type === 'place.inspect') {
       keys.push(inspectKey(g.id, n.id, 'title'), inspectKey(g.id, n.id, 'intro'));

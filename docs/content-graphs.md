@@ -109,14 +109,15 @@ Place graphs use `meta.maps` (the levels they run in, names under `public/assets
 | `machine.end` | story, mission | `enter?`, `outcome: done\|failed` | in `in` |
 | `place.enter` | place | `branches: [{id, when?, do?}]`, `else?` (effects) | out `branch:<id>`…, `else` |
 | `place.interact` | place | `target`, `prompt` (text key), `branches: [{id, when?, do?}]`, `else?` | out `branch:<id>`…, `else` |
-| `place.say` | place | `speaker: target\|player\|keeper`, `ms?`, `do?`, `vars: [{id, value}]` | in `in`; out `then` |
+| `place.say` | place | `text?` (shared key), `speaker: target\|player\|keeper`, `ms?`, `do?`, `vars: [{id, value}]` | in `in`; out `then` |
 | `place.inspect` | place | `art`, `spots: [{id, x, y, w, h, item?, when?, do?}]` | in `in` |
 
 Text lives in localisation under fixed keys:
 
 - dialogue: `talk.<npc>.<node>.line` and `talk.<npc>.<node>.<choice>`
 - missions: `missions.<mission>.title` and `missions.<mission>.<step>`
-- places: `place.<place>.<say node>` (`a|b` picks one at random); a close-up's `place.<place>.<node>.title`,
+- places: `place.<place>.<say node>` (`a|b` picks one at random), or, for a line several places say (the cat's purr,
+  the smoker), the shared key in the say node's `text`, `place.shared.<line>`; a close-up's `place.<place>.<node>.title`,
   `.intro`, `.<spot>.look`, `.<spot>.use` (falls back to `inspect.nothing`) and `.<spot>.take`; interaction labels are
   shared verbs, `prompt.<verb>` (`prompt.talk`, `prompt.look`), named by the interact node's `prompt`
 

@@ -609,7 +609,7 @@ export function DraftPanel() {
   const graphId = req?.key.split(':')[1] ?? '';
   const g = useEditor((s) => s.graph);
   // A dialogue line's text, or a place's say bubble
-  const lineKey = (node: string) => (g?.nodes.find((n) => n.id === node)?.type === 'place.say' ? sayKey(graphId, node) : `talk.${graphId}.${node}.line`);
+  const lineKey = (node: string) => (g?.nodes.find((n) => n.id === node)?.type === 'place.say' ? sayKey(graphId, g!.nodes.find((n) => n.id === node)!) : `talk.${graphId}.${node}.line`);
   const accept = async (node: string) => {
     const dr = res?.drafts?.[node];
     if (!dr) return;

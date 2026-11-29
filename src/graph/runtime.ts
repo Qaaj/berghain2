@@ -256,7 +256,7 @@ export class FlowRuntime {
       this.run(p.do, `place:${g.id}`);
       const vars: Record<string, number> = { money: this.state.money };
       for (const v of p.vars ?? []) if (v.value?.trim()) vars[v.id] = evaluate(cachedExpr(v.value), this.env()) as number;
-      out.push({ kind: 'say', node: id, speaker: p.speaker ?? 'target', key: sayKey(g.id, id), vars, ...(p.ms !== undefined && { ms: p.ms }) });
+      out.push({ kind: 'say', node: id, speaker: p.speaker ?? 'target', key: sayKey(g.id, node), vars, ...(p.ms !== undefined && { ms: p.ms }) });
       id = this.target(g, id, 'then');
     }
     return out;

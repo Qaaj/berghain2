@@ -29,7 +29,8 @@ not scene code:
    that don't lead anywhere yet (`door.berghain`), `block.<name>` for tile blocks. `prompt` is the label's text key.
 3. Its branches (`when` conditions, `do` effects) lead to `place.say` bubbles (`speaker` target, player or keeper;
    `ms`; `do` effects as it's said; `vars` shown in euros as `{name}`, `{money}` built in; `then` chains the next
-   bubble) or to a `place.inspect` close-up. Text: `place.<place>.<say node>`, `a|b` picks one at random.
+   bubble) or to a `place.inspect` close-up. Text: `place.<place>.<say node>`, `a|b` picks one at random;
+   a line another place already says goes under `place.shared.<line>` and the node's `text` points at it.
 4. `npm run graph -- validate` cross-checks the place against the levels in its `meta.maps` (every zone/marker
    handled, every target present), then `simulate 'interact <place> <target>'`.
 

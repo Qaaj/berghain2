@@ -134,7 +134,8 @@
       ],
       "params": {
         "speaker": "target",
-        "vars": []
+        "vars": [],
+        "text": "place.shared.purr"
       }
     },
     {

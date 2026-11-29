@@ -3,8 +3,12 @@
 
 // --- Text keys -------------------------------------------------------------------------------------------------------
 
-// place.say: the bubble's text ("a|b" variants)
-export const sayKey = (place: string, node: string) => `place.${place}.${node}`;
+// place.say: the bubble's text ("a|b" variants). `text` points the node at a shared line instead (place.shared.*), so
+// the cat or a street person says the same thing everywhere without a copy per place.
+export const ownSayKey = (place: string, node: string) => `place.${place}.${node}`;
+export const sayKey = (place: string, node: { id: string; params: Record<string, unknown> }) =>
+  typeof node.params.text === 'string' && node.params.text.trim() ? node.params.text.trim() : ownSayKey(place, node.id);
+export const SHARED_TEXT = 'place.shared.';
 // place.inspect: title, intro, and <spot>.look / .use / .take
 export const inspectKey = (place: string, node: string, sub: string) => `place.${place}.${node}.${sub}`;
 
