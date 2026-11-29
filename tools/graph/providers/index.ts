@@ -1,12 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../io';
+import { anthropic } from './anthropic';
+import { gemini } from './gemini';
+import { openai } from './openai';
 import type { Capability, Provider } from './types';
 
 export type * from './types';
 
-// Registered adapters. Add new providers here.
-const PROVIDERS: Provider[] = [];
+// Registered adapters, in order of preference when a node leaves the provider empty. Add new providers here.
+const PROVIDERS: Provider[] = [anthropic, openai, gemini];
 
 export function registerProvider(p: Provider) {
   const i = PROVIDERS.findIndex((x) => x.id === p.id);
