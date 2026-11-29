@@ -24,7 +24,7 @@ import {
   writeRegistry,
   writeText,
 } from './io';
-import { pipelineValidator } from './pipeline';
+import { pipelineValidator, unownedFiles } from './pipeline';
 import { defaultProvider, getProvider, listProviders } from './providers/index';
 
 // Every content operation the CLI and the MCP server offer (docs/content-graphs.md, decision 6), as plain functions
@@ -235,6 +235,7 @@ export function validateContent(): { problems: Problem[]; errors: number; warnin
     localisation: readLocalisation().en as Record<string, unknown> | undefined,
     extra: pipelineValidator(graphs),
   });
+  problems.push(...unownedFiles(graphs));
   const errors = problems.filter((p) => p.severity === 'error').length;
   return { problems, errors, warnings: problems.length - errors, graphs: graphs.length };
 }
