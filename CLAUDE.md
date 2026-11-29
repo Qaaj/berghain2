@@ -22,9 +22,14 @@ npm run import-map -- street ~/Downloads/map.zip   # bring in a map exported fro
 - `src/scenes/` — `Boot` (preload, title) → `Street` ⇄ `Building` (Späti) and `Street` ⇄ `Ubahn`. `Inspect` is an
   overlay over any of them: the close-up of something you look into (the street container), with hotspots to read or
   take items from. Views, hotspots and which street blocks open them live in `src/systems/inspect.ts`. `Talk` is the
-  same kind of overlay for NPCs you can have a branching conversation with (buy things, get remembered); the
-  conversations live in `src/systems/dialogue.ts`. Both talkers are on the Neukölln street: the dealer, and Jule, who
-  fronts you a tenner to buy her weed from him and tips you a fiver when you bring it back.
+  same kind of overlay for NPCs you can have a branching conversation with (buy things, get remembered). Both
+  talkers are on the Neukölln street: the dealer, and Jule, who fronts you a tenner to buy her weed from him and tips
+  you a fiver when you bring it back.
+- Story, missions and conversations are JSON graphs under `content/` (`story/`, `missions/`, `dialogue/<npc>`, plus
+  `registry.json` for items with prices, NPCs, game events and constants), interpreted at runtime by `src/graph/`
+  (design: `docs/content-graphs.md`). `systems/content.ts` runs them over `playerState` as one `flow`: game code calls
+  `flow.emit('<event>')` when something happens and `flow.changed()` after it touches the inventory or wallet; graph
+  messages show in the scene in front. Editing a graph hot-swaps it in `npm run dev` without losing state.
   `Street` takes `{district: 'neukoelln' | 'fhain'}` and `Ubahn` takes `{station, arriving}`: boarding the train
   plays a ride inside the carriage and arrives at the other station (Neukölln U7 ⇄ Friedrichshain U5), whose
   stairs lead up to that district's street. Friedrichshain has the Berghain (door marker `berghain`, not enterable yet).
@@ -33,7 +38,7 @@ npm run import-map -- street ~/Downloads/map.zip   # bring in a map exported fro
   `front*` draws over the player). See `art/EDITOR.md`.
 - `src/objects/Player.ts` — ground/jump/inside/zombie states. `Hud`, `systems/messages.ts` (title messages, prompts,
   speech bubbles), `systems/input.ts`, `systems/text.ts` (localisation from `public/assets/localisation/data.json`),
-  `systems/state.ts` (shared player state).
+  `systems/state.ts` (shared player state, including `missions`: where the story and each mission are).
 - The Späti interior (`Building`) is generated from `art/scripts/build_spati_map.py` (props by foot position,
   collision rects, interaction zones). The train in `Ubahn` is an entity that cycles arrive → open → leave.
 - Everything is drawn at a native 16px grid and scaled **3x** (the player sprite is 96px = 32 native). The game is a

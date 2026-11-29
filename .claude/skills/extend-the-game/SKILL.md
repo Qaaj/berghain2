@@ -1,6 +1,6 @@
 ---
 name: extend-the-game
-description: Add gameplay to Berghain2: a new scene or interior, NPC or interactable, marker behaviour, pickup, dialogue text, prompt, chapter step, or player state. Use for any code change under src/ that adds content or mechanics, as opposed to pure art or level layout.
+description: Add gameplay to Berghain2: a new scene or interior, NPC or interactable, marker behaviour, pickup, dialogue text, NPC conversation, mission, prompt, chapter step, or player state. Use for any code change under src/ that adds content or mechanics, as opposed to pure art or level layout.
 ---
 
 # Extend the game
@@ -50,28 +50,45 @@ The `Inspect` scene shows a close-up over the paused scene; `src/systems/inspect
 ## An NPC you can have a conversation with
 
 Talkers open the `Talk` overlay (`src/scenes/TalkScene.ts`): their close-up on top, their line typed out under it,
-and your answers to pick from. The conversation is data in `src/systems/dialogue.ts` (the dealer sells things; Jule
-sends you on an errand and pays you).
+and your answers to pick from. The conversation is a dialogue graph, `content/dialogue/<npc>.graph.json` (the dealer
+sells things; Jule sends you on an errand and pays you). Read `docs/content-graphs.md` for the node types and the
+expression language.
 
 1. Art: in `art/scripts/npc_art.py` a street sprite `public/assets/npc/<npc>.png` (96x96 frames: 0 idle, 1 glancing
    around) and a close-up `public/assets/talk/<npc>.png` (192x120 native, like an inspect view). Add a
    `marker_<npc>` tile to the street kit and place it in the level.
-2. Data: a `Conversation` in `CONVERSATIONS` keyed by `<npc>`: `start(state)` picks the opening node (use flags to
-   make them remember you), `nodes` each have `choices`. A choice can lead on (`next`; none ends the talk), be
-   offered only `when` something holds, cost a `price` in cents (not enough money goes to the `broke` node), `pays`
-   you money (text `talk.<npc>.paid`), `gives`/`takes` an inventory item, and `sets` a flag in `playerState.flags`.
-   A node without choices is the NPC's last word. Items a conversation gives need an icon
-   (`pickups/pickup_<item>.png`, listed in `TALK_ITEMS`).
+2. Graph: add the npc to `content/registry.json`, then a dialogue graph (copy `jule.graph.json`). The
+   `dialogue.start` node's branches pick the opening line (`flag(<npc>.met)`, `active(<mission>)`, ...); each
+   `dialogue.line` has `choices` whose edges lead on (no edge ends the talk). A choice can be offered only `when` a
+   condition holds, cost a `price` (`price(weed)`; short of money goes to `meta.broke`), and `do` effects:
+   `give`/`take` an item, `pay(n)` you (text `talk.<npc>.paid`), `set` a flag, `start` a mission, `emit` an event. A
+   line without choices is the NPC's last word. Items for sale get a `price` and an `icon` in the registry. Keep node
+   and choice ids stable (the text keys use them) and lay out `pos` left to right in ~340px columns.
 3. Text, under `talk.<npc>`: `name`, and per node `line` (`a|b` picks one at random, `{money}` is the wallet) plus one
    key per choice id. The prompt is `interactable.npc.<npc>.action`; given items say `inventory.<item>`.
 4. The street spawns every talker that has a marker. Anywhere else, call `openTalk(this, '<npc>')` from `interact()`.
 
+## A mission or a chapter step
+
+Missions (`content/missions/<id>.graph.json`) and the chapters (`content/story/story.graph.json`) are machines:
+`machine.step` nodes run `enter` effects and wait for an exit (`on` an event, `when` a condition, then `do` effects);
+`machine.end` finishes them. The story starts itself; a mission starts from a `start(<id>)` effect, usually a dialogue
+choice. Rule: dialogue does things, missions track things, the story sequences missions; they talk through events and
+flags, never edges across files. Messages are `message(<key>, small|medium|large)`, text under
+`missions.<id>.<step>` or `levels.level1.chapterN`.
+
+When the game itself is the trigger (a machine, a door), list the event in the registry's `events` and call
+`flow.emit('<event>')` from the scene; after code changes the inventory or money, call `flow.changed()` so `when`
+exits re-check. Numbers the code and graphs share go in the registry's `constants`. Check everything with
+`validate()` from `src/graph/validate.ts` (zero errors), then play it: `window.flow` and `playerState.missions` show
+where things stand.
+
 ## State and progress
 
-`systems/state.ts` is the single shared object (`health`, `inventory`, `chapter`, `money`, `streetX`). Scenes are
-recreated on every visit, so initialise scene fields in `create()`, not in field initialisers. Chapter text lives
-under `levels.level1.chapterN` in the localisation file. Pickups already taken are skipped by checking
-`playerState.inventory` when the scene is built.
+`systems/state.ts` is the single shared object (`health`, `inventory`, `flags`, `chapter`, `money`, `missions`,
+`streetX`). The story graph sets `chapter`; don't set it from code. Scenes are recreated on every visit, so
+initialise scene fields in `create()`, not in field initialisers. Pickups already taken are skipped by checking
+`playerState.looted` when the scene is built.
 
 ## Physics notes
 
