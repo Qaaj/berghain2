@@ -896,22 +896,30 @@ textarea.inset {
   flex-wrap: wrap;
 }
 .conflict {
-  display: grid;
-  grid-template-columns: 150px 1fr 1fr auto auto;
-  gap: 8px;
-  align-items: center;
-  padding: 3px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 0 4px;
   border-top: 1px solid rgba(232, 195, 90, 0.15);
+}
+.conflict-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.conflict .mine span,
+.conflict .theirs span {
+  display: inline-block;
+  width: 48px;
+  color: var(--faint);
 }
 .conflict code {
   color: var(--warning);
 }
 .conflict .mine,
 .conflict .theirs {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: #cfc8b8;
+  word-break: break-word;
 }
 .conflict button,
 .panel-body button:not(.where):not(.icon-btn):not(.talk-choice):not(.link),
@@ -968,7 +976,7 @@ textarea.inset {
   overflow-x: auto;
 }
 .tabs button {
-  padding: 7px 7px 6px;
+  padding: 7px 6px 6px;
   color: var(--muted);
   border-bottom: 1px solid transparent;
   margin-bottom: -1px;

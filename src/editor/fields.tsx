@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from 'react';
 import { FUNCTIONS, SIZES, VARIABLES, checkCondition, checkEffects, checkNumber, type Diagnostic } from '../graph/expr';
 import { useDerived, type Derived } from './derived';
 
@@ -76,8 +76,34 @@ export function checkExpr(src: string, type: ExprType, d: Derived): Diagnostic[]
   return r.diags;
 }
 
+// Controlled inputs inside React Flow nodes get their new props a frame late (the node data goes through React Flow's
+// own store), which makes the DOM value jump back and eat keystrokes. Buffer locally and emit; adopt outside changes.
+export function useBuffered<T>(outer: T, emit: (v: T) => void): [T, (v: T) => void] {
+  const [v, setV] = useState(outer);
+  const sent = useRef(outer);
+  useEffect(() => {
+    if (outer !== sent.current) {
+      sent.current = outer;
+      setV(outer);
+    }
+  }, [outer]);
+  return [
+    v,
+    (n: T) => {
+      sent.current = n;
+      setV(n);
+      emit(n);
+    },
+  ];
+}
+
+export function BufferedInput({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  const [v, setV] = useBuffered(value, onChange);
+  return <input {...rest} value={v} onChange={(e) => setV(e.target.value)} />;
+}
+
 export function ExprField({
-  value,
+  value: outer,
   type,
   onChange,
   placeholder,
@@ -92,6 +118,7 @@ export function ExprField({
   onRemove?: () => void;
 }) {
   const d = useDerived();
+  const [value, setValue] = useBuffered(outer, onChange);
   const ref = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [active, setActive] = useState(0);
@@ -114,7 +141,7 @@ export function ExprField({
     if (!sugg || cursor === null) return;
     const next = value.slice(0, sugg.from) + s.insert + value.slice(cursor);
     pendingCursor.current = sugg.from + s.insert.length;
-    onChange(next);
+    setValue(next);
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -142,7 +169,7 @@ export function ExprField({
           onChange={(e) => {
             setDismissed(false);
             setCursor(e.target.selectionStart);
-            onChange(e.target.value);
+            setValue(e.target.value);
           }}
           onSelect={(e) => setCursor((e.target as HTMLInputElement).selectionStart)}
           onFocus={(e) => setCursor(e.target.selectionStart)}

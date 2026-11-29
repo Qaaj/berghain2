@@ -226,17 +226,20 @@ function ConflictBanner() {
       </div>
       {conflicts.map((c, i) => (
         <div className="conflict" key={`${c.node}.${c.field}`}>
-          <code>
-            {c.node || 'graph'} · {c.field}
-          </code>
-          <span className="mine" title={fmt(c.mine)}>
-            mine {fmt(c.mine).slice(0, 80)}
-          </span>
-          <span className="theirs" title={fmt(c.theirs)}>
-            theirs {fmt(c.theirs).slice(0, 80)}
-          </span>
-          <button onClick={() => resolveConflict(i, false)}>Keep mine</button>
-          <button onClick={() => resolveConflict(i, true)}>Take theirs</button>
+          <div className="conflict-row">
+            <code>
+              {c.node || 'graph'} · {c.field}
+            </code>
+            <span className="grow" />
+            <button onClick={() => resolveConflict(i, false)}>Keep mine</button>
+            <button onClick={() => resolveConflict(i, true)}>Take theirs</button>
+          </div>
+          <div className="mine">
+            <span>mine</span> {fmt(c.mine)}
+          </div>
+          <div className="theirs">
+            <span>theirs</span> {fmt(c.theirs)}
+          </div>
         </div>
       ))}
     </div>
@@ -493,6 +496,7 @@ function Flow({ g }: { g: Graph }) {
 
   return (
     <div className="canvas" ref={wrap}>
+      <ConflictBanner />
       <ReactFlow<FlowNode, Edge>
         nodes={nodes}
         edges={edges}
@@ -565,9 +569,9 @@ export function Canvas() {
     );
   }
   return (
-    <ReactFlowProvider>
-      <ConflictBanner />
-      <Flow key={key} g={g} />
+    // A provider per graph: React Flow's store would otherwise keep the previous graph's measured nodes
+    <ReactFlowProvider key={key}>
+      <Flow g={g} />
     </ReactFlowProvider>
   );
 }

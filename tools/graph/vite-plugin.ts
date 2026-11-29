@@ -268,7 +268,7 @@ async function draft(req: IncomingMessage, res: ServerResponse) {
   } catch (e) {
     const envs = listProviders('text').flatMap((p) => p.envKeys);
     return send(res, 200, {
-      error: e instanceof Error ? e.message : String(e),
+      error: listProviders('text').length ? (e instanceof Error ? e.message : String(e)) : 'No text provider is registered yet.',
       hint: envs.length
         ? `Add ${envs.join(' or ')} to .env.local at the repo root, then restart npm run dev.`
         : 'No text provider is registered yet (tools/graph/providers/index.ts). Once one is, add its key (e.g. ANTHROPIC_API_KEY) to .env.local at the repo root.',

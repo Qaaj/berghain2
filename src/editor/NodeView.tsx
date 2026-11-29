@@ -3,7 +3,7 @@ import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SOCKET_COLORS, nodeDef, outputsOf, inputsOf, type ParamDef, type SocketDef } from '../graph/nodes';
 import type { Graph, GraphKind, GraphNode } from '../graph/types';
 import { useDerived } from './derived';
-import { CommitInput, ExprField, Segmented, TextField, type ExprType } from './fields';
+import { BufferedInput, CommitInput, ExprField, Segmented, TextField, type ExprType } from './fields';
 import { ProviderSelect } from './ProviderSelect';
 import { edit, getState, setState, textOf, useEditor, writeText } from './store';
 
@@ -127,7 +127,7 @@ function Sock({ s, side }: { s: SocketDef; side: 'in' | 'out' }) {
   );
 }
 
-function ParamField({ node, p, value, onChange }: { node: GraphNode; p: ParamDef; value: unknown; onChange: (v: unknown) => void }) {
+function ParamField({ p, value, onChange }: { p: ParamDef; value: unknown; onChange: (v: unknown) => void }) {
   const label = p.label ?? p.name;
   if (EXPR_TYPES.has(p.type)) return <ExprField label={label} type={p.type as ExprType} value={(value as string) ?? ''} onChange={(v) => onChange(v || undefined)} />;
   switch (p.type) {
@@ -142,12 +142,12 @@ function ParamField({ node, p, value, onChange }: { node: GraphNode; p: ParamDef
       return (
         <div className="field">
           <span className="field-label">{label}</span>
-          <input
+          <BufferedInput
             className="inset num nodrag"
             type="number"
             value={value === undefined ? '' : String(value)}
             placeholder={p.default !== undefined ? String(p.default) : ''}
-            onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+            onChange={(v) => onChange(v === '' ? undefined : Number(v))}
           />
         </div>
       );
@@ -164,7 +164,7 @@ function ParamField({ node, p, value, onChange }: { node: GraphNode; p: ParamDef
           <span className="field-label">{label}</span>
           <div className="color-row nodrag">
             <input type="color" value={(value as string) ?? '#000000'} onChange={(e) => onChange(e.target.value)} />
-            <input className="inset mono" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value || undefined)} />
+            <BufferedInput className="inset mono" value={(value as string) ?? ''} onChange={(v) => onChange(v || undefined)} />
           </div>
         </div>
       );
@@ -186,12 +186,11 @@ function ParamField({ node, p, value, onChange }: { node: GraphNode; p: ParamDef
       return (
         <div className="field">
           <span className="field-label">{label}</span>
-          <input
+          <BufferedInput
             className="inset mono nodrag"
             value={(value as string) ?? ''}
             placeholder={p.default !== undefined ? String(p.default) : p.type === 'path' ? 'path/in/repo' : ''}
-            onChange={(e) => onChange(e.target.value || undefined)}
-            key={node.id + p.name}
+            onChange={(v) => onChange(v || undefined)}
           />
         </div>
       );
@@ -264,7 +263,7 @@ function ListParam({ node, p, kind, graphId }: { node: GraphNode; p: ParamDef; k
                   }}
                 />
               ) : (
-                <ParamField key={f.name} node={node} p={f} value={row[f.name]} onChange={(v) => setRowField(node.id, p.name, i, f.name, v)} />
+                <ParamField key={f.name} p={f} value={row[f.name]} onChange={(v) => setRowField(node.id, p.name, i, f.name, v)} />
               ),
             )}
           </div>
@@ -439,7 +438,7 @@ function GraphNodeViewImpl({ data, selected }: NodeProps<FlowNode>) {
           p.type === 'list' ? (
             <ListParam key={p.name} node={node} p={p} kind={kind} graphId={graphId} />
           ) : (
-            <ParamField key={p.name} node={node} p={p} value={node.params[p.name]} onChange={(v) => setParam(node.id, p.name, v)} />
+            <ParamField key={p.name} p={p} value={node.params[p.name]} onChange={(v) => setParam(node.id, p.name, v)} />
           ),
         )}
         {tailOuts.map((s) => (
