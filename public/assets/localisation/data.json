@@ -384,6 +384,13 @@
           "line": "Okay. Never mind.|Sure. Forget I asked."
         }
       }
+    },
+    "missions": {
+      "jule_errand": {
+        "title": "Jule's errand",
+        "asked": "Buy a bag of weed from the dealer for Jule",
+        "done": "Jule got her weed"
+      }
     }
   },
   "de": {
@@ -770,6 +777,13 @@
         "bye": {
           "line": "Okay. Never mind.|Sure. Forget I asked."
         }
+      }
+    },
+    "missions": {
+      "jule_errand": {
+        "title": "Jules Besorgung",
+        "asked": "Kauf beim Dealer ein Tütchen Gras für Jule",
+        "done": "Jule hat ihr Gras"
       }
     }
   }

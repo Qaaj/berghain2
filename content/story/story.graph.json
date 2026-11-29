@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "story",
+  "kind": "story",
+  "title": "Neukölln",
+  "notes": "Chapter 1: get cigarettes at the Späti. Chapter 2: get money by returning a bottle at the Pfand machine.",
+  "meta": {
+    "autostart": true
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "type": "machine.start",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {}
+    },
+    {
+      "id": "chapter1",
+      "type": "machine.step",
+      "pos": [
+        300,
+        0
+      ],
+      "params": {
+        "enter": "chapter(1); message(levels.level1.chapter1.text, large)",
+        "exits": [
+          {
+            "id": "cigarettes",
+            "when": "has(cigarettes)",
+            "do": "message(levels.level1.chapter1.done, medium)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chapter2",
+      "type": "machine.step",
+      "pos": [
+        640,
+        0
+      ],
+      "params": {
+        "enter": "chapter(2); message(levels.level1.chapter2.text, large)",
+        "exits": [
+          {
+            "id": "pfand",
+            "on": "pfand.returned",
+            "do": "message(levels.level1.chapter2.done, medium)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chapter3",
+      "type": "machine.end",
+      "pos": [
+        980,
+        0
+      ],
+      "params": {
+        "enter": "chapter(3)",
+        "outcome": "done"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "start",
+        "next"
+      ],
+      "to": [
+        "chapter1",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "chapter1",
+        "exit:cigarettes"
+      ],
+      "to": [
+        "chapter2",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "chapter2",
+        "exit:pfand"
+      ],
+      "to": [
+        "chapter3",
+        "in"
+      ]
+    }
+  ]
+}

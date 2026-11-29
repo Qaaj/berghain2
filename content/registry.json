@@ -1,0 +1,22 @@
+{
+  "items": {
+    "bottle": { "icon": "pickups/pickup_bottle.png", "notes": "Empty beer bottle, 25 cents Pfand at the Späti machine" },
+    "cigarettes": { "icon": "pickups/pickup_cigarettes.png" },
+    "weed": { "price": 1000, "icon": "pickups/pickup_weed.png" },
+    "poppers": { "price": 800, "icon": "pickups/pickup_poppers.png" },
+    "ketamine": { "price": 2500, "icon": "pickups/pickup_ketamine.png" },
+    "heroin": { "price": 4000, "icon": "pickups/pickup_heroin.png" },
+    "cocaine": { "price": 7000, "icon": "pickups/pickup_cocaine.png" }
+  },
+  "npcs": {
+    "dealer": { "notes": "The guy in the doorway on Neukölln's main street. Terse, suspicious, sells to anyone with cash, wants nothing to do with Pfand." },
+    "jule": { "notes": "On the stoop of her building near the Späti. Wry, tired, a bit dramatic. Won't buy from the dealer herself." }
+  },
+  "events": {
+    "pfand.returned": { "notes": "The game emits this when a bottle goes into the Späti Pfand machine" }
+  },
+  "constants": {
+    "jule_tip": 500,
+    "pfand_deposit": 25
+  }
+}

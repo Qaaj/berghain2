@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "jule_errand",
+  "kind": "mission",
+  "title": "Jule's errand",
+  "notes": "Started from Jule's dialogue (either by taking her tenner or by handing over weed you already had). Completes when the dialogue emits jule.delivered.",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "machine.start",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {}
+    },
+    {
+      "id": "asked",
+      "type": "machine.step",
+      "pos": [
+        300,
+        0
+      ],
+      "params": {
+        "enter": "message(missions.jule_errand.asked, small)",
+        "exits": [
+          {
+            "id": "delivered",
+            "on": "jule.delivered"
+          }
+        ]
+      }
+    },
+    {
+      "id": "done",
+      "type": "machine.end",
+      "pos": [
+        620,
+        0
+      ],
+      "params": {
+        "enter": "message(missions.jule_errand.done, medium)",
+        "outcome": "done"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "start",
+        "next"
+      ],
+      "to": [
+        "asked",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "asked",
+        "exit:delivered"
+      ],
+      "to": [
+        "done",
+        "in"
+      ]
+    }
+  ]
+}

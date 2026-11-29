@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "id": "jule",
+  "kind": "dialogue",
+  "title": "Jule",
+  "notes": "Jule fronts you the tenner a bag costs and tips a fiver on delivery. Already carrying weed? She buys it outright. She never asks you for money, so broke goes to bye.",
+  "meta": {
+    "broke": "bye"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "type": "dialogue.start",
+      "pos": [
+        0,
+        200
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "after",
+            "when": "done(jule_errand)"
+          },
+          {
+            "id": "waiting",
+            "when": "active(jule_errand)"
+          },
+          {
+            "id": "again",
+            "when": "flag(jule.met)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hello",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "sure",
+            "do": "set(jule.met)"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        200
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "sure"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        100
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "have",
+            "when": "has(weed)",
+            "do": "take(weed); pay(price(weed) + const(jule_tip)); start(jule_errand); emit(jule.delivered)"
+          },
+          {
+            "id": "deal"
+          },
+          {
+            "id": "why",
+            "when": "!flag(jule.asked_why)",
+            "do": "set(jule.asked_why)"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "why",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        240
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "deal"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deal",
+      "type": "dialogue.line",
+      "pos": [
+        1360,
+        100
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "take",
+            "do": "pay(price(weed)); start(jule_errand)"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        100
+      ],
+      "params": {
+        "choices": []
+      }
+    },
+    {
+      "id": "waiting",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        420
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "give",
+            "when": "has(weed)",
+            "do": "take(weed); pay(const(jule_tip)); emit(jule.delivered)"
+          },
+          {
+            "id": "spent",
+            "when": "!has(weed) && money < price(weed)"
+          },
+          {
+            "id": "notyet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spent",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        480
+      ],
+      "params": {
+        "choices": []
+      }
+    },
+    {
+      "id": "notyet",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        600
+      ],
+      "params": {
+        "choices": []
+      }
+    },
+    {
+      "id": "thanks",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        300
+      ],
+      "params": {
+        "choices": []
+      }
+    },
+    {
+      "id": "after",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        700
+      ],
+      "params": {
+        "choices": []
+      }
+    },
+    {
+      "id": "bye",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        500
+      ],
+      "params": {
+        "choices": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "start",
+        "branch:after"
+      ],
+      "to": [
+        "after",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "branch:waiting"
+      ],
+      "to": [
+        "waiting",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "branch:again"
+      ],
+      "to": [
+        "again",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "else"
+      ],
+      "to": [
+        "hello",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:sure"
+      ],
+      "to": [
+        "ask",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:sure"
+      ],
+      "to": [
+        "ask",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "ask",
+        "choice:have"
+      ],
+      "to": [
+        "thanks",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "ask",
+        "choice:deal"
+      ],
+      "to": [
+        "deal",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "ask",
+        "choice:why"
+      ],
+      "to": [
+        "why",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "ask",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "why",
+        "choice:deal"
+      ],
+      "to": [
+        "deal",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "why",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "deal",
+        "choice:take"
+      ],
+      "to": [
+        "go",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "deal",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "waiting",
+        "choice:give"
+      ],
+      "to": [
+        "thanks",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "waiting",
+        "choice:spent"
+      ],
+      "to": [
+        "spent",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "waiting",
+        "choice:notyet"
+      ],
+      "to": [
+        "notyet",
+        "in"
+      ]
+    }
+  ]
+}
