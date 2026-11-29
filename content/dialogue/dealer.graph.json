@@ -1,0 +1,779 @@
+{
+  "version": 1,
+  "id": "dealer",
+  "kind": "dialogue",
+  "title": "The dealer",
+  "notes": "The guy in the doorway on Neukölln's main street. Terse, suspicious, sells to anyone with cash (one node per drug: what he says about it, buy it or go back to the list), wants nothing to do with Pfand. Short of cash goes to broke.",
+  "meta": {
+    "broke": "broke"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "type": "dialogue.start",
+      "pos": [
+        0,
+        300
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "regular",
+            "when": "flag(dealer.customer)"
+          },
+          {
+            "id": "again",
+            "when": "flag(dealer.met)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hello",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        100
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "what",
+            "do": "set(dealer.met)"
+          },
+          {
+            "id": "who",
+            "do": "set(dealer.met)"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "what"
+          },
+          {
+            "id": "who"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "regular",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        500
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "what"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "who",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        200
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "cop",
+            "when": "!flag(dealer.asked_cop)",
+            "do": "set(dealer.asked_cop)"
+          },
+          {
+            "id": "what"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cop",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        100
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "what"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "menu",
+      "type": "dialogue.line",
+      "pos": [
+        1360,
+        400
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "weed"
+          },
+          {
+            "id": "poppers"
+          },
+          {
+            "id": "ketamine"
+          },
+          {
+            "id": "heroin"
+          },
+          {
+            "id": "cocaine"
+          },
+          {
+            "id": "bottle",
+            "when": "has(bottle)"
+          },
+          {
+            "id": "nothing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "weed",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "buy",
+            "price": "price(weed)",
+            "do": "give(weed); set(dealer.customer)"
+          },
+          {
+            "id": "back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "poppers",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        180
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "buy",
+            "price": "price(poppers)",
+            "do": "give(poppers); set(dealer.customer)"
+          },
+          {
+            "id": "back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ketamine",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        360
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "buy",
+            "price": "price(ketamine)",
+            "do": "give(ketamine); set(dealer.customer)"
+          },
+          {
+            "id": "back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "heroin",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        540
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "buy",
+            "price": "price(heroin)",
+            "do": "give(heroin); set(dealer.customer)"
+          },
+          {
+            "id": "back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cocaine",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        720
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "buy",
+            "price": "price(cocaine)",
+            "do": "give(cocaine); set(dealer.customer)"
+          },
+          {
+            "id": "back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bottle",
+      "type": "dialogue.line",
+      "pos": [
+        1700,
+        900
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "back"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sold",
+      "type": "dialogue.line",
+      "pos": [
+        2040,
+        200
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "more"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "broke",
+      "type": "dialogue.line",
+      "pos": [
+        2040,
+        620
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "discount",
+            "when": "!flag(dealer.asked_discount)",
+            "do": "set(dealer.asked_discount)"
+          },
+          {
+            "id": "back"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "discount",
+      "type": "dialogue.line",
+      "pos": [
+        2380,
+        720
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "back"
+          },
+          {
+            "id": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bye",
+      "type": "dialogue.line",
+      "pos": [
+        2720,
+        400
+      ],
+      "params": {
+        "choices": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "start",
+        "branch:regular"
+      ],
+      "to": [
+        "regular",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "branch:again"
+      ],
+      "to": [
+        "again",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "else"
+      ],
+      "to": [
+        "hello",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:what"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:who"
+      ],
+      "to": [
+        "who",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:what"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:who"
+      ],
+      "to": [
+        "who",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "regular",
+        "choice:what"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "regular",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "who",
+        "choice:cop"
+      ],
+      "to": [
+        "cop",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "who",
+        "choice:what"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "who",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cop",
+        "choice:what"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cop",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "menu",
+        "choice:weed"
+      ],
+      "to": [
+        "weed",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "menu",
+        "choice:poppers"
+      ],
+      "to": [
+        "poppers",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "menu",
+        "choice:ketamine"
+      ],
+      "to": [
+        "ketamine",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "menu",
+        "choice:heroin"
+      ],
+      "to": [
+        "heroin",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "menu",
+        "choice:cocaine"
+      ],
+      "to": [
+        "cocaine",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "menu",
+        "choice:bottle"
+      ],
+      "to": [
+        "bottle",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "menu",
+        "choice:nothing"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "weed",
+        "choice:buy"
+      ],
+      "to": [
+        "sold",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "weed",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "poppers",
+        "choice:buy"
+      ],
+      "to": [
+        "sold",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "poppers",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "ketamine",
+        "choice:buy"
+      ],
+      "to": [
+        "sold",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "ketamine",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "heroin",
+        "choice:buy"
+      ],
+      "to": [
+        "sold",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "heroin",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cocaine",
+        "choice:buy"
+      ],
+      "to": [
+        "sold",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cocaine",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "bottle",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "bottle",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "sold",
+        "choice:more"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "sold",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "broke",
+        "choice:discount"
+      ],
+      "to": [
+        "discount",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "broke",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "broke",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "discount",
+        "choice:back"
+      ],
+      "to": [
+        "menu",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "discount",
+        "choice:no"
+      ],
+      "to": [
+        "bye",
+        "in"
+      ]
+    }
+  ]
+}
