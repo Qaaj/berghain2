@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { FONT, MessageType } from '../config';
-import { CONVERSATIONS, type Choice, type Conversation } from '../systems/dialogue';
+import type { OfferedChoice } from '../graph/runtime';
+import { flow, onFlowEffect, showFlowMessages } from '../systems/content';
 import { MessageQueue } from '../systems/messages';
 import { PAD_KEYS, StickSteps } from '../systems/overlay';
 import { playerState } from '../systems/state';
@@ -16,15 +17,15 @@ const TALK_BOB_MS = 140; // the close-up bobs a pixel while the line is being "s
 // HUD palette (objects/Hud.ts)
 const C = { W2: 0xf0ece0, K3: 0x5b5a5a, K4: 0x807e7e, Y3: 0xd2d631, O3: 0xe08a3c };
 
-const LEAVE: Choice = { id: 'leave' };
+// Offered when the NPC has the last word
+const LEAVE: OfferedChoice = { id: 'leave', price: 0, pays: 0, affordable: true };
 
-// A conversation with an NPC (systems/dialogue.ts), over the paused scene. Their close-up fills the top, their line
+// A conversation with an NPC (content/dialogue/<npc>.graph.json, run by systems/content.ts), over the paused scene. Their close-up fills the top, their line
 // types out under it, then your answers appear: arrows (WASD, d-pad, stick) or the mouse pick one, the action button
 // says it. Escape, Q or Backspace walks away at any point.
 export class TalkScene extends Phaser.Scene {
   private npc = '';
   private from = '';
-  private talk!: Conversation;
   private portrait!: Phaser.GameObjects.Image;
   private portraitY = 0;
   private line!: Phaser.GameObjects.BitmapText;
@@ -32,7 +33,7 @@ export class TalkScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.BitmapText;
   private messages!: MessageQueue;
   private node = '';
-  private choices: Choice[] = [];
+  private choices: OfferedChoice[] = [];
   private labels: Phaser.GameObjects.BitmapText[] = [];
   private arrow!: Phaser.GameObjects.BitmapText;
   private selected = 0;
@@ -52,7 +53,6 @@ export class TalkScene extends Phaser.Scene {
 
   create() {
     const { width: W, height: H } = this.scale;
-    this.talk = CONVERSATIONS[this.npc];
     this.closing = false;
     this.typing = null;
     this.labels = [];
@@ -75,7 +75,15 @@ export class TalkScene extends Phaser.Scene {
     this.hint = this.add.bitmapText(W / 2, H - 26, FONT, '', MessageType.LOCK_ON_PLAYER).setOrigin(0.5, 0).setTint(C.K4);
     this.showHint(!!this.input.gamepad?.total);
     this.messages = new MessageQueue(this);
+    showFlowMessages(this, this.messages);
     this.showWallet();
+    // What the conversation's choices do, as it happens: money changing hands and what you come away with
+    onFlowEffect(this, (e, source) => {
+      if (e.fn === 'pay' || e.fn === 'charge') this.showWallet();
+      if (source !== `dialogue:${this.npc}`) return;
+      if (e.fn === 'pay') this.messages.show(this.text('paid').replace('{money}', euros(e.n)), MessageType.SMALL);
+      if (e.fn === 'give') this.messages.show(localise(this, `inventory.${e.id}`), MessageType.SMALL);
+    });
 
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
       this.showHint(false);
@@ -86,7 +94,7 @@ export class TalkScene extends Phaser.Scene {
       this.onKey(PAD_KEYS[button.index] ?? '');
     });
 
-    this.goTo(this.talk.start(playerState));
+    this.goTo(flow.startNode(this.npc));
     this.cameras.main.setAlpha(0);
     this.tweens.add({ targets: this.cameras.main, alpha: 1, duration: 150 });
   }
@@ -135,8 +143,7 @@ export class TalkScene extends Phaser.Scene {
   // The NPC says the node's line; the answers show once they've finished saying it
   private goTo(node: string) {
     this.node = node;
-    const def = this.talk.nodes[node];
-    const offered = (def.choices ?? []).filter((c) => !c.when || c.when(playerState));
+    const offered = flow.choices(this.npc, node);
     this.choices = offered.length ? offered : [LEAVE];
     this.selected = 0;
     this.clearChoices();
@@ -204,8 +211,7 @@ export class TalkScene extends Phaser.Scene {
     if (this.typing || this.closing || !this.labels[i]) return;
     this.selected = i;
     this.labels.forEach((l, j) => {
-      const price = this.choices[j].price;
-      const broke = !!price && price > playerState.money;
+      const broke = !this.choices[j].affordable;
       l.setTint(j === i ? (broke ? C.O3 : C.W2) : broke ? C.K3 : C.K4);
     });
     this.arrow.setPosition(this.line.x - 28, this.labels[i].y).setVisible(true);
@@ -216,26 +222,10 @@ export class TalkScene extends Phaser.Scene {
     if (!choice || this.typing || this.closing) return;
     if (choice === LEAVE) return this.close();
 
-    if (choice.price) {
-      if (choice.price > playerState.money) return this.goTo(this.talk.broke);
-      playerState.money -= choice.price;
-      this.showWallet();
-    }
-    if (choice.pays) {
-      playerState.money += choice.pays;
-      this.showWallet();
-      this.messages.show(this.text('paid').replace('{money}', euros(choice.pays)), MessageType.SMALL);
-    }
-    if (choice.takes) {
-      const i = playerState.inventory.lastIndexOf(choice.takes);
-      if (i >= 0) playerState.inventory.splice(i, 1);
-    }
-    if (choice.gives) {
-      playerState.inventory.push(choice.gives);
-      this.messages.show(localise(this, `inventory.${choice.gives}`), MessageType.SMALL);
-    }
-    if (choice.sets && !playerState.flags.includes(choice.sets)) playerState.flags.push(choice.sets);
-    if (choice.next) this.goTo(choice.next);
+    // The runtime charges, pays, gives and remembers (the effect listener above shows it); short of money it
+    // answers with the broke node instead
+    const { next } = flow.pick(this.npc, this.node, choice.id);
+    if (next) this.goTo(next);
     else this.close();
   }
 
