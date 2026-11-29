@@ -7,11 +7,12 @@ import { simulate, type Scenario, type SimResult } from '../../src/graph/simulat
 import { inspectKey, sayKey } from '../../src/graph/places';
 import type { Graph, GraphKind, GraphNode, InspectSpot, Registry, SocketRef } from '../../src/graph/types';
 import { lookup, validate, type Problem } from '../../src/graph/validate';
-import { buildDraftPrompt, parseDraft, type Draft } from './draft';
+import { DRAFTABLE, buildDraftPrompt, draftKeys, parseDraft, type Draft } from './draft';
 import {
   CONTENT,
   LOCALISATION,
   ROOT,
+  TEXT_BRANCH,
   graphKey,
   graphPath,
   listGraphFiles,
@@ -106,9 +107,6 @@ export function setGraphField(key: string, path: string, value: unknown) {
   if (!/^(title|notes|meta(\..+)?)$/.test(path)) throw new Error(`graph fields are title, notes and meta.<name>`);
   return change(key, (g) => edit.setPath(g, path, value));
 }
-
-// Where a graph's text lives in localisation, keyed by graph id
-export const TEXT_BRANCH: Partial<Record<GraphKind, string>> = { dialogue: 'talk', mission: 'missions', place: 'place' };
 
 // Renames a graph and moves its text keys (talk.<id>.*, missions.<id>.* or place.<id>.*) along
 export function renameGraph(key: string, newId: string): Graph {
@@ -319,7 +317,7 @@ export function nodeTypes(filter?: { kind?: GraphKind; type?: string }): NodeTyp
         doc: d.doc,
         inputs: d.inputs,
         outputs: d.outputs,
-        ...(d.dynamicOutputs && { dynamicOutputs: prefix ? `one output '${prefix.socketPrefix}:<id>' per ${prefix.name} row` + (d.type === 'dialogue.start' ? `, plus 'else'` : '') : 'depends on params' }),
+        ...(d.dynamicOutputs && { dynamicOutputs: prefix ? `one output '${prefix.socketPrefix}:<id>' per ${prefix.name} row` + (['dialogue.start', 'place.enter', 'place.interact'].includes(d.type) ? `, plus 'else'` : '') : 'depends on params' }),
         params: d.params,
       };
     });
@@ -349,9 +347,8 @@ export interface DraftOptions {
 
 export function draftPrompt(key: string, nodeId: string, opts: DraftOptions = {}) {
   const graph = getGraph(key);
-  if (graph.kind !== 'dialogue') throw new Error('drafting works on dialogue graphs');
   const node = graph.nodes.find((n) => n.id === nodeId) as GraphNode | undefined;
-  if (!node || node.type !== 'dialogue.line') throw new Error(`'${nodeId}' isn't a dialogue line`);
+  if (!node || !DRAFTABLE.includes(node.type)) throw new Error(`'${nodeId}' isn't a dialogue line or a place's say node`);
   const lang = opts.lang ?? 'en';
   const missions = loadGraphs().filter((g) => g.kind === 'mission');
   const text = (readLocalisation()[lang] ?? {}) as Record<string, unknown>;
@@ -371,9 +368,7 @@ export async function draftText(key: string, nodeId: string, opts: DraftOptions 
   const out = await provider.text!({ system, prompt, model: opts.model, json: true, maxTokens: 800, temperature: 0.9 });
   const ids = ((node.params.choices as { id: string }[] | undefined) ?? []).map((c) => c.id);
   const draft = parseDraft(out.text, ids);
-  const keys: Record<string, string> = { [`talk.${graph.id}.${node.id}.line`]: draft.line };
-  for (const [c, v] of Object.entries(draft.choices)) keys[`talk.${graph.id}.${node.id}.${c}`] = v;
-  return { draft, provider: provider.id, model: out.usage.model, keys };
+  return { draft, provider: provider.id, model: out.usage.model, keys: draftKeys(graph, node, draft) };
 }
 
 export function acceptDraft(keys: Record<string, string>, lang = 'en') {

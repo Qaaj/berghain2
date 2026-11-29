@@ -2,12 +2,14 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join, relative, resolve } from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
+import { blankGraph } from '../../src/graph/edit';
 import { allNodeDefs } from '../../src/graph/nodes';
 import type { Graph, GraphKind } from '../../src/graph/types';
-import { buildDraftPrompt, parseDraft, type Draft } from './draft';
+import { DRAFTABLE, buildDraftPrompt, parseDraft, type Draft } from './draft';
 import {
   CONTENT,
   LOCALISATION,
+  TEXT_BRANCH,
   formatGraph,
   graphKey,
   graphPath,
@@ -92,7 +94,7 @@ function keyFromPath(abs: string, text: string): string {
   } catch {
     // half-written file: fall through to the path
   }
-  const dirs: Record<string, GraphKind> = { story: 'story', missions: 'mission', dialogue: 'dialogue', pipelines: 'pipeline' };
+  const dirs: Record<string, GraphKind> = { story: 'story', missions: 'mission', dialogue: 'dialogue', places: 'place', pipelines: 'pipeline' };
   const rel = relative(CONTENT, abs).split('/');
   const kind = dirs[rel[0]];
   return kind ? `${kind}:${rel[1].replace(/\.graph\.json$/, '')}` : '';
@@ -112,18 +114,6 @@ function send(res: ServerResponse, status: number, data: unknown) {
 }
 
 const ID = /^[a-z0-9_]+$/;
-
-function blankGraph(kind: GraphKind, id: string, title?: string): Graph {
-  const g: Graph = { version: 1, id, kind, title: title || id, nodes: [], edges: [] };
-  if (kind === 'dialogue') {
-    g.nodes.push({ id: 'start', type: 'dialogue.start', pos: [0, 0], params: { branches: [] } });
-    g.nodes.push({ id: 'hello', type: 'dialogue.line', pos: [340, 0], params: { choices: [] } });
-    g.edges.push({ from: ['start', 'else'], to: ['hello', 'in'] });
-  } else if (kind !== 'pipeline') {
-    g.nodes.push({ id: 'start', type: 'machine.start', pos: [0, 0], params: {} });
-  }
-  return g;
-}
 
 function writeLocalisation(loc: Localisation) {
   writeFileSync(LOCALISATION, JSON.stringify(loc, null, 2) + '\n');
@@ -193,7 +183,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, server: ViteDev
       unlinkSync(src);
       // Text keys are derived from the graph id; move them along
       const loc = readLocalisation();
-      const branch = kind === 'dialogue' ? 'talk' : kind === 'mission' ? 'missions' : null;
+      const branch = TEXT_BRANCH[kind];
       if (branch) {
         let moved = false;
         for (const tree of Object.values(loc)) {
@@ -291,7 +281,7 @@ async function draft(req: IncomingMessage, res: ServerResponse) {
   await Promise.all(
     r.nodes.map(async (id) => {
       const node = graph.nodes.find((n) => n.id === id);
-      if (!node || node.type !== 'dialogue.line') return void (errors[id] = 'not a dialogue line');
+      if (!node || !DRAFTABLE.includes(node.type)) return void (errors[id] = 'not a dialogue line or a say node');
       const { system, prompt } = buildDraftPrompt({ graph, node, registry, missions, text, lang, instruction: r.instruction });
       try {
         const out = await provider.text!({ system, prompt, model: r.model, json: true, maxTokens: 800, temperature: 0.9 });

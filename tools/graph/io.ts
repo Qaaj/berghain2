@@ -13,6 +13,9 @@ export const LOCALISATION = join(ROOT, 'public/assets/localisation/data.json');
 
 const DIRS: Record<GraphKind, string> = { story: 'story', mission: 'missions', dialogue: 'dialogue', place: 'places', pipeline: 'pipelines' };
 
+// Where a graph's text lives in localisation, under its id (talk.<npc>.*, missions.<id>.*, place.<id>.*)
+export const TEXT_BRANCH: Partial<Record<GraphKind, string>> = { dialogue: 'talk', mission: 'missions', place: 'place' };
+
 export function graphPath(kind: GraphKind, id: string) {
   return join(CONTENT, DIRS[kind], `${id}.graph.json`);
 }

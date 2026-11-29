@@ -42,7 +42,7 @@ text, registry, vocabulary
   text set <key> <value> [--lang en]      localisation (public/assets/localisation/data.json)
   text keys <graph> [--lang en]           the keys a graph uses and their text (missing ones flagged)
   draft <graph> <node> [--lang en] [--instruction "..."] [--provider id] [--model m] [--accept] [--prompt]
-                                          draft a dialogue line with the text provider; --accept writes it
+                                          draft a dialogue line or a place's say node with the text provider; --accept writes it
   registry [path]                         content/registry.json, or one path (items.weed.price)
   registry set <path> <value>
   node-types [kind|type] [--json]         node types: docs, sockets, params
@@ -52,6 +52,7 @@ checks
   validate [--json]                       exit 1 on errors
   simulate [file.json] [--state JSON] [--json] [step...]
                                           run a flow scenario, e.g. simulate boot 'talk jule: sure, deal, take' 'give weed'
+                                          places: 'enter ubahn: fhain, arriving', 'interact spati pfand', 'use neukoelln container bottle', 'says +0.25'
   test [filter] [--json]                  run content/tests/*.scenario.json
 
 pipelines
@@ -268,7 +269,7 @@ async function draftCmd(args: string[]) {
 function nodeTypesCmd(args: string[]) {
   const asJson = bool(args, '--json');
   const [f] = args;
-  const kinds = ['story', 'mission', 'dialogue', 'pipeline'];
+  const kinds = ['story', 'mission', 'dialogue', 'place', 'pipeline'];
   const types = ops.nodeTypes(f ? (kinds.includes(f) ? { kind: f as GraphKind } : { type: f }) : undefined);
   if (asJson) return json(types);
   for (const t of types) {

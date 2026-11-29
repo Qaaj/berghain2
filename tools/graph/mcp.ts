@@ -47,7 +47,7 @@ function tool<S extends z.ZodRawShape>(name: string, description: string, shape:
 
 const graph = z.string().describe('Graph key "<kind>:<id>" (e.g. "dialogue:jule", "pipeline:npc") or a bare id when unique ("jule")');
 const nodeId = z.string().describe('Node id within the graph');
-const kind = z.enum(['story', 'mission', 'dialogue', 'pipeline']);
+const kind = z.enum(['story', 'mission', 'dialogue', 'place', 'pipeline']);
 const lang = z.string().optional().describe('Language of the localisation tree, default "en"');
 const socketRef = z.string().describe('"node.socket", e.g. "hello.choice:sure" or "ask.in"; just "node" when it has exactly one socket on that side');
 const pos = z.tuple([z.number(), z.number()]).optional().describe('Canvas position [x, y]; columns are ~340 apart');
@@ -249,11 +249,11 @@ const flowState = z
 
 tool(
   'simulate',
-  'Run a flow scenario non-interactively with the game\'s runtime and return the effect log and final state. Steps: "boot" (new game: starts the story), "talk <npc>: <choice>, <choice>" (fails if a choice isn\'t offered), "emit <event>", "give <item> [n]", "take <item>", "pay <cents>", "charge <cents>", "money <cents>", "set <flag>", "unset <flag>", "expect <condition>". Use before browser-testing any story, mission or dialogue change.',
+  'Run a flow scenario non-interactively with the game\'s runtime and return the effect log and final state. Steps: "boot" (new game: starts the story), "talk <npc>: <choice>, <choice>" (fails if a choice isn\'t offered), "emit <event>", "give <item> [n]", "take <item>", "pay <cents>", "charge <cents>", "money <cents>", "set <flag>", "unset <flag>", "expect <condition>"; places: "enter <place>[: here tags]" (the scene starts, e.g. "enter ubahn: fhain, arriving"), "interact <place> <target>[: here tags]" (the action button, e.g. "interact spati pfand"), "use <place> <inspect node> <spot>" (a close-up hotspot), "says <text>" (the last enter/interact said this, any variant). Use before browser-testing any story, mission, dialogue or place change.',
   { steps: z.array(z.string()), state: flowState.describe('Starting state; default empty, chapter 0'), expect: flowState.describe('Final state to check: money/chapter exact, inventory/flags as sets, missions per key') },
   ({ steps, state, expect }) => {
     const r = ops.runScenario({ steps, state: state as Partial<FlowState>, expect: expect as Partial<FlowState> });
-    return { content: [text(formatSim(r)), json({ ok: r.ok, failures: r.failures, state: r.state, talk: r.talk })], isError: !r.ok };
+    return { content: [text(formatSim(r)), json({ ok: r.ok, failures: r.failures, state: r.state, talk: r.talk, script: r.script })], isError: !r.ok };
   },
 );
 
@@ -348,7 +348,7 @@ tool(
 
 tool(
   'draft_text',
-  "Draft a dialogue line and its choice replies with the configured text provider (small cost), from the graph's tone notes, the NPC, the surrounding lines and what each choice does. Returns the draft; `accept: true` also writes it to localisation. `prompt_only: true` returns the prompt without calling anything.",
+  "Draft a dialogue line and its choice replies, or a place's say node (a speech bubble), with the configured text provider (small cost), from the graph's tone notes, the NPC or place, the surrounding lines and what each choice or effect does. Returns the draft; `accept: true` also writes it to localisation. `prompt_only: true` returns the prompt without calling anything.",
   {
     graph,
     node: nodeId,
