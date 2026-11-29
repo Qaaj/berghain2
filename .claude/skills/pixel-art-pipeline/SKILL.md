@@ -9,8 +9,14 @@ Art in this repo is **code**, and every asset file is produced by a **pipeline g
 (`docs/content-graphs.md`, decision 5). A `source.python` node calls a drawing function in `art/scripts/*_art.py`
 (which returns a `Sprite` and touches nothing), and an `out.asset` node writes the PNG the game loads (scaled 3x, or
 1x for tile kits) plus an editable `.aseprite` in `art/` through pixel-mcp. Each file has exactly one owning
-`out.asset`. Never edit the generated PNG or tileset JSON by hand: change the script or the graph and run
-`npm run art` (= `npm run graph -- run`).
+output node, and `npm run build` fails on a file under `public/assets/` or `art/tilesets/` that has none. Never edit
+the generated PNG or tileset JSON by hand: change the script or the graph and run `npm run art` (= `npm run graph -- run`).
+
+Not everything is drawn in Python: hand-drawn art stays an editable `.aseprite` read by a `source.aseprite` node
+(`art/pickup_bottle.aseprite`, `pickup_cigarettes`, `spati_fridge`: draw there, then `npm run art`; never point an
+`out.asset`'s `aseprite` copy at such a file), and the 2015 art ships as it is from `art/source/og/` (`source.file` /
+`source.text` → output, pipeline `og`). Kit guides (`op.tile_guide`) and the levels built from each kit
+(`source.level`, see the `level-editor-workflow` skill) sit in the kit's pipeline.
 
 ## Where things live
 
@@ -20,15 +26,17 @@ Art in this repo is **code**, and every asset file is produced by a **pipeline g
 | U-Bahn station tileset + train sprites | `art/scripts/ubahn_art.py` | `art/tilesets/ubahn_station.*`, `public/assets/ubahn/train_*.png` |
 | Späti interior props and tiles | `art/scripts/spati_art.py` | `art/spati_*.aseprite`, `public/assets/building/spati/*.png` |
 | Talking NPCs: the dealer (sprite, talk close-up, drug pickups) and Jule (sprite, close-up) | `art/scripts/npc_art.py` | `art/npc_*.aseprite`, `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_*.png` |
+| Hand-drawn: bottle and cigarettes pickups, the Späti fridge | `art/pickup_*.aseprite`, `art/spati_fridge.aseprite` (sources) | `public/assets/pickups/pickup_{bottle,cigarettes}.png`, `public/assets/building/inside/spati_fridge.png` |
+| From 2015: punk, NPC sheet, fire bin, logo, bitmap font | `art/source/og/` (sources) | `public/assets/{punker,npc,fire_bin,logo}.png`, `public/assets/fonts/carrier_command.*` |
 
-Each script has a pipeline of the same name: `street`, `fhain`, `ubahn`, `spati`, `dj`, `inspect`, `npc`
+Each script has a pipeline of the same name: `street`, `fhain`, `ubahn`, `spati`, `dj`, `inspect`, `npc`, plus `og`
 (`content/pipelines/<name>.graph.json`). `experiments` holds LLM trials that don't ship.
 
 Toolkit: `pipeline_worker.py` (the Python side of the evaluator: draws, runs the Pillow ops, writes PNGs, talks to
 pixel-mcp), `spriteart.py` (`Sprite`: `rect`, `hline`, `vline`, `line`, `ellipse`, `grid`, `text` with a 3x5 font, `erase`,
 `blit`; `Studio.make` pushes a sprite to Aseprite and exports it), `sheet.py` (`TileSheet`: packs named blocks onto a
 16-column sheet and writes the catalog), `pixelmcp.py` (JSON-RPC client for pixel-mcp), `tile_guide.py` (labelled
-picture of a tileset).
+picture of a tileset), `aseprite_file.py` (reads `.aseprite` files when the Aseprite CLI isn't set up).
 
 ## Recipe: add or change an asset
 
@@ -54,10 +62,12 @@ picture of a tileset).
    step (with a warning) when pixel-mcp isn't available. The old `python3 art/scripts/<script>.py` entry points still
    work.
 5. **Look at it.** `get_node_output` on the MCP server returns a node's thumbnail as an image (CLI:
-   `npm run graph -- output npc kiosk` prints the PNG path). `python3 art/scripts/tile_guide.py neukoelln_street 3 14` writes labelled slices to
-   `art/tilesets/_slice_*.png` (delete them afterwards); read the PNG, don't assume. Check at 3x, on the game's dark
+   `npm run graph -- output npc kiosk` prints the PNG path). The kit guide is `art/tilesets/<kit>_guide.png`;
+   `python3 art/scripts/tile_guide.py neukoelln_street 3 14` writes labelled slices to `.graph-cache/tile_guide/`
+   for a closer look. Read the PNG, don't assume. Check at 3x, on the game's dark
    background, next to neighbouring tiles.
-6. If you added or renamed blocks, regenerate the starter maps (`npm run maps`) and play-test (`playtest-in-browser`).
+6. Levels built from a kit re-run with it (`npm run art` covers them; `npm run maps` runs only the level pipelines).
+   If you renamed blocks, fix the builders, then play-test (`playtest-in-browser`).
    If a prop is a new standalone texture, add it to the preload list in `src/scenes/BootScene.ts`.
 
 ## Style notes

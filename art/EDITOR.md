@@ -7,12 +7,13 @@ The street and the U-Bahn station are tile levels. You draw them in the Sprite F
 
 | Level | Tileset to import | Guide (labelled picture of every tile) |
 |---|---|---|
-| Street | `art/tilesets/neukoelln_street.png` | `art/tilesets/neukoelln_street_guide.png` |
-| U-Bahn | `art/tilesets/ubahn_station.png` | `art/tilesets/ubahn_station_guide.png` |
+| Street (`street`) | `art/tilesets/neukoelln_street.png` | `art/tilesets/neukoelln_street_guide.png` |
+| Friedrichshain (`fhain`) | `art/tilesets/friedrichshain_street.png` | `art/tilesets/friedrichshain_street_guide.png` |
+| U-Bahn (`ubahn`, `ubahn_fhain`) | `art/tilesets/ubahn_station.png`, `ubahn_fhain.png` | `art/tilesets/ubahn_station_guide.png`, `ubahn_fhain_guide.png` |
 
 1. New project, **tile size 16**.
 2. Import the tileset PNG. Don't edit it in the editor: import it as it is. (To change art, edit the `.aseprite`
-   source in `art/` or the drawing scripts, then regenerate; see the README.)
+   source in `art/` or the drawing scripts, then `npm run art`; see the README.)
 3. The street is **15 tiles tall**, which is exactly one screen (15 x 48px). Make it as wide as you like.
 
 ## 2. Layers (names matter, case doesn't)
@@ -78,13 +79,16 @@ markers of the same kind merge into one wider zone.
 2. Run (needs `pip3 install pillow` once):
 
    ```bash
-   npm run import-map -- street ~/Downloads/map.zip      # or: ubahn
+   npm run import-map -- street ~/Downloads/map.zip      # or: fhain, ubahn, ubahn_fhain
    ```
 
-   Tiles are matched to the master tileset by their pixels, so the ids in the export don't have to line up.
-   Layer names and collision flags are kept. If you changed the tileset image the command will tell you.
-3. `npm run dev` and play. The starter levels it replaces come from `art/scripts/build_street_map.py` and
-   `build_ubahn_map.py`; run those to get them back.
+   This keeps the zip in the repo as `art/maps/street.zip` and adds it to the level's pipeline
+   (`content/pipelines/street.graph.json`) next to the built starter level, then picks it and writes the map. Tiles
+   are matched to the tileset by their pixels, so the ids in the export don't have to line up. Layer names and
+   collision flags are kept. If you changed the tileset image the command will tell you.
+3. `npm run dev` and play. To go back to the starter level, pick it again: in the graph editor (`/editor`, the
+   `street_layout` pick node) or `npm run graph -- set street street_layout picked 0` and `npm run maps`. Importing
+   again overwrites `art/maps/street.zip` and keeps it picked; commit the zip with the graph.
 
 ## Tips
 

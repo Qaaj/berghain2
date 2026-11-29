@@ -27,7 +27,10 @@ graphs at runtime; the asset pipelines run at design time and write the files th
 5. **Pipelines own every asset file.** Each output file has exactly one owner, a pipeline output node. The existing
    Python drawings (`art/scripts/*_art.py`) are a *source node* type, and so is LLM image generation. Both feed a
    pixel-art conform chain (downscale to the 16px grid, quantise to `spriteart.P`, outline, 3x, Aseprite).
-   `npm run art` evaluates the pipelines.
+   Hand-drawn `.aseprite` files, art kept as it is (`art/source/`), level builders and Sprite Fusion exports are
+   source nodes too, so the pipelines are the complete picture of the shipped files. `npm run art` evaluates the
+   pipelines, and `validate` errors on any file under `public/assets/` (except localisation) or `art/tilesets/`
+   without an owner.
 6. **One engine with three faces.** The engine is shared TypeScript under `src/graph/` (browser-safe) and
    `tools/graph/` (Node). The faces:
    - the editor UI
@@ -65,6 +68,7 @@ content/
 src/graph/                    browser-safe engine: types, expr, nodes, runtime, validate, edit, simulate
 tools/graph/                  Node: io, ops, pipeline evaluator, cache, providers, cli, mcp, vite plugin
 art/generated/                pinned generated outputs (committed)
+art/source/, art/maps/        files kept as they are (the 2015 art) and Sprite Fusion exports, read by source nodes
 .graph-cache/                 everything else (ignored)
 ```
 
@@ -139,13 +143,22 @@ image value is a list of variants; ops map over them, `pick` chooses one, and `o
 | Type | What it does |
 |---|---|
 | `source.python`, `source.tilesheet` | call a drawing function in `art/scripts/<module>.py` (a `Sprite`, or a `TileSheet` plus its catalog) |
-| `source.file` | an existing PNG |
+| `source.file`, `source.text` | an existing PNG or text file; an Asset file at scale 1 and a Data file ship them byte for byte |
+| `source.aseprite` | one frame of a hand-drawn `.aseprite`, flattened, read only (Aseprite CLI, or a built-in reader) |
+| `source.level` | a level builder (`build_*_map.py`) run with the wired-in kit (image + catalog) or room tileset and props (`sprites`, by node id): outputs the map (Tiled JSON), the game catalog and a picture |
+| `source.sprite_fusion` | a committed Sprite Fusion export (`art/maps/<level>.zip`) matched against the wired-in kit; same outputs |
 | `source.llm_image`, `source.llm_edit`, `llm.text`, `vision.rank` | model nodes: pinned results from `art/generated/`, the provider only on regenerate |
 | `text.prompt` | template with `{a}`…`{d}` |
 | `palette.spriteart`, `palette.custom` | palettes for `op.quantize` |
 | `op.downscale`, `op.quantize`, `op.outline`, `op.remove_bg`, `op.crop`, `op.scale`, `op.sheet`, `op.compose` | Pillow ops in the Python worker |
-| `pick` | the A/B node: candidates in edge order, `picked` index (or a connected `index`) |
+| `op.tile_guide` | the labelled guide of a tile kit (image + catalog) |
+| `pick` | the A/B node: candidates in edge order, `picked` index (or a connected `index`); images, or texts such as maps (one per edge) |
 | `out.asset`, `out.data` | write a file under `public/assets/` (or `art/tilesets/` for tile kits); one owner per file; optional `.aseprite` copy |
+
+A tile level lives in its kit's pipeline: kit → `source.level` → `pick` → `out.data tilemaps/<level>.json`, with
+`<level>_catalog.json` from the level node and `<level>_sheet.png` from the kit. `npm run import-map -- <level> <zip>`
+adds a `source.sprite_fusion` node to that pick and picks it; picking 0 goes back to the built layout. Maps travel as
+text with a preview and a summary, so the editor shows and picks them by their picture.
 
 Node statuses: `cached`, `ran`, `pinned`, `unpinned` (variants of the last regenerate, not shippable), `missing`
 (never generated for these inputs), `error`, `skipped` (an input failed). The pin hash covers the node's type, params
@@ -167,7 +180,7 @@ the pipeline evaluator, so they can't drift apart. `npm run graph` with no argum
 | registry | `registry [path]`, `registry set <path> <v>` | `get_registry`, `update_registry` |
 | vocabulary | `node-types [kind]`, `functions` | `node_types` (both) |
 | checks | `validate`, `simulate`, `test` | `validate`, `simulate`, `run_tests` |
-| pipelines | `run`, `output`, `cost`, `variants`, `pin`, `unpin` | `run_pipeline`, `get_node_output`, `estimate_cost`, `regenerate`, `list_variants`, `pin`, `unpin` |
+| pipelines | `run [--levels]`, `output`, `cost`, `variants`, `pin`, `unpin`, `import-map` | `run_pipeline`, `get_node_output`, `estimate_cost`, `regenerate`, `list_variants`, `pin`, `unpin`, `import_map` |
 
 - `<graph>` is `kind:id`, or a bare id when only one graph has it.
 - Param paths reach list rows by index or by id: `choices[2].when`, `exits[pfand].on`. A missing `[id]` row is

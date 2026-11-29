@@ -48,8 +48,9 @@ opens its doors and leaves. Progress: cigarettes (chapter 1) → bottle for mone
 - **Levels are tiles you place by hand.** Two tilesets (`art/tilesets/`) are made for the editor: a Neukölln street kit
   (facades, windows, balconies, nine shopfronts, street furniture, graffiti, skyline, marker tiles) and a U-Bahn
   station kit. Labelled guides sit next to them. See [art/EDITOR.md](art/EDITOR.md).
-- **One command imports an export.** `npm run import-map -- street map.zip` matches tiles by their pixels, keeps layer
-  names and collision flags, and writes what the game loads.
+- **One command imports an export.** `npm run import-map -- street map.zip` keeps the zip in `art/maps/`, matches
+  tiles by their pixels, keeps layer names and collision flags, and writes what the game loads (switchable back to
+  the scripted starter level).
 - **Claude Code knows the repo.** `CLAUDE.md`, five skills and three agents (below) are committed.
 
 ## Set it up
@@ -77,9 +78,8 @@ troubleshooting: the `setup-art-tools` skill ([.claude/skills/setup-art-tools/SK
 npm run dev                                          # play
 npm run build                                        # typecheck + production build
 npm run art                                          # redraw every tileset and prop through Aseprite
-npm run maps                                         # regenerate the starter levels (street, U-Bahn, Späti, DJ shop)
-npm run import-map -- street ~/Downloads/map.zip     # import a level from Sprite Fusion (or: ubahn)
-python3 art/scripts/tile_guide.py neukoelln_street   # labelled guide image of a tileset
+npm run maps                                         # regenerate the levels (street, U-Bahn, Späti, DJ shop)
+npm run import-map -- street ~/Downloads/map.zip     # import a level from Sprite Fusion (or: fhain, ubahn, ubahn_fhain)
 ```
 
 ## Working with Claude Code
@@ -112,8 +112,10 @@ src/                 the game
   objects/           Player, Hud
 art/
   scripts/           the drawing toolkit, tileset and prop scripts, map builders, import_map.py
-  tilesets/          the two editor tilesets (+ guides); import these into Sprite Fusion
-  *.aseprite         editable sources of everything drawn
+  tilesets/          the editor tilesets (+ guides); import these into Sprite Fusion
+  maps/              Sprite Fusion exports brought in with npm run import-map
+  source/og/         art carried over from the 2015 original
+  *.aseprite         editable copies of everything drawn (a few are hand-drawn sources)
   EDITOR.md          how to build levels in the editor
 public/assets/       what the game loads (generated; see CLAUDE.md before editing)
 scripts/             install-aseprite-macos.sh, check-setup.sh (npm run doctor)

@@ -11,8 +11,14 @@ Fusion desktop editor from the repo's tilesets; the game loads the result. The f
 
 ## The contract
 
-- Tilesets (import them as-is, **tile size 16**): `art/tilesets/neukoelln_street.png`, `art/tilesets/ubahn_station.png`.
-  Labelled guides next to them show every block.
+- Tilesets (import them as-is, **tile size 16**): `art/tilesets/neukoelln_street.png`, `friedrichshain_street.png`,
+  `ubahn_station.png`, `ubahn_fhain.png`. Labelled guides (`*_guide.png`) next to them show every block.
+- Every level is a **pipeline output** (`docs/content-graphs.md`), in the same graph as the kit it's built from, so
+  changing tiles re-runs the map: kit (`source.tilesheet`) → `source.level` (a `build_*_map.py` builder) → `pick` →
+  `out.data public/assets/tilemaps/<level>.json`; the kit also feeds `<level>_sheet.png` (3x) and the level node
+  `<level>_catalog.json`. Sprite Fusion imports are `source.sprite_fusion` nodes in the same pick, so the built layout
+  and an import stay A/B-able and the map has one owner. Rooms (`building`, `dj`) are `source.level` nodes fed by the
+  room tileset (`kit`) and every prop (`sprites`, known by node id), with no pick.
 - Levels are **15 tiles tall** (one screen at 48px per tile). Ground: row 13 is walked on, row 14 is fill.
 - Layer names drive behaviour (`src/systems/tilelevel.ts`):
   `far*` half-speed parallax · `markers` never drawn, spawns entities · `front*` over the player · any layer with
@@ -25,29 +31,36 @@ Fusion desktop editor from the repo's tilesets; the game loads the result. The f
 ## Import an export
 
 ```bash
-npm run import-map -- street ~/Downloads/map.zip      # or: ubahn
+npm run import-map -- street ~/Downloads/map.zip      # or: fhain, ubahn, ubahn_fhain   (MCP: import_map)
 ```
 
-`art/scripts/import_map.py` reads the Phaser/Tiled JSON export or Sprite Fusion's own JSON, matches tiles to the
-master tileset **by pixels** (so export ids may differ), keeps layer names and collider flags, scales to 48px tiles,
-and writes `public/assets/tilemaps/<name>.json`, `<name>_sheet.png` and `<name>_catalog.json`. If it reports tiles that
-aren't in the master tileset, the editor project used an edited copy of the tileset; re-import the original.
+It copies the zip to `art/maps/<level>.zip`, adds a `source.sprite_fusion` node (`<level>_import`) to the level's
+pick, picks it and runs the pipeline. The node (`art/scripts/import_map.py`) reads the Phaser/Tiled JSON export or
+Sprite Fusion's own JSON and matches tiles to the kit **by pixels** (so export ids may differ; tiles with identical
+pixels collapse to the first id, blank tiles to empty), keeping layer names and collider flags. If it reports tiles
+that aren't in the kit, the editor project used an edited copy of the tileset; re-import the original. Back to the
+built level: `npm run graph -- set street street_layout picked 0`, then `npm run maps`. Commit the zip.
 
 ## Regenerate / edit the starter levels
 
-`art/scripts/build_street_map.py` and `build_ubahn_map.py` build the shipped starter levels with `Level.put(layer,
-block_name, x, y)`. Edit them for a scripted change, then `npm run maps`. Prefer the editor for hand-designed
-levels; prefer the scripts for bulk or repeatable changes. Don't hand-edit `public/assets/tilemaps/*.json`.
+`art/scripts/build_street_map.py`, `build_fhain_map.py` and `build_ubahn_map.py` build the starter levels with
+`Level.put(layer, block_name, x, y)` and return the `Level` (no file writing: the pipeline does that with the kit
+wired into it). Edit them for a scripted change, then `npm run maps` (the pipelines with levels;
+`npm run graph -- output street street_map` shows the rendered level). Prefer the editor for hand-designed levels;
+prefer the scripts for bulk or repeatable changes. Don't hand-edit `public/assets/tilemaps/*`.
 
 ## Adding to the kit
 
 1. New block or marker: add the drawing in `street_*.py` / `ubahn_art.py` (see the `pixel-art-pipeline` skill),
-   rerun the tileset script, then `npm run maps`.
+   then `npm run art`: the kit, its guide and every level built from it re-run.
 2. New marker behaviour: add the marker in `street_props.MARKERS` (or `ubahn_art.MARKERS`), rerun, then handle the
    name in the scene: `level.markersNamed('thing')` returns `{x, y, w}` boxes (y is the bottom).
-3. New level: create `build_<name>_map.py` with `Level('<kit>', w, h)`, call `level.write('<name>')`, extend
-   `KIT_FOR` in `import_map.py`, preload with `TileLevel.preload(this, '<name>')` in `BootScene`, and make a scene
-   like `StreetScene`.
+3. New level: create `build_<name>_map.py` with a `build()` returning `Level('<kit>', w, h)`; in the kit's pipeline add
+   `source.level` (module, `build`, name `<name>`; kit image and catalog wired in) → `pick` → `out.data
+   public/assets/tilemaps/<name>.json`, plus `<name>_catalog.json` from the level's catalog and `<name>_sheet.png`
+   (`out.asset`, scale 3) from the kit (copy the `street_*` nodes in `street.graph.json`). Then preload with
+   `TileLevel.preload(this, '<name>')` in `BootScene` and make a scene like `StreetScene`. `npm run build` fails on
+   any file under `public/assets/` no pipeline owns.
 
 ## Checks before handing a level back
 
