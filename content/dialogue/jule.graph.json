@@ -36,7 +36,7 @@
       "id": "hello",
       "type": "dialogue.line",
       "pos": [
-        340,
+        354,
         0
       ],
       "params": {
@@ -55,8 +55,8 @@
       "id": "again",
       "type": "dialogue.line",
       "pos": [
-        340,
-        200
+        354,
+        232
       ],
       "params": {
         "choices": [
@@ -73,7 +73,7 @@
       "id": "ask",
       "type": "dialogue.line",
       "pos": [
-        680,
+        708,
         100
       ],
       "params": {
@@ -101,7 +101,7 @@
       "id": "why",
       "type": "dialogue.line",
       "pos": [
-        1020,
+        1062,
         240
       ],
       "params": {
@@ -119,7 +119,7 @@
       "id": "deal",
       "type": "dialogue.line",
       "pos": [
-        1360,
+        1416,
         100
       ],
       "params": {
@@ -138,7 +138,7 @@
       "id": "go",
       "type": "dialogue.line",
       "pos": [
-        1700,
+        1770,
         100
       ],
       "params": {
@@ -149,8 +149,8 @@
       "id": "waiting",
       "type": "dialogue.line",
       "pos": [
-        340,
-        420
+        354,
+        451
       ],
       "params": {
         "choices": [
@@ -173,8 +173,8 @@
       "id": "spent",
       "type": "dialogue.line",
       "pos": [
-        680,
-        480
+        708,
+        553
       ],
       "params": {
         "choices": []
@@ -184,8 +184,8 @@
       "id": "notyet",
       "type": "dialogue.line",
       "pos": [
-        680,
-        600
+        708,
+        708
       ],
       "params": {
         "choices": []
@@ -195,7 +195,7 @@
       "id": "thanks",
       "type": "dialogue.line",
       "pos": [
-        1700,
+        1770,
         300
       ],
       "params": {
@@ -206,8 +206,8 @@
       "id": "after",
       "type": "dialogue.line",
       "pos": [
-        340,
-        700
+        354,
+        807
       ],
       "params": {
         "choices": []
@@ -217,7 +217,7 @@
       "id": "bye",
       "type": "dialogue.line",
       "pos": [
-        1700,
+        1770,
         500
       ],
       "params": {
