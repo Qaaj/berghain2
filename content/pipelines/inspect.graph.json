@@ -21,7 +21,7 @@
       "id": "container_png",
       "type": "out.asset",
       "pos": [
-        340,
+        284,
         0
       ],
       "params": {
@@ -35,7 +35,7 @@
       "type": "source.python",
       "pos": [
         0,
-        150
+        375
       ],
       "params": {
         "module": "inspect_art",
@@ -46,8 +46,8 @@
       "id": "container_bottle_png",
       "type": "out.asset",
       "pos": [
-        340,
-        150
+        284,
+        375
       ],
       "params": {
         "path": "public/assets/inspect/container_bottle.png",

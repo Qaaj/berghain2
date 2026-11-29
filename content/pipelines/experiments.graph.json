@@ -22,7 +22,7 @@
       "type": "source.llm_image",
       "pos": [
         0,
-        220
+        370
       ],
       "params": {
         "provider": "",
@@ -40,8 +40,8 @@
       "id": "no_bg",
       "type": "op.remove_bg",
       "pos": [
-        300,
-        220
+        284,
+        0
       ],
       "params": {
         "mode": "corners",
@@ -53,8 +53,8 @@
       "id": "trim",
       "type": "op.crop",
       "pos": [
-        560,
-        220
+        568,
+        0
       ],
       "params": {
         "mode": "trim",
@@ -69,8 +69,8 @@
       "id": "to_grid",
       "type": "op.downscale",
       "pos": [
-        820,
-        220
+        852,
+        0
       ],
       "params": {
         "width": 9,
@@ -82,8 +82,8 @@
       "id": "palette",
       "type": "palette.spriteart",
       "pos": [
-        820,
-        420
+        0,
+        864
       ],
       "params": {
         "only": ""
@@ -93,8 +93,8 @@
       "id": "snap",
       "type": "op.quantize",
       "pos": [
-        1080,
-        220
+        1136,
+        0
       ],
       "params": {
         "alpha_threshold": 128,
@@ -106,8 +106,8 @@
       "id": "ring",
       "type": "op.outline",
       "pos": [
-        1340,
-        220
+        1420,
+        0
       ],
       "params": {
         "color": "#262525",
@@ -119,8 +119,8 @@
       "id": "ab",
       "type": "pick",
       "pos": [
-        1600,
-        80
+        1704,
+        0
       ],
       "params": {
         "picked": 0

@@ -21,7 +21,7 @@
       "id": "dealer_png",
       "type": "out.asset",
       "pos": [
-        340,
+        284,
         0
       ],
       "params": {
@@ -35,7 +35,7 @@
       "type": "source.python",
       "pos": [
         0,
-        150
+        334
       ],
       "params": {
         "module": "npc_art",
@@ -46,8 +46,8 @@
       "id": "talk_png",
       "type": "out.asset",
       "pos": [
-        340,
-        150
+        284,
+        334
       ],
       "params": {
         "path": "public/assets/talk/dealer.png",
@@ -60,7 +60,7 @@
       "type": "source.python",
       "pos": [
         0,
-        300
+        709
       ],
       "params": {
         "module": "npc_art",
@@ -71,8 +71,8 @@
       "id": "jule_png",
       "type": "out.asset",
       "pos": [
-        340,
-        300
+        284,
+        709
       ],
       "params": {
         "path": "public/assets/npc/jule.png",
@@ -85,7 +85,7 @@
       "type": "source.python",
       "pos": [
         0,
-        450
+        1043
       ],
       "params": {
         "module": "npc_art",
@@ -96,8 +96,8 @@
       "id": "jule_talk_png",
       "type": "out.asset",
       "pos": [
-        340,
-        450
+        284,
+        1043
       ],
       "params": {
         "path": "public/assets/talk/jule.png",
@@ -109,8 +109,8 @@
       "id": "weed",
       "type": "source.python",
       "pos": [
-        0,
-        600
+        644,
+        0
       ],
       "params": {
         "module": "npc_art",
@@ -121,8 +121,8 @@
       "id": "weed_png",
       "type": "out.asset",
       "pos": [
-        340,
-        600
+        928,
+        0
       ],
       "params": {
         "path": "public/assets/pickups/pickup_weed.png",
@@ -134,8 +134,8 @@
       "id": "ketamine",
       "type": "source.python",
       "pos": [
-        0,
-        750
+        644,
+        386
       ],
       "params": {
         "module": "npc_art",
@@ -146,8 +146,8 @@
       "id": "ketamine_png",
       "type": "out.asset",
       "pos": [
-        340,
-        750
+        928,
+        386
       ],
       "params": {
         "path": "public/assets/pickups/pickup_ketamine.png",
@@ -159,8 +159,8 @@
       "id": "cocaine",
       "type": "source.python",
       "pos": [
-        0,
-        900
+        644,
+        772
       ],
       "params": {
         "module": "npc_art",
@@ -171,8 +171,8 @@
       "id": "cocaine_png",
       "type": "out.asset",
       "pos": [
-        340,
-        900
+        928,
+        772
       ],
       "params": {
         "path": "public/assets/pickups/pickup_cocaine.png",
@@ -184,8 +184,8 @@
       "id": "heroin",
       "type": "source.python",
       "pos": [
-        0,
-        1050
+        1288,
+        0
       ],
       "params": {
         "module": "npc_art",
@@ -196,8 +196,8 @@
       "id": "heroin_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1050
+        1572,
+        0
       ],
       "params": {
         "path": "public/assets/pickups/pickup_heroin.png",
@@ -209,8 +209,8 @@
       "id": "poppers",
       "type": "source.python",
       "pos": [
-        0,
-        1200
+        1288,
+        386
       ],
       "params": {
         "module": "npc_art",
@@ -221,8 +221,8 @@
       "id": "poppers_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1200
+        1572,
+        386
       ],
       "params": {
         "path": "public/assets/pickups/pickup_poppers.png",
