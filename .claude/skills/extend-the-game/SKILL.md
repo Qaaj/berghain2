@@ -11,45 +11,62 @@ Read `CLAUDE.md` for the map of the code. These are the recurring recipes; follo
 ## Text and prompts
 
 All player-facing strings live in `public/assets/localisation/data.json` under `en` (and `de`), looked up with
-`localise(scene, 'dotted.key')` (keys are lowercased). Interaction prompts use
-`interactable.object.<id>` (Späti), `interactable.ubahn.<type>` (station), `interactable.npc.<role>.action` (NPCs).
-A missing key renders as the key itself, which is the sign you forgot one.
+`localise(scene, 'dotted.key')` (keys are lowercased). What places say lives under `place.<place>.*`, interaction
+prompts are shared verbs under `prompt.<verb>` (`prompt.talk`, `prompt.look`, ...), and the scenes' own labels (doors,
+stairs, the train, talkers) stay under `interactable.*`. A missing key renders as the key itself, which is the sign
+you forgot one; `npm run graph -- validate` warns about the ones graphs use.
 
-## An interactable in a tile level
+## An interactable (anything you press the action button at)
 
-1. Art: add a marker tile (see `level-editor-workflow`) or reuse one.
-2. Scene: `for (const m of level.markersNamed('thing'))` push `{type: 'object.thing', x: m.x, width: m.w}` onto the
-   scene's interactable list; the scene's prompt loop shows `interactable.object.thing`.
-3. Handle `type` in the scene's `interact()` (called when the action key is pressed while standing in the zone).
-4. Replies use `SpeechBubble` (`this.bubble.say(text, x, y, ms)`); the prompt loop must skip while
-   `bubble.active`, otherwise the prompt overwrites the reply on the next frame.
+Every location is a **place graph**, `content/places/<place>.graph.json` (`neukoelln`, `fhain`, `spati`, `dj`,
+`ubahn`; design in `docs/content-graphs.md`, "Places"). Adding something to look at, pet, talk to or use is graph work,
+not scene code:
+
+1. Something for the scene to find: an interior zone in `art/scripts/build_<shop>_map.py` (`interact` with an `id`),
+   a marker tile in a tile level (see `level-editor-workflow`), or any tile block (every placed copy counts).
+2. A `place.interact` node whose `target` is how the scene names it (`src/graph/places.ts`): the zone id
+   (`pfand`), the marker name (`cat`, `ticket`), `npc.<role>` for the OG street people, `door.<marker>` for doors
+   that don't lead anywhere yet (`door.berghain`), `block.<name>` for tile blocks. `prompt` is the label's text key.
+3. Its branches (`when` conditions, `do` effects) lead to `place.say` bubbles (`speaker` target, player or keeper;
+   `ms`; `do` effects as it's said; `vars` shown in euros as `{name}`, `{money}` built in; `then` chains the next
+   bubble) or to a `place.inspect` close-up. Text: `place.<place>.<say node>`, `a|b` picks one at random.
+4. `npm run graph -- validate` cross-checks the place against the levels in its `meta.maps` (every zone/marker
+   handled, every target present), then `simulate 'interact <place> <target>'`.
+
+A new kind of marker that needs a sprite (like the cat or the street people) still needs a few lines in the scene to
+draw it; the scenes keep sprites, bubble positions, animations (the cop turning) and timing, and play whatever script
+`flow.interact()` returns through `systems/place.ts`. Doors, stairs and the train are navigation and stay in the
+scenes.
 
 ## A new interior scene
 
-Model it on `BuildingScene`: a generated map (`art/scripts/build_<name>_map.py` listing props by foot position,
-collision rects and interaction zones), props depth-sorted by their feet (`depth = y`), the player's hitbox reduced
-to the feet (`Player` mode `'inside'`), camera centred on a small room. Register the scene in `src/main.ts`,
-preload its assets in `BootScene`, and add the door marker behaviour in `StreetScene.interact()`.
+Model it on `BuildingScene` (the Späti and the record shop are both `Building` with a `shop` id): a generated map
+(`art/scripts/build_<name>_map.py` listing props by foot position, collision rects and interaction zones), props
+depth-sorted by their feet (`depth = y`), the player's hitbox reduced to the feet (`Player` mode `'inside'`), camera
+centred on a small room. Add it to `INTERIORS`, preload its assets in `BootScene`, add the door marker behaviour in
+`StreetScene.interact()`, and create its place graph (`npm run graph -- create place <shop>`, `meta.maps` = the map):
+the welcome message is a `message()` effect on its `place.enter`, the shopkeeper speaks as `keeper`.
 
 ## A close-up you can inspect (look into a bin, open a drawer, read a pole)
 
-The `Inspect` scene shows a close-up over the paused scene; `src/systems/inspect.ts` holds the data.
+The `Inspect` scene shows a `place.inspect` node's close-up over the paused scene (`src/systems/inspect.ts` is the
+plumbing).
 
 1. Art: add a function to `art/scripts/inspect_art.py` for the background (outline off, about 192x120 native) and
-   one sprite per takeable item (`<view>_<item>`), register them in `VIEWS`, run
-   `python3 art/scripts/inspect_art.py <view>`, and add the names to `INSPECT_ART`.
-2. Data: add an `INSPECT_VIEWS` entry with hotspot rects in the background's native pixels. A spot with `item` is
-   drawn from its sprite at x, y and goes into the inventory when used; the others are only looked at.
-3. Opening it: on the street, map a tile block to the view in `INSPECT_BLOCKS` (every placed copy works, no marker
-   needed). Anywhere else, call `openInspect(this, view, place)` from the scene's `interact()`, e.g. for a Späti
-   interaction zone. `place` must be unique per copy (`'<scene>:<what>@<where>'`): taken items are remembered in
-   `playerState.looted` as `<place>:<spot>`.
-4. Text, under `inspect.<view>`: `prompt`, `title`, `intro`, and per spot `look`, plus `use` (junk; it falls back
-   to `inspect.nothing`) or `take` (items). The item's pickup message is `inventory.<item>` as usual.
+   one sprite per takeable item (`<art>_<item>`), wire them into the `inspect` pipeline and run it. `BootScene`
+   preloads whatever the place graphs' inspect nodes name.
+2. Graph: a `place.inspect` node with `art` and `spots` (hotspot rects in the background's native pixels; the
+   validator checks they fit the PNG). A spot with `item` is drawn from its sprite at x, y and goes into the inventory
+   when used (through the runtime, so missions hear about it); `when` hides a spot, `do` runs effects when it's used.
+3. Opening it: connect a `place.interact` branch to it, e.g. `target` `block.bin_black_full` for every copy of that
+   tile block on the street. Taken items are remembered per placement in `playerState.looted`
+   (`street:<block>@<x>,<y>:<spot>`), so every copy keeps its own contents.
+4. Text, under `place.<place>.<node>`: `title`, `intro`, and per spot `look`, plus `use` (junk; it falls back to
+   `inspect.nothing`) or `take` (items). The item's pickup message is `inventory.<item>` as usual.
 
 ## Editing content graphs
 
-Dialogue, missions, the story and the registry are edited through the graph tools, never by hand-editing the JSON
+Dialogue, missions, places, the story and the registry are edited through the graph tools, never by hand-editing the JSON
 when an op exists: the `berghain-graph` MCP server when it's connected (`get_graph`, `add_node`, `connect`,
 `set_param`, `set_text`, `update_registry`, `node_types` for the vocabulary and expression functions), otherwise the
 same ops on the CLI:
@@ -61,6 +78,7 @@ npm run graph -- set jule ask 'choices[why].when' '!flag(jule.asked_why)'
 npm run graph -- connect jule ask.choice:why why
 npm run graph -- text set talk.jule.late.line "It's late."
 npm run graph -- validate && npm run graph -- simulate boot 'talk jule: sure, deal, take' 'give weed' 'talk jule: give'
+npm run graph -- simulate boot 'give cigarettes' 'give bottle' 'interact spati pfand' 'says +0.25'   # a place
 ```
 
 Simulate every path you touched before opening the browser, and add a `content/tests/<name>.scenario.json` for a new
@@ -96,9 +114,10 @@ choice. Rule: dialogue does things, missions track things, the story sequences m
 flags, never edges across files. Messages are `message(<key>, small|medium|large)`, text under
 `missions.<id>.<step>` or `levels.level1.chapterN`.
 
-When the game itself is the trigger (a machine, a door), list the event in the registry's `events` and call
-`flow.emit('<event>')` from the scene; after code changes the inventory or money, call `flow.changed()` so `when`
-exits re-check. Numbers the code and graphs share go in the registry's `constants`. Check everything with
+When something you interact with is the trigger (the Pfand machine), the place graph emits the event from a `do`
+(`emit(pfand.returned)`). Only when scene code itself is the trigger, list the event in the registry's `events` and
+call `flow.emit('<event>')`; after code changes the inventory or money, call `flow.changed()` so `when` exits
+re-check. Numbers the code and graphs share go in the registry's `constants`. Check everything with
 `npm run graph -- validate` (zero errors) and `simulate`, then play it: `window.flow` and `playerState.missions` show
 where things stand.
 
