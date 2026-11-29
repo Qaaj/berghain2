@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { config, FONT, MessageType } from '../config';
 import { localise } from '../systems/text';
 import { createPlayerAnimations } from '../objects/Player';
+import { newGame } from '../systems/content';
 import { preloadTalkArt } from '../systems/dialogue';
 import { preloadInspectArt } from '../systems/inspect';
 import { TileLevel } from '../systems/tilelevel';
@@ -60,8 +61,16 @@ export class BootScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    if (config.skipIntro) {
+    // A key and a click can both arrive before the street takes over; the story should start once
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      newGame();
       this.scene.start('Street');
+    };
+    if (config.skipIntro) {
+      start();
       return;
     }
 
@@ -71,7 +80,6 @@ export class BootScene extends Phaser.Scene {
       .bitmapText(width / 2, logo.y + logo.height + 50, FONT, localise(this, 'menu.presskey'), MessageType.LARGE / 1.6)
       .setOrigin(0.5, 0);
 
-    const start = () => this.scene.start('Street');
     this.input.keyboard!.once('keydown', start);
     this.input.once('pointerdown', start);
     this.input.gamepad?.once('down', start);

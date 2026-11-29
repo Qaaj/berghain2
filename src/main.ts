@@ -6,6 +6,7 @@ import { InspectScene } from './scenes/InspectScene';
 import { StreetScene } from './scenes/StreetScene';
 import { TalkScene } from './scenes/TalkScene';
 import { UbahnScene } from './scenes/UbahnScene';
+import { flow } from './systems/content';
 import { playerState, type WeatherKind } from './systems/state';
 
 const game = new Phaser.Game({
@@ -31,5 +32,5 @@ if (import.meta.env.DEV) {
   };
   // weather('snow') switches the street weather now ('clear' | 'rain' | 'snow' | 'wind')
   const weather = (kind: WeatherKind) => (game.scene.getScene('Street') as StreetScene).weather.set(kind);
-  Object.assign(window, { game, playerState, hold, weather });
+  Object.assign(window, { game, playerState, flow, hold, weather });
 }
