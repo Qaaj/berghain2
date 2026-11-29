@@ -53,7 +53,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        260
+        500
       ],
       "params": {
         "branches": [],
@@ -84,7 +84,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        460
+        757
       ],
       "params": {
         "branches": [],
@@ -97,7 +97,7 @@
       "type": "place.say",
       "pos": [
         380,
-        460
+        576
       ],
       "params": {
         "speaker": "target",
@@ -110,7 +110,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        610
+        1014
       ],
       "params": {
         "branches": [],
@@ -123,7 +123,7 @@
       "type": "place.say",
       "pos": [
         380,
-        610
+        835
       ],
       "params": {
         "speaker": "target",

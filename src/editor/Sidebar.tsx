@@ -9,6 +9,7 @@ const GROUPS: { kind: GraphKind; label: string }[] = [
   { kind: 'story', label: 'Story' },
   { kind: 'mission', label: 'Missions' },
   { kind: 'dialogue', label: 'Dialogue' },
+  { kind: 'place', label: 'Places' },
   { kind: 'pipeline', label: 'Pipelines' },
 ];
 
@@ -20,7 +21,7 @@ function NewGraph({ kind, onDone }: { kind: GraphKind; onDone: () => void }) {
       <input
         autoFocus
         className={`inset ${id && !ok ? 'bad' : ''}`}
-        placeholder={kind === 'dialogue' ? 'npc id' : `${kind} id`}
+        placeholder={kind === 'dialogue' ? 'npc id' : kind === 'place' ? 'place id (the scene names it)' : `${kind} id`}
         value={id}
         onChange={(e) => setId(e.target.value)}
         onBlur={onDone}

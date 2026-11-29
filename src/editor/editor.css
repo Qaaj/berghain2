@@ -520,6 +520,21 @@ kbd {
   align-items: stretch;
   gap: 3px;
 }
+.num-row {
+  display: flex;
+  gap: 8px;
+}
+.num-row .field {
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.num-row .field-label {
+  min-width: 0;
+}
+.num-row .inset {
+  width: 0;
+}
 .field-label {
   color: var(--muted);
   min-width: 38px;

@@ -32,7 +32,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        160
+        219
       ],
       "params": {
         "branches": [],
@@ -58,7 +58,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        340
+        476
       ],
       "params": {
         "branches": [],
@@ -71,7 +71,7 @@
       "type": "place.say",
       "pos": [
         380,
-        340
+        419
       ],
       "params": {
         "speaker": "player",
@@ -97,7 +97,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        540
+        733
       ],
       "params": {
         "branches": [],
@@ -110,7 +110,7 @@
       "type": "place.say",
       "pos": [
         380,
-        540
+        678
       ],
       "params": {
         "speaker": "player",
@@ -123,7 +123,7 @@
       "type": "place.say",
       "pos": [
         760,
-        540
+        599
       ],
       "params": {
         "speaker": "target",
@@ -136,7 +136,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        740
+        990
       ],
       "params": {
         "branches": [],
@@ -149,7 +149,7 @@
       "type": "place.say",
       "pos": [
         380,
-        740
+        937
       ],
       "params": {
         "speaker": "player",
@@ -162,7 +162,7 @@
       "type": "place.say",
       "pos": [
         760,
-        740
+        858
       ],
       "params": {
         "speaker": "target",
@@ -175,7 +175,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        940
+        1247
       ],
       "params": {
         "branches": [],
@@ -188,7 +188,7 @@
       "type": "place.inspect",
       "pos": [
         380,
-        940
+        1196
       ],
       "params": {
         "spots": [
@@ -251,7 +251,7 @@
       "type": "place.interact",
       "pos": [
         0,
-        1360
+        1504
       ],
       "params": {
         "branches": [],
@@ -264,7 +264,7 @@
       "type": "place.inspect",
       "pos": [
         380,
-        1360
+        2041
       ],
       "params": {
         "spots": [
