@@ -198,13 +198,13 @@ async function runNode(ctx: Ctx, node: GraphNode): Promise<NodeResult> {
       for (const e of edges) {
         const up = ctx.results.get(e.from[0]);
         const comp = ctx.values.get(e.from[0]);
-        if (!up || !comp) throw new NodeError(`input '${sock.name}' comes from missing node '${e.from[0]}'`);
-        const v = comp.outputs[e.from[1]];
+        if (!up) throw new NodeError(`input '${sock.name}' comes from missing node '${e.from[0]}'`);
+        const v = comp?.outputs[e.from[1]];
         if (!v) {
-          const why = up.status === 'missing' ? 'is not generated yet' : up.status === 'error' || up.status === 'skipped' ? 'failed' : `has no output '${e.from[1]}'`;
+          const why = up.status === 'missing' ? 'is not generated yet' : up.status === 'skipped' ? 'is waiting too' : up.status === 'error' ? 'failed' : `has no output '${e.from[1]}'`;
           throw new NodeError(`waiting on '${e.from[0]}', which ${why}`, 'skipped');
         }
-        comp.provisional.forEach((p) => provisional.add(p));
+        comp!.provisional.forEach((p) => provisional.add(p));
         vals.push(v);
       }
       const merged = mergeValues(vals, sock.name);

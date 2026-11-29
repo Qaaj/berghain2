@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "id": "experiments",
+  "kind": "pipeline",
+  "title": "Experiments",
+  "notes": "Proving the LLM path without changing what ships: a generated weed baggie conformed to the pixel grid (remove background, trim, downscale to the 9x11 bag, quantise to spriteart.P, the HUD outline) next to the drawn one in a pick node (0 = drawn, 1 = generated). No output node: nothing here is written to public/assets.",
+  "nodes": [
+    {
+      "id": "original",
+      "type": "source.python",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "weed"
+      }
+    },
+    {
+      "id": "gen",
+      "type": "source.llm_image",
+      "pos": [
+        0,
+        220
+      ],
+      "params": {
+        "provider": "",
+        "model": "",
+        "prompt": "Game item icon: a small clear plastic zip baggie with a red zip strip along the top, holding one sticky green cannabis bud with orange hairs. Chunky pixel art, flat colours, hard dark outline, seen straight on, centred, filling the frame, nothing else in the picture.",
+        "negative": "text, labels, hands, shadows, gradients, photo realism, multiple bags",
+        "width": 1024,
+        "height": 1024,
+        "count": 4,
+        "seed": 0,
+        "transparent": true
+      }
+    },
+    {
+      "id": "no_bg",
+      "type": "op.remove_bg",
+      "pos": [
+        300,
+        220
+      ],
+      "params": {
+        "mode": "corners",
+        "color": "#ffffff",
+        "tolerance": 24
+      }
+    },
+    {
+      "id": "trim",
+      "type": "op.crop",
+      "pos": [
+        560,
+        220
+      ],
+      "params": {
+        "mode": "trim",
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "padding": 0
+      }
+    },
+    {
+      "id": "to_grid",
+      "type": "op.downscale",
+      "pos": [
+        820,
+        220
+      ],
+      "params": {
+        "width": 9,
+        "height": 11,
+        "method": "area"
+      }
+    },
+    {
+      "id": "palette",
+      "type": "palette.spriteart",
+      "pos": [
+        820,
+        420
+      ],
+      "params": {
+        "only": ""
+      }
+    },
+    {
+      "id": "snap",
+      "type": "op.quantize",
+      "pos": [
+        1080,
+        220
+      ],
+      "params": {
+        "alpha_threshold": 128,
+        "max_colors": 8,
+        "dither": "none"
+      }
+    },
+    {
+      "id": "ring",
+      "type": "op.outline",
+      "pos": [
+        1340,
+        220
+      ],
+      "params": {
+        "color": "#262525",
+        "pad": true,
+        "diagonal": false
+      }
+    },
+    {
+      "id": "ab",
+      "type": "pick",
+      "pos": [
+        1600,
+        80
+      ],
+      "params": {
+        "picked": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "gen",
+        "image"
+      ],
+      "to": [
+        "no_bg",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "no_bg",
+        "image"
+      ],
+      "to": [
+        "trim",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "trim",
+        "image"
+      ],
+      "to": [
+        "to_grid",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "to_grid",
+        "image"
+      ],
+      "to": [
+        "snap",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "palette",
+        "palette"
+      ],
+      "to": [
+        "snap",
+        "palette"
+      ]
+    },
+    {
+      "from": [
+        "snap",
+        "image"
+      ],
+      "to": [
+        "ring",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "original",
+        "image"
+      ],
+      "to": [
+        "ab",
+        "variants"
+      ]
+    },
+    {
+      "from": [
+        "ring",
+        "image"
+      ],
+      "to": [
+        "ab",
+        "variants"
+      ]
+    }
+  ]
+}
