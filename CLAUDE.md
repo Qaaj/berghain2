@@ -10,10 +10,13 @@ Chapter 1 goal: get cigarettes (Späti) → chapter 2: get money (return a bottl
 ```bash
 npm install            # once
 npm run dev            # http://localhost:5173 (Vite)
-npm run build          # typecheck + production build; run before committing
+npm run build          # typecheck + graph validate + content/tests scenarios + production build; run before committing
 npm run doctor         # checks Node, Pillow, Aseprite, pixel-plugin, Sprite Fusion
 npm run art            # evaluate every asset pipeline (content/pipelines): PNGs + .aseprite copies via pixel-mcp
-npm run graph -- validate              # check every content graph (graph -- run/cost/variants/pin: see the CLI help)
+npm run graph -- validate              # check every content graph; `npm run graph` alone lists every command
+npm run graph -- show jule             # readable outline of a graph (node add/update/remove, connect, set, text set, …)
+npm run graph -- simulate boot 'talk jule: sure, deal, take'   # run a flow scenario; `graph -- test` runs content/tests
+npm run graph-mcp-check                # end-to-end check of the MCP server (tools/graph/mcp.ts)
 npm run maps           # regenerate the starter levels (streets, U-Bahn stations, Späti)
 npm run import-map -- street ~/Downloads/map.zip   # bring in a map exported from Sprite Fusion (or: ubahn)
 ```
@@ -45,6 +48,16 @@ npm run import-map -- street ~/Downloads/map.zip   # bring in a map exported fro
 - Everything is drawn at a native 16px grid and scaled **3x** (the player sprite is 96px = 32 native). The game is a
   fixed 1280×720, 15 tiles (48px each) tall.
 
+## Editing content (agents)
+
+Graphs, their text and the registry are edited through the graph tools, not by hand-editing JSON when an op exists:
+the `berghain-graph` MCP server (`.mcp.json`, `tools/graph/mcp.ts`: `get_graph`, `add_node`, `connect`, `set_param`,
+`set_text`, `validate`, `simulate`, `run_pipeline`, `get_node_output`, `node_types`, …) when it's connected, otherwise
+the same ops on `npm run graph`. Both write through `tools/graph/io.ts`, so formatting stays stable and an open editor
+(`/editor` in `npm run dev`) live-merges the change. Simulate story, mission and dialogue changes before testing them
+in the browser, and add a `content/tests/*.scenario.json` for a new path. `regenerate` (model calls) costs money:
+show the estimate and get a yes first.
+
 ## The art pipeline (do not hand-edit generated files)
 
 Art is code, and every asset file is owned by exactly one node in a **pipeline graph** (`content/pipelines/*.graph.json`,
@@ -71,7 +84,7 @@ and the pipeline worker only use `draw_pixels` (first batch includes the canvas 
 
 ## Testing
 
-No unit tests; verify in the browser. In `npm run dev` the page exposes `game`, `playerState` and
+No unit tests; flow scenarios in `content/tests/` run in the build, everything else is verified in the browser. In `npm run dev` the page exposes `game`, `playerState` and
 `hold(code, keyCode, ms)` (presses a key). Teleport with `player.body.reset(spriteX, spriteY)` (sprite top-left, not
 body). The preview pane throttles the game loop until something takes a screenshot, so interleave screenshots with
 scripted waits. See the `playtest-in-browser` skill.

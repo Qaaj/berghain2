@@ -61,8 +61,9 @@ content/
   missions/<id>.graph.json    kind "mission"
   dialogue/<npc>.graph.json   kind "dialogue"
   pipelines/<name>.graph.json kind "pipeline"
-src/graph/                    browser-safe engine: types, expr, registry, nodes, runtime, validate
-tools/graph/                  Node: io, pipeline evaluator, cache, providers, cli, mcp, vite plugin
+  tests/<name>.scenario.json  flow regression scenarios (npm run graph -- test, part of npm run build)
+src/graph/                    browser-safe engine: types, expr, nodes, runtime, validate, edit, simulate
+tools/graph/                  Node: io, ops, pipeline evaluator, cache, providers, cli, mcp, vite plugin
 art/generated/                pinned generated outputs (committed)
 .graph-cache/                 everything else (ignored)
 ```
@@ -150,3 +151,36 @@ Node statuses: `cached`, `ran`, `pinned`, `unpinned` (variants of the last regen
 (never generated for these inputs), `error`, `skipped` (an input failed). The pin hash covers the node's type, params
 (except `count`) and input contents, so changing a prompt upstream asks for a new generation.
 
+## CLI and MCP
+
+Both faces are thin layers over `tools/graph/ops.ts` (file IO through `io.ts`, pure edits in `src/graph/edit.ts`) and
+the pipeline evaluator, so they can't drift apart. `npm run graph` with no arguments prints every command.
+
+| Operation | CLI (`npm run graph -- …`) | MCP tool |
+|---|---|---|
+| list, read | `list [kind]`, `show <graph> [--json]` | `list_graphs`, `get_graph` |
+| graphs | `create <kind> <id>`, `delete`, `rename`, `set-graph <graph> title\|notes\|meta.x <v>` | `create_graph`, `delete_graph`, `rename_graph`, `set_graph_field` |
+| nodes | `node add\|update\|remove` | `add_node`, `update_node`, `remove_node` |
+| edges | `connect <graph> hello.choice:sure ask`, `disconnect` | `connect`, `disconnect` |
+| params | `set <graph> <node> choices[sure].when '<expr>'`, `get` | `set_param` |
+| text | `text get\|set\|keys`, `draft <graph> <node> [--accept]` | `get_text`, `set_text`, `draft_text` |
+| registry | `registry [path]`, `registry set <path> <v>` | `get_registry`, `update_registry` |
+| vocabulary | `node-types [kind]`, `functions` | `node_types` (both) |
+| checks | `validate`, `simulate`, `test` | `validate`, `simulate`, `run_tests` |
+| pipelines | `run`, `output`, `cost`, `variants`, `pin`, `unpin` | `run_pipeline`, `get_node_output`, `estimate_cost`, `regenerate`, `list_variants`, `pin`, `unpin` |
+
+- `<graph>` is `kind:id`, or a bare id when only one graph has it.
+- Param paths reach list rows by index or by id: `choices[2].when`, `exits[pfand].on`. A missing `[id]` row is
+  appended, and `null` removes.
+- Edges follow the editor's rules: a flow output leads to one place, a single pipeline input takes one edge, socket
+  types must match.
+- `simulate` runs the game's `FlowRuntime` over a starting state and a script of steps: `boot`, `talk <npc>: a, b`,
+  `emit <event>`, `give|take <item>`, `pay|charge|money <cents>`, `set|unset <flag>`, `expect <condition>`. It prints
+  the effect log, the final state and the mission states. A scenario file adds `expect`, the final state to check:
+  money and chapter exactly, inventory and flags as sets, missions per key.
+- `get_node_output`, `list_variants` and `regenerate` return thumbnails as MCP image content, so an agent can see
+  them.
+- `regenerate` returns the cost estimate and does nothing until it's called again with `confirm_cost_usd` at or above
+  the estimate.
+- The MCP server speaks stdio. Only protocol goes to stdout, and the Python worker stops after 30 s idle and on
+  exit. `npm run graph-mcp-check` drives it end to end with the SDK client.
