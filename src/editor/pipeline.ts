@@ -246,7 +246,8 @@ const post = <T>(path: string, body: unknown) => json<T>(path, { method: 'POST',
 
 export async function loadVariants(node: string) {
   const key = state.key;
-  if (!key) return;
+  // Variants are looked up on the saved graph; a node that only exists in the working copy has none
+  if (!key || !editorState().graphs[key]?.nodes.some((n) => n.id === node)) return;
   try {
     const list = await json<VariantList>(`/pipeline/variants?key=${encodeURIComponent(key)}&node=${encodeURIComponent(node)}`);
     if (state.key === key) set((p) => ({ variants: { ...p.variants, [node]: list } }));
