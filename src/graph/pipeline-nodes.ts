@@ -284,7 +284,7 @@ export const PIPELINE_NODE_TYPES: NodeTypeDef[] = [
     title: 'Rank variants',
     category: 'ai',
     color: C.ai,
-    doc: 'Shows every variant to a vision model with the criteria and gets back the best index and why. Wire `best` into a pick node. Pinned like the other model nodes.',
+    doc: 'Shows every variant to a vision model with the criteria and gets back the best index and why. Wire `best` into a pick node. Scale native sprites up first (op.scale) so the model can see them. Pinned like the other model nodes.',
     inputs: [img('variants', { multi: true }), text('criteria', { optional: true })],
     outputs: [{ name: 'best', type: 'number' }, text('reasoning')],
     params: [

@@ -12,7 +12,8 @@ npm install            # once
 npm run dev            # http://localhost:5173 (Vite)
 npm run build          # typecheck + production build; run before committing
 npm run doctor         # checks Node, Pillow, Aseprite, pixel-plugin, Sprite Fusion
-npm run art            # redraw every tileset/prop through pixel-mcp (needs Aseprite + pixel-plugin)
+npm run art            # evaluate every asset pipeline (content/pipelines): PNGs + .aseprite copies via pixel-mcp
+npm run graph -- validate              # check every content graph (graph -- run/cost/variants/pin: see the CLI help)
 npm run maps           # regenerate the starter levels (streets, U-Bahn stations, Späti)
 npm run import-map -- street ~/Downloads/map.zip   # bring in a map exported from Sprite Fusion (or: ubahn)
 ```
@@ -41,21 +42,27 @@ npm run import-map -- street ~/Downloads/map.zip   # bring in a map exported fro
 
 ## The art pipeline (do not hand-edit generated files)
 
-Art is code. `art/scripts/*.py` draw sprites with a tiny toolkit (`spriteart.py`: rects, character grids, 3x5 font)
-and push them to Aseprite through pixel-plugin's `pixel-mcp` server (`pixelmcp.py`), so each asset also exists as
-an editable `.aseprite` in `art/`.
+Art is code, and every asset file is owned by exactly one node in a **pipeline graph** (`content/pipelines/*.graph.json`,
+`docs/content-graphs.md`). `art/scripts/*_art.py` draw sprites with a tiny toolkit (`spriteart.py`: rects, character
+grids, 3x5 font) as side-effect-free functions; a pipeline's `source.python` node calls one, and its `out.asset` node
+writes the shipped PNG (Pillow, 3x) and an editable `.aseprite` in `art/` through pixel-plugin's `pixel-mcp`
+(`--no-aseprite` skips that step). The evaluator (`tools/graph/pipeline/`, Python side `art/scripts/pipeline_worker.py`)
+caches every node in `.graph-cache/`, so only what changed re-runs, and leaves output files alone when their pixels
+didn't change. Pipelines can also start from an image model (`source.llm_image`, providers in `tools/graph/providers/`,
+keys in `.env.local`): those nodes only call the provider on `--regenerate`, and a picked variant is pinned into
+`art/generated/` before anything may ship it.
 
 | Generated | By | Don't edit by hand |
 |---|---|---|
-| `art/tilesets/neukoelln_street.*`, `friedrichshain_street.*`, `ubahn_station.*`, `ubahn_fhain.*`, `art/*.aseprite` | `street_art.py`, `fhain_art.py`, `ubahn_art.py` (both stations, themed), `spati_art.py`, `inspect_art.py` | the PNG/JSON; change the script (or the `.aseprite` and accept a regenerate will overwrite it) |
+| `art/tilesets/neukoelln_street.*`, `friedrichshain_street.*`, `ubahn_station.*`, `ubahn_fhain.*`, `art/*.aseprite` | pipelines `street`, `fhain`, `ubahn` (both stations, themed), `spati`, `dj`, `inspect` over `street_art.py`, `fhain_art.py`, `ubahn_art.py`, `spati_art.py`, `dj_art.py`, `inspect_art.py` | the PNG/JSON; change the script or graph (or the `.aseprite` and accept a regenerate will overwrite it) |
 | `public/assets/building/spati/*`, `public/assets/ubahn/*`, `public/assets/inspect/*` | same | |
-| `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_{weed,ketamine,cocaine,heroin,poppers}.png`, `art/npc_*.aseprite` | `npc_art.py` (the talking NPCs: street sprites, conversation close-ups, what the dealer sells) | the PNGs |
+| `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_{weed,ketamine,cocaine,heroin,poppers}.png`, `art/npc_*.aseprite` | pipeline `npc` over `npc_art.py` (the talking NPCs: street sprites, conversation close-ups, what the dealer sells) | the PNGs |
 | `public/assets/tilemaps/*.json`, `*_sheet.png`, `*_catalog.json` | `build_*_map.py` or `import_map.py` | |
 
 Rules of thumb: reuse the shared palette in `spriteart.P` (OG colours first), keep tile-kit blocks aligned to the 16px
 grid, run `python3 art/scripts/tile_guide.py <kit>` to look at the result, and view PNGs before declaring them done.
 pixel-mcp quirk: after `draw_rectangle` makes a cel at an offset, later `draw_pixels` calls land offset; the toolkit
-only uses `draw_pixels` (first batch includes the canvas corners) so it never hits this.
+and the pipeline worker only use `draw_pixels` (first batch includes the canvas corners) so they never hit this.
 
 ## Testing
 

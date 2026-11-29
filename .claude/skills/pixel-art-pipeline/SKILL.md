@@ -1,12 +1,16 @@
 ---
 name: pixel-art-pipeline
-description: Draw or change pixel art for Berghain2 (props, tiles, tilesets, train sprites) with the Python toolkit in art/scripts that drives Aseprite through pixel-plugin's pixel-mcp. Use when asked to add, redraw, recolour or fix any sprite, prop, tile, tileset or shopfront, or to "make more art" for the street, the Späti or the U-Bahn.
+description: Draw or change pixel art for Berghain2 (props, tiles, tilesets, train sprites) with the Python toolkit in art/scripts, wired into asset pipeline graphs (content/pipelines) that write the PNGs and the Aseprite copies through pixel-plugin's pixel-mcp, or generate candidates with an image model. Use when asked to add, redraw, recolour or fix any sprite, prop, tile, tileset or shopfront, or to "make more art" for the street, the Späti or the U-Bahn.
 ---
 
 # Pixel art pipeline
 
-Art in this repo is **code that draws through Aseprite**. Each asset ends up as an editable `.aseprite` in `art/`
-and a PNG the game loads. Never edit the generated PNG or tileset JSON by hand: change the script and rerun it.
+Art in this repo is **code**, and every asset file is produced by a **pipeline graph** in `content/pipelines/`
+(`docs/content-graphs.md`, decision 5). A `source.python` node calls a drawing function in `art/scripts/*_art.py`
+(which returns a `Sprite` and touches nothing), and an `out.asset` node writes the PNG the game loads (scaled 3x, or
+1x for tile kits) plus an editable `.aseprite` in `art/` through pixel-mcp. Each file has exactly one owning
+`out.asset`. Never edit the generated PNG or tileset JSON by hand: change the script or the graph and run
+`npm run art` (= `npm run graph -- run`).
 
 ## Where things live
 
@@ -17,7 +21,11 @@ and a PNG the game loads. Never edit the generated PNG or tileset JSON by hand: 
 | Späti interior props and tiles | `art/scripts/spati_art.py` | `art/spati_*.aseprite`, `public/assets/building/spati/*.png` |
 | Talking NPCs: the dealer (sprite, talk close-up, drug pickups) and Jule (sprite, close-up) | `art/scripts/npc_art.py` | `art/npc_*.aseprite`, `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_*.png` |
 
-Toolkit: `spriteart.py` (`Sprite`: `rect`, `hline`, `vline`, `line`, `ellipse`, `grid`, `text` with a 3x5 font, `erase`,
+Each script has a pipeline of the same name: `street`, `fhain`, `ubahn`, `spati`, `dj`, `inspect`, `npc`
+(`content/pipelines/<name>.graph.json`). `experiments` holds LLM trials that don't ship.
+
+Toolkit: `pipeline_worker.py` (the Python side of the evaluator: draws, runs the Pillow ops, writes PNGs, talks to
+pixel-mcp), `spriteart.py` (`Sprite`: `rect`, `hline`, `vline`, `line`, `ellipse`, `grid`, `text` with a 3x5 font, `erase`,
 `blit`; `Studio.make` pushes a sprite to Aseprite and exports it), `sheet.py` (`TileSheet`: packs named blocks onto a
 16-column sheet and writes the catalog), `pixelmcp.py` (JSON-RPC client for pixel-mcp), `tile_guide.py` (labelled
 picture of a tileset).
@@ -29,9 +37,14 @@ picture of a tileset).
 2. **Tile kits**: a block is `sheet.add('name', w_tiles, h_tiles)` returning a `Sprite` of `w*16 x h*16` pixels with
    no outline. Everything is aligned to the 16px grid so the Sprite Fusion editor can slice it. Add a new section
    with `sheet.group('title')`. Names become the catalog keys that the map scripts use (`L.put('props', 'lamp', x, y)`).
-3. **Standalone props** (Späti, train): `Sprite(w, h)` has a 1px outline pad; `studio.make(name, sprite, dest)` scales 3x.
-4. Run it: `python3 art/scripts/street_art.py` (or `ubahn_art.py`, `spati_art.py <name>` for one prop). Set
-   `ART_TMP` to a scratch folder if you don't want `/tmp/berghain2-art`.
+3. **Standalone props** (Späti, train, NPCs): a function returning `Sprite(w, h)` (1px outline pad by default).
+   Tile kits: a function returning the `TileSheet` (`source.tilesheet` writes the sheet and its catalog).
+4. **Wire it into the pipeline** if it's new: in the script's `content/pipelines/<name>.graph.json` add a
+   `source.python` node (`module`, `function`, optional `args` as a JSON array) and an `out.asset` node (`path` under
+   `public/assets/`, `scale` 3, `aseprite` `art/<name>.aseprite`), connected `image` → `image`, one row lower than the
+   last one (`pos` steps of 150). Then `npm run graph -- validate` and `npm run graph -- run <name>`. Only changed
+   nodes re-run; outputs whose pixels didn't change aren't rewritten. `--no-aseprite` skips the Aseprite step (with a
+   warning) when pixel-mcp isn't available. The old `python3 art/scripts/<script>.py` entry points still work.
 5. **Look at it.** `python3 art/scripts/tile_guide.py neukoelln_street 3 14` writes labelled slices to
    `art/tilesets/_slice_*.png` (delete them afterwards); read the PNG, don't assume. Check at 3x, on the game's dark
    background, next to neighbouring tiles.
@@ -48,14 +61,24 @@ picture of a tileset).
   for outlines (`#121114`).
 - Text on signs uses the built-in 3x5 font (`Ä Ö Ü` draw their dots above). Add missing glyphs to `FONT`.
 
+## Generated art (image models)
+
+Pipelines can also start from `source.llm_image` / `source.llm_edit` (and write prompts with `llm.text`, rank with
+`vision.rank`). Conform the result to the house style with `op.remove_bg` → `op.crop` (trim) → `op.downscale` (native
+size) → `op.quantize` (with `palette.spriteart`) → `op.outline`, and compare against the drawn version in a `pick`
+node. Model nodes never call a provider while evaluating: `npm run graph -- cost <graph>` shows the price,
+`run <graph> --regenerate <node>` calls it (keys in `.env.local`), `variants <graph> <node>` lists the results and
+`pin <graph> <node> <i>` commits one to `art/generated/`. An `out.asset` refuses unpinned input. See
+`content/pipelines/experiments.graph.json` and `tools/graph/providers/README.md`.
+
 ## pixel-mcp quirks
 
 - Use `draw_pixels` for everything. If a `draw_rectangle` creates the cel at an offset, later `draw_pixels` land
-  shifted; `Studio.make` avoids it by always starting with the canvas corners as transparent pixels.
-- `scale_sprite` with `nearest` for 3x. Don't scale the `.aseprite` sources in `art/`; scale a temp copy.
-- Batches above about 2000 pixels are split by `Studio.make`.
+  shifted; the worker (and `Studio.make`) avoid it by always starting with the canvas corners as transparent pixels.
+- The `.aseprite` copies stay at native size; the shipped PNG is scaled with Pillow (nearest).
+- Batches above about 2000 pixels are split.
 
 ## When Claude drives the pixel-plugin tools directly
 
 You can also call the plugin's tools (`create_canvas`, `draw_pixels`, `export_sprite`, ...) for one-off sketches,
-then port the result into a script so it is reproducible. Prefer scripts for anything that ships.
+then port the result into a script and a pipeline node so it is reproducible. Prefer scripts for anything that ships.
