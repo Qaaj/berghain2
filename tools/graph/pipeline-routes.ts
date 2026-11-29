@@ -23,7 +23,8 @@ import { listProviders, registerProvider } from './providers/index';
 // /__graph/pipeline/ over tools/graph/pipeline/. Runs stream one server-sent event per finished node so the canvas
 // updates live; provider calls only happen through /regenerate, and only with a cost the user confirmed.
 
-const PIPELINE_ROOTS = ['.graph-cache', 'art/generated', 'public/assets'];
+// Where pipeline images live: the cache, pins, and the output roots (tile kits are written to art/tilesets)
+const PIPELINE_ROOTS = ['.graph-cache', 'art/generated', 'public/assets', 'art/tilesets'];
 
 // --- one evaluator at a time per graph -----------------------------------------------------------------------------
 

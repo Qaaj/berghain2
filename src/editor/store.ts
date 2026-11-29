@@ -79,6 +79,11 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
   for (const l of listeners) l();
 }
 
+export function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+}
+
 export function useEditor<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(
     (l) => {

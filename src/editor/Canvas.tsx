@@ -18,6 +18,7 @@ import { SOCKET_COLORS, allNodeDefs, inputsOf, nodeDef, outputsOf, type NodeType
 import type { Graph, GraphEdge, GraphNode } from '../graph/types';
 import { familyOf } from '../graph/types';
 import { GraphNodeView, type FlowNode } from './NodeView';
+import { PipelineToolbar } from './PipelineView';
 import { edit, getState, resolveConflict, setState, textOf, toast, useEditor, writeText } from './store';
 
 // The node canvas. React Flow draws; the store owns the graph. Positions are committed on drag end, everything else
@@ -540,6 +541,7 @@ function Flow({ g }: { g: Graph }) {
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.1} color="#2b2b30" />
         <ZoomControls />
+        {g.kind === 'pipeline' && <PipelineToolbar />}
       </ReactFlow>
       {addMenu && (
         <AddMenu
