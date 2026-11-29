@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { config, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
+import { flow, showFlowMessages } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
 import { playerState } from '../systems/state';
@@ -112,6 +113,7 @@ export class BuildingScene extends Phaser.Scene {
     this.notification = new PlayerNotification(this);
     this.bubble = new SpeechBubble(this);
     this.messages.show(localise(this, `building.welcome.${this.shop}`), MessageType.MEDIUM);
+    showFlowMessages(this, this.messages);
 
     if (config.debug) this.physics.world.createDebugGraphic();
     this.cameras.main.fadeIn(300);
@@ -153,11 +155,7 @@ export class BuildingScene extends Phaser.Scene {
     playerState.looted.push(sprite.getData('place'));
     this.messages.show(localise(this, `inventory.${sprite.name}`), MessageType.SMALL);
     sprite.destroy();
-    if (sprite.name === 'cigarettes' && playerState.chapter === 1) {
-      playerState.chapter = 2;
-      this.messages.show(localise(this, 'levels.level1.chapter1.done'), MessageType.MEDIUM);
-      this.messages.show(localise(this, 'levels.level1.chapter2.text'), MessageType.LARGE);
-    }
+    flow.changed(); // the story waits for the cigarettes
   }
 
   // Reply from the shopkeeper (above the counter) or from the thing the player is facing
@@ -204,12 +202,9 @@ export class BuildingScene extends Phaser.Scene {
           this.say('spati.pfand.empty');
         } else {
           playerState.inventory.splice(i, 1);
-          playerState.money += 25;
+          playerState.money += flow.registry.constants.pfand_deposit;
           this.say('spati.pfand.ok');
-          if (playerState.chapter === 2) {
-            playerState.chapter = 3;
-            this.messages.show(localise(this, 'levels.level1.chapter2.done'), MessageType.MEDIUM);
-          }
+          flow.emit('pfand.returned');
         }
         return true;
       }

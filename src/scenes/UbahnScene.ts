@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { config, Depth, FONT, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
+import { showFlowMessages } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
 import { playerState, type District } from '../systems/state';
@@ -115,6 +116,7 @@ export class UbahnScene extends Phaser.Scene {
     this.notification = new PlayerNotification(this);
     this.bubble = new SpeechBubble(this);
     this.messages.show(localise(this, `ubahn.${this.station}.name`), this.arriving ? MessageType.MEDIUM : MessageType.SMALL);
+    showFlowMessages(this, this.messages);
 
     if (config.debug) this.physics.world.createDebugGraphic();
     this.cameras.main.fadeIn(300);

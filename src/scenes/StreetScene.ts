@@ -2,7 +2,8 @@ import * as Phaser from 'phaser';
 import { config, Depth, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
-import { CONVERSATIONS, openTalk } from '../systems/dialogue';
+import { flow, showFlowMessages } from '../systems/content';
+import { openTalk } from '../systems/dialogue';
 import { Controls } from '../systems/input';
 import { INSPECT_BLOCKS, openInspect } from '../systems/inspect';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
@@ -96,7 +97,7 @@ export class StreetScene extends Phaser.Scene {
       }
     }
     // NPCs with a whole conversation: they glance around now and then while they wait
-    for (const talker of Object.keys(CONVERSATIONS)) {
+    for (const talker of flow.dialogueNpcs()) {
       for (const m of level.markersNamed(talker)) {
         const npc = this.add.sprite(m.x + m.w / 2 - 48, m.y - 96, `npc_${talker}`, 0).setOrigin(0, 0).setDepth(Depth.NPC);
         this.time.addEvent({
@@ -155,8 +156,9 @@ export class StreetScene extends Phaser.Scene {
       introShown = true;
       this.messages.show(localise(this, 'welcome'), MessageType.SMALL);
       this.messages.show(localise(this, 'levels.level1.name'), MessageType.MEDIUM);
-      this.messages.show(localise(this, 'levels.level1.chapter1.text'), MessageType.LARGE);
     }
+    // After the intro: the story's first chapter is waiting to be shown
+    showFlowMessages(this, this.messages);
 
     if (config.debug) this.physics.world.createDebugGraphic();
     this.cameras.main.fadeIn(300);

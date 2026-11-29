@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { FONT, MessageType } from '../config';
+import { flow, showFlowMessages } from '../systems/content';
 import { MessageQueue } from '../systems/messages';
 import { PAD_KEYS, StickSteps } from '../systems/overlay';
 import { INSPECT_VIEWS, type InspectSpot } from '../systems/inspect';
@@ -90,6 +91,7 @@ export class InspectScene extends Phaser.Scene {
     this.cursor = this.add.graphics();
     this.tweens.add({ targets: this.cursor, alpha: 0.45, duration: 450, yoyo: true, repeat: -1 });
     this.messages = new MessageQueue(this);
+    showFlowMessages(this, this.messages);
     this.caption.setText(localise(this, `inspect.${this.view}.intro`));
     this.drawCursor();
 
@@ -189,6 +191,7 @@ export class InspectScene extends Phaser.Scene {
     playerState.inventory.push(spot.item);
     playerState.looted.push(this.lootKey(spot));
     this.messages.show(localise(this, `inventory.${spot.item}`), MessageType.SMALL);
+    flow.changed();
     this.caption.setText(localise(this, `inspect.${this.view}.${spot.id}.take`));
     if (sprite) this.tweens.add({ targets: sprite, y: sprite.y - 30, alpha: 0, duration: 350, onComplete: () => sprite.destroy() });
     this.spots.splice(this.selected, 1);
