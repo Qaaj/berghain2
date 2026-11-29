@@ -23,6 +23,7 @@ import {
   writeText,
   type Localisation,
 } from './io';
+import { loadExtraProviders, pipelineRoute, shutdownPipelines } from './pipeline-routes';
 import { defaultProvider, getProvider, listProviders } from './providers/index';
 
 // The node editor's backend (docs/content-graphs.md, decision 6): a dev-only REST API under /__graph/ over
@@ -39,7 +40,11 @@ export function graphEditorPlugin(): Plugin {
   return {
     name: 'berghain-graph-editor',
     apply: 'serve',
-    configureServer(server) {
+    async configureServer(server) {
+      await loadExtraProviders((m) => server.config.logger.info(m, { timestamp: true }));
+      // The pipeline evaluator's Python worker lives as long as the dev server
+      server.httpServer?.once('close', () => void shutdownPipelines());
+
       // /editor -> editor.html (the second Vite page; `vite build` only builds index.html)
       server.middlewares.use((req, _res, next) => {
         if (req.url === '/editor' || req.url === '/editor/' || req.url?.startsWith('/editor?')) {
@@ -246,6 +251,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, server: ViteDev
     case 'POST /draft':
       return draft(req, res);
   }
+  if (url.pathname.startsWith('/pipeline/') && (await pipelineRoute(req, res, route, url))) return;
   send(res, 404, { error: `no route ${route}` });
 }
 

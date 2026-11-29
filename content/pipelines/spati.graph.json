@@ -21,7 +21,7 @@
       "id": "tiles_png",
       "type": "out.asset",
       "pos": [
-        340,
+        284,
         0
       ],
       "params": {
@@ -35,7 +35,7 @@
       "type": "source.python",
       "pos": [
         0,
-        150
+        284
       ],
       "params": {
         "module": "spati_art",
@@ -46,8 +46,8 @@
       "id": "counter_png",
       "type": "out.asset",
       "pos": [
-        340,
-        150
+        284,
+        284
       ],
       "params": {
         "path": "public/assets/building/spati/counter.png",
@@ -60,7 +60,7 @@
       "type": "source.python",
       "pos": [
         0,
-        300
+        642
       ],
       "params": {
         "module": "spati_art",
@@ -71,8 +71,8 @@
       "id": "shopkeeper_png",
       "type": "out.asset",
       "pos": [
-        340,
-        300
+        284,
+        642
       ],
       "params": {
         "path": "public/assets/building/spati/shopkeeper.png",
@@ -85,7 +85,7 @@
       "type": "source.python",
       "pos": [
         0,
-        450
+        1006
       ],
       "params": {
         "module": "spati_art",
@@ -96,8 +96,8 @@
       "id": "gondola_png",
       "type": "out.asset",
       "pos": [
-        340,
-        450
+        284,
+        1006
       ],
       "params": {
         "path": "public/assets/building/spati/gondola.png",
@@ -109,8 +109,8 @@
       "id": "magazine_rack",
       "type": "source.python",
       "pos": [
-        0,
-        600
+        644,
+        0
       ],
       "params": {
         "module": "spati_art",
@@ -121,8 +121,8 @@
       "id": "magazine_rack_png",
       "type": "out.asset",
       "pos": [
-        340,
-        600
+        928,
+        0
       ],
       "params": {
         "path": "public/assets/building/spati/magazine_rack.png",
@@ -134,8 +134,8 @@
       "id": "crates",
       "type": "source.python",
       "pos": [
-        0,
-        750
+        644,
+        392
       ],
       "params": {
         "module": "spati_art",
@@ -146,8 +146,8 @@
       "id": "crates_png",
       "type": "out.asset",
       "pos": [
-        340,
-        750
+        928,
+        392
       ],
       "params": {
         "path": "public/assets/building/spati/crates.png",
@@ -159,8 +159,8 @@
       "id": "freezer",
       "type": "source.python",
       "pos": [
-        0,
-        900
+        644,
+        786
       ],
       "params": {
         "module": "spati_art",
@@ -171,8 +171,8 @@
       "id": "freezer_png",
       "type": "out.asset",
       "pos": [
-        340,
-        900
+        928,
+        786
       ],
       "params": {
         "path": "public/assets/building/spati/freezer.png",
@@ -184,8 +184,8 @@
       "id": "cig_wall",
       "type": "source.python",
       "pos": [
-        0,
-        1050
+        644,
+        1154
       ],
       "params": {
         "module": "spati_art",
@@ -196,8 +196,8 @@
       "id": "cig_wall_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1050
+        928,
+        1154
       ],
       "params": {
         "path": "public/assets/building/spati/cig_wall.png",
@@ -209,8 +209,8 @@
       "id": "poster_party",
       "type": "source.python",
       "pos": [
-        0,
-        1200
+        1288,
+        0
       ],
       "params": {
         "module": "spati_art",
@@ -221,8 +221,8 @@
       "id": "poster_party_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1200
+        1572,
+        0
       ],
       "params": {
         "path": "public/assets/building/spati/poster_party.png",
@@ -234,8 +234,8 @@
       "id": "poster_beer",
       "type": "source.python",
       "pos": [
-        0,
-        1350
+        1288,
+        389
       ],
       "params": {
         "module": "spati_art",
@@ -246,8 +246,8 @@
       "id": "poster_beer_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1350
+        1572,
+        389
       ],
       "params": {
         "path": "public/assets/building/spati/poster_beer.png",
@@ -259,8 +259,8 @@
       "id": "poster_hours",
       "type": "source.python",
       "pos": [
-        0,
-        1500
+        1288,
+        778
       ],
       "params": {
         "module": "spati_art",
@@ -271,8 +271,8 @@
       "id": "poster_hours_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1500
+        1572,
+        778
       ],
       "params": {
         "path": "public/assets/building/spati/poster_hours.png",
@@ -284,8 +284,8 @@
       "id": "neon_open",
       "type": "source.python",
       "pos": [
-        0,
-        1650
+        1288,
+        1170
       ],
       "params": {
         "module": "spati_art",
@@ -296,8 +296,8 @@
       "id": "neon_open_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1650
+        1572,
+        1170
       ],
       "params": {
         "path": "public/assets/building/spati/neon_open.png",
@@ -309,8 +309,8 @@
       "id": "plant",
       "type": "source.python",
       "pos": [
-        0,
-        1800
+        1932,
+        0
       ],
       "params": {
         "module": "spati_art",
@@ -321,8 +321,8 @@
       "id": "plant_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1800
+        2216,
+        0
       ],
       "params": {
         "path": "public/assets/building/spati/plant.png",
@@ -334,8 +334,8 @@
       "id": "trash_bin",
       "type": "source.python",
       "pos": [
-        0,
-        1950
+        1932,
+        394
       ],
       "params": {
         "module": "spati_art",
@@ -346,8 +346,8 @@
       "id": "trash_bin_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1950
+        2216,
+        394
       ],
       "params": {
         "path": "public/assets/building/spati/trash_bin.png",
@@ -359,8 +359,8 @@
       "id": "doormat",
       "type": "source.python",
       "pos": [
-        0,
-        2100
+        1932,
+        786
       ],
       "params": {
         "module": "spati_art",
@@ -371,8 +371,8 @@
       "id": "doormat_png",
       "type": "out.asset",
       "pos": [
-        340,
-        2100
+        2216,
+        786
       ],
       "params": {
         "path": "public/assets/building/spati/doormat.png",
@@ -384,8 +384,8 @@
       "id": "cat",
       "type": "source.python",
       "pos": [
-        0,
-        2250
+        1932,
+        1107
       ],
       "params": {
         "module": "spati_art",
@@ -396,8 +396,8 @@
       "id": "cat_png",
       "type": "out.asset",
       "pos": [
-        340,
-        2250
+        2216,
+        1107
       ],
       "params": {
         "path": "public/assets/building/spati/cat.png",
@@ -409,8 +409,8 @@
       "id": "pfand",
       "type": "source.python",
       "pos": [
-        0,
-        2400
+        2576,
+        0
       ],
       "params": {
         "module": "spati_art",
@@ -421,8 +421,8 @@
       "id": "pfand_png",
       "type": "out.asset",
       "pos": [
-        340,
-        2400
+        2860,
+        0
       ],
       "params": {
         "path": "public/assets/building/spati/pfand.png",
@@ -434,8 +434,8 @@
       "id": "clock",
       "type": "source.python",
       "pos": [
-        0,
-        2550
+        2576,
+        376
       ],
       "params": {
         "module": "spati_art",
@@ -446,8 +446,8 @@
       "id": "clock_png",
       "type": "out.asset",
       "pos": [
-        340,
-        2550
+        2860,
+        376
       ],
       "params": {
         "path": "public/assets/building/spati/clock.png",

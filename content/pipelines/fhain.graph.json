@@ -21,7 +21,7 @@
       "id": "friedrichshain_street_png",
       "type": "out.asset",
       "pos": [
-        340,
+        284,
         0
       ],
       "params": {
@@ -34,8 +34,8 @@
       "id": "friedrichshain_street_catalog",
       "type": "out.data",
       "pos": [
-        340,
-        130
+        284,
+        361
       ],
       "params": {
         "path": "art/tilesets/friedrichshain_street.json"

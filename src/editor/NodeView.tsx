@@ -4,6 +4,7 @@ import { SOCKET_COLORS, nodeDef, outputsOf, inputsOf, type ParamDef, type Socket
 import type { Graph, GraphKind, GraphNode } from '../graph/types';
 import { useDerived } from './derived';
 import { BufferedInput, CommitInput, ExprField, Segmented, TextField, type ExprType } from './fields';
+import { PipelinePreview } from './PipelineView';
 import { ProviderSelect } from './ProviderSelect';
 import { edit, getState, setState, textOf, useEditor, writeText } from './store';
 
@@ -366,7 +367,7 @@ function GraphNodeViewImpl({ data, selected }: NodeProps<FlowNode>) {
   const headIn = ins.length === 1 && staticOuts.length === 0 ? ins[0] : null;
   const rowIns = headIn ? [] : ins;
   const rowsCount = Math.max(rowIns.length, staticOuts.length);
-  const wide = node.type === 'dialogue.line' || def.params.some((p) => p.type === 'list');
+  const wide = node.type === 'dialogue.line' || node.type === 'pick' || def.params.some((p) => p.type === 'list');
 
   const sockRow = (i: number): ReactNode => {
     const a = rowIns[i];
@@ -451,6 +452,7 @@ function GraphNodeViewImpl({ data, selected }: NodeProps<FlowNode>) {
             </span>
           </div>
         ))}
+        {kind === 'pipeline' && <PipelinePreview node={node} />}
       </div>
     </div>
   );

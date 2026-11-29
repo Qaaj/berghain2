@@ -21,7 +21,7 @@
       "id": "tiles_png",
       "type": "out.asset",
       "pos": [
-        340,
+        284,
         0
       ],
       "params": {
@@ -35,7 +35,7 @@
       "type": "source.python",
       "pos": [
         0,
-        150
+        284
       ],
       "params": {
         "module": "dj_art",
@@ -46,8 +46,8 @@
       "id": "dj_booth_png",
       "type": "out.asset",
       "pos": [
-        340,
-        150
+        284,
+        284
       ],
       "params": {
         "path": "public/assets/building/dj/dj_booth.png",
@@ -60,7 +60,7 @@
       "type": "source.python",
       "pos": [
         0,
-        300
+        642
       ],
       "params": {
         "module": "dj_art",
@@ -71,8 +71,8 @@
       "id": "dj_png",
       "type": "out.asset",
       "pos": [
-        340,
-        300
+        284,
+        642
       ],
       "params": {
         "path": "public/assets/building/dj/dj.png",
@@ -85,7 +85,7 @@
       "type": "source.python",
       "pos": [
         0,
-        450
+        1006
       ],
       "params": {
         "module": "dj_art",
@@ -96,8 +96,8 @@
       "id": "record_bin_png",
       "type": "out.asset",
       "pos": [
-        340,
-        450
+        284,
+        1006
       ],
       "params": {
         "path": "public/assets/building/dj/record_bin.png",
@@ -109,8 +109,8 @@
       "id": "record_wall",
       "type": "source.python",
       "pos": [
-        0,
-        600
+        644,
+        0
       ],
       "params": {
         "module": "dj_art",
@@ -121,8 +121,8 @@
       "id": "record_wall_png",
       "type": "out.asset",
       "pos": [
-        340,
-        600
+        928,
+        0
       ],
       "params": {
         "path": "public/assets/building/dj/record_wall.png",
@@ -134,8 +134,8 @@
       "id": "speaker",
       "type": "source.python",
       "pos": [
-        0,
-        750
+        644,
+        352
       ],
       "params": {
         "module": "dj_art",
@@ -146,8 +146,8 @@
       "id": "speaker_png",
       "type": "out.asset",
       "pos": [
-        340,
-        750
+        928,
+        352
       ],
       "params": {
         "path": "public/assets/building/dj/speaker.png",
@@ -159,8 +159,8 @@
       "id": "neon_records",
       "type": "source.python",
       "pos": [
-        0,
-        900
+        644,
+        734
       ],
       "params": {
         "module": "dj_art",
@@ -171,8 +171,8 @@
       "id": "neon_records_png",
       "type": "out.asset",
       "pos": [
-        340,
-        900
+        928,
+        734
       ],
       "params": {
         "path": "public/assets/building/dj/neon_records.png",
@@ -184,8 +184,8 @@
       "id": "poster_techno",
       "type": "source.python",
       "pos": [
-        0,
-        1050
+        644,
+        1042
       ],
       "params": {
         "module": "dj_art",
@@ -196,8 +196,8 @@
       "id": "poster_techno_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1050
+        928,
+        1042
       ],
       "params": {
         "path": "public/assets/building/dj/poster_techno.png",
@@ -209,8 +209,8 @@
       "id": "disco_ball",
       "type": "source.python",
       "pos": [
-        0,
-        1200
+        1288,
+        0
       ],
       "params": {
         "module": "dj_art",
@@ -221,8 +221,8 @@
       "id": "disco_ball_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1200
+        1572,
+        0
       ],
       "params": {
         "path": "public/assets/building/dj/disco_ball.png",
@@ -234,8 +234,8 @@
       "id": "listening_station",
       "type": "source.python",
       "pos": [
-        0,
-        1350
+        1288,
+        392
       ],
       "params": {
         "module": "dj_art",
@@ -246,8 +246,8 @@
       "id": "listening_station_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1350
+        1572,
+        392
       ],
       "params": {
         "path": "public/assets/building/dj/listening_station.png",
@@ -259,8 +259,8 @@
       "id": "sofa",
       "type": "source.python",
       "pos": [
-        0,
-        1500
+        1288,
+        784
       ],
       "params": {
         "module": "dj_art",
@@ -271,8 +271,8 @@
       "id": "sofa_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1500
+        1572,
+        784
       ],
       "params": {
         "path": "public/assets/building/dj/sofa.png",
@@ -284,8 +284,8 @@
       "id": "doormat_dj",
       "type": "source.python",
       "pos": [
-        0,
-        1650
+        1288,
+        1112
       ],
       "params": {
         "module": "dj_art",
@@ -296,8 +296,8 @@
       "id": "doormat_dj_png",
       "type": "out.asset",
       "pos": [
-        340,
-        1650
+        1572,
+        1112
       ],
       "params": {
         "path": "public/assets/building/dj/doormat_dj.png",

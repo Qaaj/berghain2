@@ -3,6 +3,7 @@ import { SOCKET_COLORS, allNodeDefs, type SocketType } from '../graph/nodes';
 import { Canvas, copySelection, deleteSelection, paste, tidy } from './Canvas';
 import { DerivedContext, useComputeDerived, useDerived } from './derived';
 import { DraftPanel, ProblemsPanel, RefsPanel, RegistryPanel, SimulatePanel } from './panels';
+import { PipelineStatus } from './PipelineView';
 import { Sidebar } from './Sidebar';
 import { deleteGraph, edit, getState, redo, renameGraph, revert, save, setState, undo, useEditor, type State } from './store';
 
@@ -236,6 +237,7 @@ function StatusBar() {
       <span>{g?.nodes.length ?? 0} nodes</span>
       <span>{g?.edges.length ?? 0} links</span>
       <span>{sel} selected</span>
+      {g?.kind === 'pipeline' && <PipelineStatus />}
       <span className="grow" />
       <span className="legend">
         {[...types].map((t) => (
