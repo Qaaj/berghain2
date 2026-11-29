@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "id": "neukoelln",
+  "kind": "place",
+  "title": "Neukölln",
+  "notes": "The home street: Späti, record shop, U7. Street people from the 2015 original say one line and get one back.",
+  "meta": {
+    "maps": [
+      "street"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "enter",
+      "type": "place.enter",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "first",
+            "when": "!flag(seen.neukoelln)",
+            "do": "message(place.neukoelln.welcome, small); message(place.neukoelln.name, medium); set(seen.neukoelln)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cat",
+      "type": "place.interact",
+      "pos": [
+        0,
+        219
+      ],
+      "params": {
+        "branches": [],
+        "target": "cat",
+        "prompt": "prompt.pet"
+      }
+    },
+    {
+      "id": "purr",
+      "type": "place.say",
+      "pos": [
+        380,
+        160
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2000
+      }
+    },
+    {
+      "id": "smoker",
+      "type": "place.interact",
+      "pos": [
+        0,
+        476
+      ],
+      "params": {
+        "branches": [],
+        "target": "npc.smoker",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "smoker_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        419
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "smoker_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        340
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2000
+      }
+    },
+    {
+      "id": "cop",
+      "type": "place.interact",
+      "pos": [
+        0,
+        733
+      ],
+      "params": {
+        "branches": [],
+        "target": "npc.cop",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "cop_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        678
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "cop_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        599
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2000
+      }
+    },
+    {
+      "id": "weirdo",
+      "type": "place.interact",
+      "pos": [
+        0,
+        990
+      ],
+      "params": {
+        "branches": [],
+        "target": "npc.weirdo",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "weirdo_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        937
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "weirdo_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        858
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2000
+      }
+    },
+    {
+      "id": "bin_full",
+      "type": "place.interact",
+      "pos": [
+        0,
+        1247
+      ],
+      "params": {
+        "branches": [],
+        "target": "block.bin_black_full",
+        "prompt": "prompt.look_inside"
+      }
+    },
+    {
+      "id": "container",
+      "type": "place.inspect",
+      "pos": [
+        380,
+        1196
+      ],
+      "params": {
+        "spots": [
+          {
+            "id": "cup",
+            "x": 14,
+            "y": 22,
+            "w": 22,
+            "h": 12
+          },
+          {
+            "id": "banana",
+            "x": 42,
+            "y": 58,
+            "w": 22,
+            "h": 16
+          },
+          {
+            "id": "pizza",
+            "x": 70,
+            "y": 22,
+            "w": 46,
+            "h": 30
+          },
+          {
+            "id": "paper",
+            "x": 126,
+            "y": 64,
+            "w": 36,
+            "h": 26
+          },
+          {
+            "id": "bag_white",
+            "x": 132,
+            "y": 28,
+            "w": 52,
+            "h": 34
+          },
+          {
+            "id": "bag_yellow",
+            "x": 76,
+            "y": 90,
+            "w": 56,
+            "h": 26
+          },
+          {
+            "id": "bottle",
+            "x": 78,
+            "y": 60,
+            "w": 48,
+            "h": 19,
+            "item": "bottle"
+          }
+        ],
+        "art": "container"
+      }
+    },
+    {
+      "id": "bin",
+      "type": "place.interact",
+      "pos": [
+        0,
+        1504
+      ],
+      "params": {
+        "branches": [],
+        "target": "block.bin_black",
+        "prompt": "prompt.look_inside"
+      }
+    },
+    {
+      "id": "container_closed",
+      "type": "place.inspect",
+      "pos": [
+        380,
+        2041
+      ],
+      "params": {
+        "spots": [
+          {
+            "id": "cup",
+            "x": 14,
+            "y": 22,
+            "w": 22,
+            "h": 12
+          },
+          {
+            "id": "banana",
+            "x": 42,
+            "y": 58,
+            "w": 22,
+            "h": 16
+          },
+          {
+            "id": "pizza",
+            "x": 70,
+            "y": 22,
+            "w": 46,
+            "h": 30
+          },
+          {
+            "id": "paper",
+            "x": 126,
+            "y": 64,
+            "w": 36,
+            "h": 26
+          },
+          {
+            "id": "bag_white",
+            "x": 132,
+            "y": 28,
+            "w": 52,
+            "h": 34
+          },
+          {
+            "id": "bag_yellow",
+            "x": 76,
+            "y": 90,
+            "w": 56,
+            "h": 26
+          }
+        ],
+        "art": "container"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "cat",
+        "else"
+      ],
+      "to": [
+        "purr",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "smoker",
+        "else"
+      ],
+      "to": [
+        "smoker_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "smoker_greet",
+        "then"
+      ],
+      "to": [
+        "smoker_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cop",
+        "else"
+      ],
+      "to": [
+        "cop_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cop_greet",
+        "then"
+      ],
+      "to": [
+        "cop_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "weirdo",
+        "else"
+      ],
+      "to": [
+        "weirdo_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "weirdo_greet",
+        "then"
+      ],
+      "to": [
+        "weirdo_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "bin_full",
+        "else"
+      ],
+      "to": [
+        "container",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "bin",
+        "else"
+      ],
+      "to": [
+        "container_closed",
+        "in"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "id": "spati",
+  "kind": "place",
+  "title": "Späti",
+  "notes": "The corner shop. Cigarettes on the floor, a Pfand machine, a cat. The shopkeeper is terse and never closes.",
+  "meta": {
+    "maps": [
+      "building"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "enter",
+      "type": "place.enter",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [],
+        "else": "message(place.spati.welcome, medium)"
+      }
+    },
+    {
+      "id": "shopkeeper",
+      "type": "place.interact",
+      "pos": [
+        0,
+        160
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "smokes",
+            "when": "has(cigarettes)"
+          }
+        ],
+        "target": "shopkeeper",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "greet_smokes",
+      "type": "place.say",
+      "pos": [
+        380,
+        160
+      ],
+      "params": {
+        "speaker": "keeper",
+        "vars": []
+      }
+    },
+    {
+      "id": "greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        419
+      ],
+      "params": {
+        "speaker": "keeper",
+        "vars": []
+      }
+    },
+    {
+      "id": "pfand",
+      "type": "place.interact",
+      "pos": [
+        0,
+        458
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "bottle",
+            "when": "has(bottle)"
+          }
+        ],
+        "target": "pfand",
+        "prompt": "prompt.return_bottles"
+      }
+    },
+    {
+      "id": "pfand_ok",
+      "type": "place.say",
+      "pos": [
+        380,
+        694
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [
+          {
+            "id": "deposit",
+            "value": "const(pfand_deposit)"
+          }
+        ],
+        "do": "take(bottle); pay(const(pfand_deposit)); emit(pfand.returned)"
+      }
+    },
+    {
+      "id": "pfand_empty",
+      "type": "place.say",
+      "pos": [
+        380,
+        994
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    },
+    {
+      "id": "cat",
+      "type": "place.interact",
+      "pos": [
+        0,
+        756
+      ],
+      "params": {
+        "branches": [],
+        "target": "cat",
+        "prompt": "prompt.pet"
+      }
+    },
+    {
+      "id": "purr",
+      "type": "place.say",
+      "pos": [
+        380,
+        1253
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    },
+    {
+      "id": "fridge",
+      "type": "place.interact",
+      "pos": [
+        0,
+        1013
+      ],
+      "params": {
+        "branches": [],
+        "target": "fridge",
+        "prompt": "prompt.look"
+      }
+    },
+    {
+      "id": "fridge_look",
+      "type": "place.say",
+      "pos": [
+        380,
+        1512
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    },
+    {
+      "id": "freezer",
+      "type": "place.interact",
+      "pos": [
+        0,
+        1270
+      ],
+      "params": {
+        "branches": [],
+        "target": "freezer",
+        "prompt": "prompt.look"
+      }
+    },
+    {
+      "id": "freezer_look",
+      "type": "place.say",
+      "pos": [
+        380,
+        1771
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    },
+    {
+      "id": "magazines",
+      "type": "place.interact",
+      "pos": [
+        0,
+        1527
+      ],
+      "params": {
+        "branches": [],
+        "target": "magazines",
+        "prompt": "prompt.look"
+      }
+    },
+    {
+      "id": "magazines_look",
+      "type": "place.say",
+      "pos": [
+        380,
+        2030
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "shopkeeper",
+        "branch:smokes"
+      ],
+      "to": [
+        "greet_smokes",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "shopkeeper",
+        "else"
+      ],
+      "to": [
+        "greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "pfand",
+        "branch:bottle"
+      ],
+      "to": [
+        "pfand_ok",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "pfand",
+        "else"
+      ],
+      "to": [
+        "pfand_empty",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cat",
+        "else"
+      ],
+      "to": [
+        "purr",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "fridge",
+        "else"
+      ],
+      "to": [
+        "fridge_look",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "freezer",
+        "else"
+      ],
+      "to": [
+        "freezer_look",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "magazines",
+        "else"
+      ],
+      "to": [
+        "magazines_look",
+        "in"
+      ]
+    }
+  ]
+}

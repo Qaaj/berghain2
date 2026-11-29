@@ -6,6 +6,7 @@ import { useDerived } from './derived';
 import { BufferedInput, CommitInput, ExprField, Segmented, TextField, type ExprType } from './fields';
 import { PipelinePreview } from './PipelineView';
 import { ProviderSelect } from './ProviderSelect';
+import { inspectKey, sayKey } from '../graph/places';
 import { edit, getState, setState, textOf, useEditor, writeText } from './store';
 
 // Renders any node from its NodeTypeDef: header, socket rows, inline params. List params become compact rows, each
@@ -37,12 +38,25 @@ function setRowField(nodeId: string, list: string, i: number, field: string, val
   }, `${nodeId}.${list}[${i}].${field}`);
 }
 
-// Localisation keys that hang off a node / list row
-function textKeys(kind: GraphKind, graphId: string, nodeId: string, type: string) {
+// Localisation keys that hang off a node / list row. A place.interact shows its prompt label, a key that several
+// interactables share (prompt.<verb>), so it doesn't move when the node is renamed.
+function textKeys(kind: GraphKind, graphId: string, nodeId: string, type: string, params?: Record<string, unknown>) {
   if (kind === 'dialogue' && type === 'dialogue.line') return { line: `talk.${graphId}.${nodeId}.line`, row: (id: string) => `talk.${graphId}.${nodeId}.${id}` };
   if (kind === 'mission' && (type === 'machine.step' || type === 'machine.end')) return { line: `missions.${graphId}.${nodeId}`, row: null };
+  if (type === 'place.say') return { line: sayKey(graphId, nodeId), row: null };
+  if (type === 'place.inspect') return { line: inspectKey(graphId, nodeId, 'title'), row: (id: string) => inspectKey(graphId, nodeId, `${id}.look`) };
+  if (type === 'place.interact' && typeof params?.prompt === 'string' && params.prompt) return { line: params.prompt, row: null, shared: true };
   return null;
 }
+
+const LINE_PLACEHOLDER: Record<string, string> = {
+  'dialogue.line': 'what the NPC says',
+  'place.say': 'what is said ("a|b" picks one, {money} the wallet)',
+  'place.inspect': 'close-up title',
+  'place.interact': 'prompt label',
+};
+
+const DRAFTABLE = new Set(['dialogue.line', 'place.say']);
 
 // Renames keep the text: copy every language's string to the new key (the old one stays until someone prunes it)
 function copyText(from: string, to: string) {
@@ -75,9 +89,9 @@ export function renameNode(node: GraphNode, kind: GraphKind, graphId: string, ne
     if (g.meta?.broke === node.id) g.meta.broke = next;
   });
   setState((s) => ({ selected: s.selected.map((x) => (x === node.id ? next : x)) }));
-  const keys = textKeys(kind, graphId, node.id, node.type);
-  const nextKeys = textKeys(kind, graphId, next, node.type);
-  if (keys && nextKeys) {
+  const keys = textKeys(kind, graphId, node.id, node.type, node.params);
+  const nextKeys = textKeys(kind, graphId, next, node.type, node.params);
+  if (keys && nextKeys && !('shared' in keys)) {
     copyText(keys.line, nextKeys.line);
     if (keys.row && nextKeys.row) for (const c of (node.params.choices as { id: string }[] | undefined) ?? []) copyText(keys.row(c.id), nextKeys.row(c.id));
   }
@@ -217,6 +231,8 @@ function ListParam({ node, p, kind, graphId }: { node: GraphNode; p: ParamDef; k
         // Optional expression fields stay hidden until they have a value or are added
         const shown = fields.filter((f) => !EXPR_TYPES.has(f.type) || (row[f.name] !== undefined && row[f.name] !== '') || added.has(`${id}.${f.name}`));
         const missing = fields.filter((f) => !shown.includes(f));
+        // Several numbers (a hotspot's x, y, w, h) share one line
+        const nums = shown.filter((f) => f.type === 'number');
         return (
           <div className={`row ${sock && !linked.has(sock) ? 'unlinked' : ''}`} key={i}>
             <div className="row-head">
@@ -247,7 +263,14 @@ function ListParam({ node, p, kind, graphId }: { node: GraphNode; p: ParamDef; k
               />
               {sock && <Sock s={outs.find((o) => o.name === sock) ?? { name: sock, type: 'any' }} side="out" />}
             </div>
-            {shown.map((f) =>
+            {nums.length > 1 && (
+              <div className="num-row">
+                {nums.map((f) => (
+                  <ParamField key={f.name} p={f} value={row[f.name]} onChange={(v) => setRowField(node.id, p.name, i, f.name, v)} />
+                ))}
+              </div>
+            )}
+            {shown.filter((f) => nums.length < 2 || !nums.includes(f)).map((f) =>
               EXPR_TYPES.has(f.type) ? (
                 <ExprField
                   key={f.name}
@@ -362,12 +385,12 @@ function GraphNodeViewImpl({ data, selected }: NodeProps<FlowNode>) {
   );
   const staticOuts = def.outputs;
   const tailOuts = outs.filter((s) => !listSockets.has(s.name) && !staticOuts.some((x) => x.name === s.name));
-  const keys = textKeys(kind, graphId, node.id, node.type);
+  const keys = textKeys(kind, graphId, node.id, node.type, node.params);
   // A lone input sits on the header edge instead of taking a row of its own (keeps cards compact)
   const headIn = ins.length === 1 && staticOuts.length === 0 ? ins[0] : null;
   const rowIns = headIn ? [] : ins;
   const rowsCount = Math.max(rowIns.length, staticOuts.length);
-  const wide = node.type === 'dialogue.line' || node.type === 'pick' || def.params.some((p) => p.type === 'list');
+  const wide = node.type === 'dialogue.line' || node.type === 'place.say' || node.type === 'pick' || def.params.some((p) => p.type === 'list');
 
   const sockRow = (i: number): ReactNode => {
     const a = rowIns[i];
@@ -418,14 +441,14 @@ function GraphNodeViewImpl({ data, selected }: NodeProps<FlowNode>) {
       <div className="gnode-body">
         {Array.from({ length: rowsCount }, (_, i) => sockRow(i))}
         {keys && (
-          <div className="line-text">
+          <div className="line-text" title={'shared' in keys ? `${keys.line}: shared by every interactable with this prompt` : keys.line}>
             <TextField
               className="npc-line"
               value={textOf(keys.line, lang)}
-              placeholder={kind === 'dialogue' ? 'what the NPC says' : 'objective text'}
+              placeholder={LINE_PLACEHOLDER[node.type] ?? 'objective text'}
               onCommit={(v) => void writeText(keys.line, v, lang)}
             />
-            {node.type === 'dialogue.line' && (
+            {DRAFTABLE.has(node.type) && (
               <button
                 className="draft-btn nodrag"
                 title="Draft this line and its choices with a text model"

@@ -2,31 +2,32 @@ import * as Phaser from 'phaser';
 import { config, Depth, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
-import { flow, showFlowMessages } from '../systems/content';
+import { BLOCK_PREFIX, CLOSED_DOORS, markerTarget, NPC_ROLES } from '../graph/places';
+import { enterPlace, flow } from '../systems/content';
 import { openTalk } from '../systems/dialogue';
 import { Controls } from '../systems/input';
-import { INSPECT_BLOCKS, openInspect } from '../systems/inspect';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
+import { PlaceScript } from '../systems/place';
 import { playerState, resetPlayer, type District } from '../systems/state';
 import { lightLamps } from '../systems/lamplight';
 import { localise } from '../systems/text';
 import { TileLevel } from '../systems/tilelevel';
 import { Weather } from '../systems/weather';
 
-const NPC_ROLES = ['smoker', 'weirdo', 'cop'] as const;
-let introShown = false;
-
-// Each district is a street level; Friedrichshain is reached by U-Bahn and has the Berghain
+// Each district is a street level (and a place graph, content/places/<district>); Friedrichshain is reached by U-Bahn
+// and has the Berghain
 const LEVEL_KEY: Record<District, string> = { neukoelln: 'street', fhain: 'fhain' };
+// Markers that lead somewhere, with their prompt
+const DOORS = ['door', 'djdoor', 'ubahn'] as const;
 
 interface Interactable {
-  // 'object.door' | 'object.ubahn' | 'object.cat' | 'object.berghain' | 'npc.<role>' | 'inspect.<view>' | 'npc.<talker>'
-  type: string;
   x: number;
   width: number;
-  npc?: Phaser.GameObjects.Sprite;
-  at?: Phaser.GameObjects.Sprite;
-  place?: string; // for close-ups: which copy of the object, so its contents are remembered
+  prompt: string; // text key
+  door?: (typeof DOORS)[number];
+  target?: string; // place.interact target (src/graph/places.ts)
+  at?: Phaser.GameObjects.Sprite; // who answers for it, when it has a sprite
+  loot?: string; // for close-ups: which copy of the object, so its contents are remembered
   talker?: string; // an NPC you can have a conversation with (systems/dialogue.ts)
 }
 
@@ -40,10 +41,12 @@ export class StreetScene extends Phaser.Scene {
   private messages!: MessageQueue;
   private notification!: PlayerNotification;
   private bubble!: SpeechBubble;
+  private script!: PlaceScript;
   weather!: Weather;
   private interactables: Interactable[] = [];
   private talkers: Phaser.GameObjects.Sprite[] = [];
   private inFrontOf: Interactable | null = null;
+  private speaking: Interactable | null = null; // whose place script is playing
   private talking = false;
   private startX = 0;
   private district: District = 'neukoelln';
@@ -62,6 +65,7 @@ export class StreetScene extends Phaser.Scene {
     this.interactables = [];
     this.talkers = [];
     this.talking = false;
+    this.speaking = null;
 
     // Sky: OG's gradient from black to a dark orange, fixed to the camera
     this.add
@@ -83,9 +87,16 @@ export class StreetScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx + 200);
     this.cameras.main.setBounds(0, 0, level.widthPx, level.heightPx).setBackgroundColor(0x000000);
 
-    for (const name of ['door', 'djdoor', 'ubahn', 'berghain']) for (const m of level.markersNamed(name)) {
-      this.interactables.push({ type: `object.${m.name}`, x: m.x, width: m.w });
+    // What the place graph handles here, and the label it puts on each (doors and talkers are the scene's own)
+    const place = this.district;
+    const prompts = new Map(flow.placeTargets(place).map((t) => [t.target, t.prompt]));
+    const content = (target: string | null, i: Omit<Interactable, 'prompt' | 'target'>) => {
+      if (target && prompts.has(target)) this.interactables.push({ ...i, target, prompt: prompts.get(target)! });
+    };
+    for (const door of DOORS) for (const m of level.markersNamed(door)) {
+      this.interactables.push({ door, x: m.x, width: m.w, prompt: `interactable.object.${door}` });
     }
+    for (const name of CLOSED_DOORS) for (const m of level.markersNamed(name)) content(markerTarget(name, []), { x: m.x, width: m.w });
     for (const role of NPC_ROLES) {
       for (const m of level.markersNamed(role)) {
         const npc = this.add
@@ -93,7 +104,7 @@ export class StreetScene extends Phaser.Scene {
           .setOrigin(0, 0)
           .setDepth(Depth.NPC)
           .setName(role);
-        this.interactables.push({ type: `npc.${role}`, x: npc.x - 50, width: npc.width + 50, npc });
+        content(markerTarget(role, []), { x: npc.x - 50, width: npc.width + 50, at: npc });
       }
     }
     // NPCs with a whole conversation: they glance around now and then while they wait
@@ -109,17 +120,18 @@ export class StreetScene extends Phaser.Scene {
           },
         });
         this.talkers.push(npc);
-        this.interactables.push({ type: `npc.${talker}`, x: npc.x - 50, width: npc.width + 50, at: npc, talker });
+        this.interactables.push({ x: npc.x - 50, width: npc.width + 50, at: npc, talker, prompt: `interactable.npc.${talker}.action` });
       }
     }
-    for (const [block, view] of Object.entries(INSPECT_BLOCKS)) {
-      for (const b of level.blocksNamed(block)) {
-        this.interactables.push({ type: `inspect.${view}`, x: b.x, width: b.w, place: `street:${block}@${b.tx},${b.ty}` });
-      }
+    // Any copy of a tile block a place.interact targets (block.<name>): no marker needed
+    for (const target of prompts.keys()) {
+      if (!target.startsWith(BLOCK_PREFIX)) continue;
+      const block = target.slice(BLOCK_PREFIX.length);
+      for (const b of level.blocksNamed(block)) content(target, { x: b.x, width: b.w, loot: `street:${block}@${b.tx},${b.ty}` });
     }
     for (const m of level.markersNamed('cat')) {
       const cat = this.add.sprite(m.x + m.w / 2, m.y, 'spati_cat').setOrigin(0.5, 1).setDepth(Depth.NPC);
-      this.interactables.push({ type: 'object.cat', x: cat.x - 50, width: 100, at: cat });
+      content(markerTarget('cat', []), { x: cat.x - 50, width: 100, at: cat });
     }
 
     const start = level.markersNamed('start')[0];
@@ -148,17 +160,28 @@ export class StreetScene extends Phaser.Scene {
     this.messages = new MessageQueue(this);
     this.notification = new PlayerNotification(this);
     this.bubble = new SpeechBubble(this);
+    this.script = new PlaceScript(this, this.bubble, {
+      defaultMs: 2600,
+      position: (step) => {
+        const t = this.speaking;
+        if (step.speaker === 'player') return this.above(this.player);
+        if (t?.at) return this.above(t.at);
+        return { x: (t ? t.x + t.width / 2 : this.player.x) + 60, y: this.player.y - 10 };
+      },
+      // The cop turns to face you when he answers
+      onSay: (step) => {
+        if (step.speaker !== 'player' && this.speaking?.at?.name === 'cop') this.speaking.at.setFrame(3);
+      },
+      onDone: () => {
+        if (!this.talking) return;
+        this.talking = false;
+        this.player.mode = 'ground';
+      },
+    });
     this.weather = new Weather(this, level, this.messages);
 
-    if (!home) {
-      this.messages.show(localise(this, 'levels.fhain.name'), MessageType.MEDIUM);
-    } else if (!introShown) {
-      introShown = true;
-      this.messages.show(localise(this, 'welcome'), MessageType.SMALL);
-      this.messages.show(localise(this, 'levels.level1.name'), MessageType.MEDIUM);
-    }
-    // After the intro: the story's first chapter is waiting to be shown
-    showFlowMessages(this, this.messages);
+    // The place's arrival messages (welcome and level name), then the story's first chapter waiting to be shown
+    this.script.play(enterPlace(this, this.messages, place));
 
     if (config.debug) this.physics.world.createDebugGraphic();
     this.cameras.main.fadeIn(300);
@@ -184,20 +207,16 @@ export class StreetScene extends Phaser.Scene {
     this.inFrontOf = this.interactables.find((o) => x > o.x + 5 && x < o.x + o.width - 5) ?? null;
     if (this.talking || this.bubble.active) return;
     if (this.inFrontOf) {
-      const { type } = this.inFrontOf;
-      const key = type.startsWith('npc')
-        ? `interactable.${type}.action`
-        : type.startsWith('inspect')
-          ? `${type}.prompt`
-          : `interactable.${type}`;
+      const key = this.inFrontOf.prompt;
       this.notification.show(key, localise(this, key));
     } else {
       this.notification.hide();
     }
   }
 
-  private say(key: string, who: Phaser.GameObjects.Sprite, ms: number) {
-    this.bubble.say(localise(this, key), who.x + who.displayWidth * (who.originX === 0.5 ? 0 : 0.5), who.y - (who.originY === 1 ? who.displayHeight : 0) - 6, ms);
+  // Where a speech bubble over a sprite goes
+  private above(who: Phaser.GameObjects.Sprite) {
+    return { x: who.x + who.displayWidth * (who.originX === 0.5 ? 0 : 0.5), y: who.y - (who.originY === 1 ? who.displayHeight : 0) - 6 };
   }
 
   // OG player_interact_with_backdrop command
@@ -207,8 +226,8 @@ export class StreetScene extends Phaser.Scene {
     this.notification.hide();
     const p = this.player;
 
-    if (target.type === 'object.door' || target.type === 'object.djdoor' || target.type === 'object.ubahn') {
-      const ubahn = target.type === 'object.ubahn';
+    if (target.door) {
+      const ubahn = target.door === 'ubahn';
       p.freeze();
       p.play(ubahn ? 'walk_down' : 'go_inside');
       if (this.district === 'neukoelln') playerState.streetX = p.x;
@@ -221,19 +240,8 @@ export class StreetScene extends Phaser.Scene {
         onComplete: () =>
           ubahn
             ? this.scene.start('Ubahn', { station: this.district })
-            : this.scene.start('Building', { shop: target.type === 'object.djdoor' ? 'dj' : 'spati' }),
+            : this.scene.start('Building', { shop: target.door === 'djdoor' ? 'dj' : 'spati' }),
       });
-      return true;
-    }
-
-    // Not tonight: the club can't be entered yet
-    if (target.type === 'object.berghain') {
-      this.bubble.say(localise(this, 'berghain.bouncer'), target.x + target.width / 2 + 60, p.y - 10, 2600);
-      return true;
-    }
-
-    if (target.place) {
-      openInspect(this, target.type.slice('inspect.'.length), target.place);
       return true;
     }
 
@@ -242,29 +250,18 @@ export class StreetScene extends Phaser.Scene {
       return true;
     }
 
-    if (target.at) {
-      this.say('spati.cat.purr', target.at, 2000);
-      return true;
-    }
-
-    if (target.npc) {
-      const npc = target.npc;
-      const role = npc.name;
+    // Everything else is the place graph's: bubbles to play, maybe a close-up to open
+    const steps = target.target ? flow.interact(this.district, target.target) : null;
+    if (!steps) return false;
+    this.speaking = target;
+    // When you say something yourself you stop and talk until the exchange is over
+    if (steps.some((s) => s.kind === 'say' && s.speaker === 'player')) {
       p.freeze();
       p.setFrame(40);
       this.talking = true;
-      this.say(`interactable.npc.${role}.greet1`, p, 1500);
-      this.time.delayedCall(1600, () => {
-        if (role === 'cop') npc.setFrame(3);
-        this.say(`interactable.npc.${role}.reply1`, npc, 2000);
-      });
-      this.time.delayedCall(3800, () => {
-        this.talking = false;
-        p.mode = 'ground';
-      });
-      return true;
     }
-    return false;
+    this.script.play(steps, target.loot);
+    return true;
   }
 
   // OG player_death_command

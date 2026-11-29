@@ -9,7 +9,7 @@ import { deleteGraph, edit, getState, redo, renameGraph, revert, save, setState,
 
 // Shell: slim top bar with menus and the file name, sidebar, canvas, right panel, status bar.
 
-const DIRS: Record<string, string> = { story: 'story', mission: 'missions', dialogue: 'dialogue', pipeline: 'pipelines' };
+const DIRS: Record<string, string> = { story: 'story', mission: 'missions', dialogue: 'dialogue', place: 'places', pipeline: 'pipelines' };
 const isMac = navigator.platform.toLowerCase().includes('mac');
 const mod = isMac ? '⌘' : 'Ctrl+';
 
@@ -60,8 +60,8 @@ function Menu({ label, items }: { label: string; items: Item[] }) {
 
 function draftSelection() {
   const s = getState();
-  if (!s.graph || s.graph.kind !== 'dialogue') return;
-  const nodes = s.selected.filter((id) => s.graph!.nodes.find((n) => n.id === id)?.type === 'dialogue.line');
+  if (!s.graph || (s.graph.kind !== 'dialogue' && s.graph.kind !== 'place')) return;
+  const nodes = s.selected.filter((id) => ['dialogue.line', 'place.say'].includes(s.graph!.nodes.find((n) => n.id === id)?.type ?? ''));
   if (!nodes.length) return;
   setState({ panel: 'draft', draftReq: { key: s.openKey!, nodes, n: (s.draftReq?.n ?? 0) + 1 } });
 }
@@ -105,7 +105,7 @@ function TopBar() {
     { label: 'Delete', hint: 'Del', run: deleteSelection, disabled: !sel },
     { label: 'Select all', hint: `${mod}A`, run: () => setState((s) => ({ selected: s.graph?.nodes.map((n) => n.id) ?? [] })) },
     { label: 'Add node…', hint: 'Shift+A', run: () => setState({ addMenu: { x: innerWidth / 2 - 140, y: innerHeight / 3, n: Date.now() } }), sep: true },
-    { label: 'Draft selection', run: draftSelection, disabled: g?.kind !== 'dialogue' || !sel },
+    { label: 'Draft selection', run: draftSelection, disabled: (g?.kind !== 'dialogue' && g?.kind !== 'place') || !sel },
   ];
   const view_: Item[] = [
     { label: 'Problems', run: () => setState({ panel: 'problems' }) },
@@ -153,7 +153,14 @@ function GraphPanel() {
       <input className="inset" value={g.title ?? ''} onChange={(e) => edit((d) => void (d.title = e.target.value || undefined), 'title')} />
       <label className="lbl">notes · tone and intent, also fed to drafting</label>
       <textarea className="inset text" rows={5} value={g.notes ?? ''} onChange={(e) => edit((d) => void (d.notes = e.target.value || undefined), 'notes')} />
-      <label className="lbl">meta {g.kind === 'dialogue' ? '· broke: node for choices you can’t afford' : '· autostart: true for the story'}</label>
+      <label className="lbl">
+        meta{' '}
+        {g.kind === 'dialogue'
+          ? '· broke: node for choices you can’t afford'
+          : g.kind === 'place'
+            ? '· maps: its levels (tilemaps), here: what here() may name'
+            : '· autostart: true for the story'}
+      </label>
       <textarea
         className={`inset mono text ${bad ? 'bad' : ''}`}
         rows={4}

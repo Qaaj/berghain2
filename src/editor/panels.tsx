@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Effect } from '../graph/expr';
+import { fillVars, inspectKey, sayKey, variants } from '../graph/places';
 import { FlowRuntime, type OfferedChoice } from '../graph/runtime';
-import type { DialogueChoice, FlowState, Graph, Registry } from '../graph/types';
+import type { DialogueChoice, FlowState, Graph, InspectSpot, PlaceStep, Registry } from '../graph/types';
 import { api, type DraftResult } from './api';
 import { useDerived, type Use } from './derived';
 import { useProviders } from './ProviderSelect';
@@ -166,6 +167,19 @@ export function SimulatePanel() {
   const [newFlag, setNewFlag] = useState('');
   const npcSel = npc || npcs[0] || '';
   const eventSel = event || d.vocab.event[0] || '';
+  const places = d.graphs.filter((g) => g.kind === 'place');
+  const [place, setPlace] = useState('');
+  const [target, setTarget] = useState('');
+  const [here, setHere] = useState('');
+  // The open place graph unless another one is picked
+  const openKey = useEditor((s) => s.openKey);
+  const openPlace = openKey?.startsWith('place:') ? openKey.slice(6) : '';
+  const placeSel = place && places.some((g) => g.id === place) ? place : openPlace || (places[0]?.id ?? '');
+  const placeGraph = places.find((g) => g.id === placeSel);
+  const targets = (placeGraph?.nodes ?? []).filter((n) => n.type === 'place.interact').map((n) => String(n.params.target ?? '')).filter(Boolean);
+  const targetSel = targets.includes(target) ? target : (targets[0] ?? '');
+  const hereTags = here.split(',').map((s) => s.trim()).filter(Boolean);
+  const [closeup, setCloseup] = useState<{ place: string; node: string; spots: InspectSpot[] } | null>(null);
 
   // Mark where the simulation is on the canvas
   useEffect(() => {
@@ -176,8 +190,9 @@ export function SimulatePanel() {
         return { key: g ? `${g.kind}:${g.id}` : '', node: at };
       });
     if (talk?.node) marks.push({ key: `dialogue:${talk.npc}`, node: talk.node });
+    if (closeup) marks.push({ key: `place:${closeup.place}`, node: closeup.node });
     setState({ sim: marks });
-  }, [st, talk, d.graphs]);
+  }, [st, talk, closeup, d.graphs]);
   useEffect(() => () => setState({ sim: [] }), []);
 
   // Run one action on a fresh runtime over the current graphs (edits apply immediately) and a copy of the state
@@ -228,6 +243,34 @@ export function SimulatePanel() {
     if (res.node) focusIfOpen(`dialogue:${talk.npc}`, res.node);
   };
 
+  // What a place script plays, as log lines: every say with its first variant filled in
+  const play = (p: string, steps: PlaceStep[] | null, rt: FlowRuntime, out: LogEntry[]) => {
+    setCloseup(null);
+    if (!steps) return out.push({ text: `${p} has no interact for ${targetSel}`, kind: 'error' });
+    if (!steps.length) out.push({ text: 'nothing to play', kind: 'info' });
+    for (const s of steps) {
+      if (s.kind === 'say') {
+        const all = variants(textOf(s.key, lang) ?? `(no text for ${s.key})`);
+        out.push({ text: `${s.speaker}: “${fillVars(all[0], s.vars)}”${all.length > 1 ? `  (+${all.length - 1})` : ''}${s.ms ? `  ${s.ms}ms` : ''}`, kind: 'say' });
+      } else {
+        out.push({ text: `opens the close-up ${s.node} (inspect_${s.art})`, kind: 'info' });
+        setCloseup({ place: p, node: s.node, spots: rt.inspectSpots(p, s.node, hereTags) });
+      }
+    }
+    const last = steps[steps.length - 1];
+    if (last) focusIfOpen(`place:${p}`, last.node);
+  };
+
+  const pickSpot = (spot: InspectSpot) => {
+    if (!closeup) return;
+    run((rt, out) => {
+      rt.inspectUse(closeup.place, closeup.node, spot.id, hereTags);
+      const said = textOf(inspectKey(closeup.place, closeup.node, `${spot.id}.${spot.item ? 'take' : 'use'}`), lang);
+      out.push({ text: `${spot.id}: “${said ?? 'Nothing useful.'}”`, kind: 'say' });
+      setCloseup({ ...closeup, spots: rt.inspectSpots(closeup.place, closeup.node, hereTags).filter((s) => !(spot.item && s.id === spot.id)) });
+    });
+  };
+
   const focusIfOpen = (key: string, node: string) => {
     if (getState().openKey === key) focusNode(key, node);
   };
@@ -252,6 +295,7 @@ export function SimulatePanel() {
           onClick={() => {
             setSt(blank());
             setTalk(null);
+            setCloseup(null);
             setLog([]);
           }}
         >
@@ -375,6 +419,73 @@ export function SimulatePanel() {
       </section>
 
       <section className="sim-row">
+        <select className="inset" value={placeSel} onChange={(e) => setPlace(e.target.value)} title="Place">
+          {places.map((g) => (
+            <option key={g.id}>{g.id}</option>
+          ))}
+        </select>
+        <input
+          className="inset"
+          list="sim-here"
+          placeholder="here tags"
+          title="What the scene passes to here(), comma separated (e.g. fhain, arriving)"
+          value={here}
+          onChange={(e) => setHere(e.target.value)}
+        />
+        <datalist id="sim-here">
+          {d.vocab.here.map((h) => (
+            <option key={h} value={h} />
+          ))}
+        </datalist>
+        <button
+          disabled={!placeSel}
+          onClick={() =>
+            run((rt, out) => {
+              out.push({ text: `enter ${placeSel}${hereTags.length ? `: ${hereTags.join(', ')}` : ''}`, kind: 'info' });
+              play(placeSel, rt.enter(placeSel, hereTags), rt, out);
+            })
+          }
+        >
+          Enter
+        </button>
+      </section>
+      <section className="sim-row">
+        <select className="inset" value={targetSel} onChange={(e) => setTarget(e.target.value)} title="Interactable">
+          {targets.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+        <button
+          disabled={!targetSel}
+          onClick={() =>
+            run((rt, out) => {
+              out.push({ text: `interact ${placeSel} ${targetSel}`, kind: 'info' });
+              play(placeSel, rt.interact(placeSel, targetSel, hereTags), rt, out);
+            })
+          }
+        >
+          Interact
+        </button>
+      </section>
+
+      {closeup && (
+        <section className="talk">
+          <div className="talk-line">
+            <span className="muted">close-up</span> {textOf(inspectKey(closeup.place, closeup.node, 'title'), lang) ?? closeup.node}
+          </div>
+          {closeup.spots.map((s) => (
+            <button key={s.id} className="talk-choice" onClick={() => pickSpot(s)} title={textOf(inspectKey(closeup.place, closeup.node, `${s.id}.look`), lang)}>
+              <span>{s.id}</span>
+              {s.item && <span className="pays">take {s.item}</span>}
+            </button>
+          ))}
+          <button className="talk-choice end" onClick={() => setCloseup(null)}>
+            (close)
+          </button>
+        </section>
+      )}
+
+      <section className="sim-row">
         <select className="inset" value={npcSel} onChange={(e) => setNpc(e.target.value)}>
           {npcs.map((n) => (
             <option key={n}>{n}</option>
@@ -420,7 +531,7 @@ export function SimulatePanel() {
               {l.text}
             </div>
           ))}
-        {!log.length && <p className="empty">Boot starts the story. Then talk to an NPC or emit an event, and watch effects and mission steps here.</p>}
+        {!log.length && <p className="empty">Boot starts the story. Then talk to an NPC, enter a place or use an interactable, or emit an event, and watch effects and mission steps here.</p>}
       </section>
     </div>
   );
@@ -497,10 +608,12 @@ export function DraftPanel() {
 
   const graphId = req?.key.split(':')[1] ?? '';
   const g = useEditor((s) => s.graph);
+  // A dialogue line's text, or a place's say bubble
+  const lineKey = (node: string) => (g?.nodes.find((n) => n.id === node)?.type === 'place.say' ? sayKey(graphId, node) : `talk.${graphId}.${node}.line`);
   const accept = async (node: string) => {
     const dr = res?.drafts?.[node];
     if (!dr) return;
-    await writeText(`talk.${graphId}.${node}.line`, dr.line, lang);
+    await writeText(lineKey(node), dr.line, lang);
     for (const [c, t] of Object.entries(dr.choices)) await writeText(`talk.${graphId}.${node}.${c}`, t, lang);
     setRes((r) => {
       if (!r?.drafts) return r;
@@ -511,7 +624,7 @@ export function DraftPanel() {
     toast(`Wrote ${node} (${lang})`);
   };
 
-  if (!req) return <p className="empty panel-body">Press draft on a dialogue line (or select several and use Edit → Draft selection) to have a text model write it.</p>;
+  if (!req) return <p className="empty panel-body">Press draft on a dialogue line or a place's say node (or select several and use Edit → Draft selection) to have a text model write it.</p>;
 
   return (
     <div className="panel-body draft">
@@ -566,7 +679,7 @@ export function DraftPanel() {
                 </button>
               </div>
               <div className="draft-line">
-                <Diff before={textOf(`talk.${graphId}.${node}.line`, lang)} after={dr.line} />
+                <Diff before={textOf(lineKey(node), lang)} after={dr.line} />
               </div>
               {choices.map((c) =>
                 dr.choices[c.id] !== undefined ? (

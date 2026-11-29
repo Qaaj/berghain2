@@ -1,5 +1,16 @@
+import { sayKey } from '../../src/graph/places';
 import { lookup } from '../../src/graph/validate';
-import type { DialogueChoice, Graph, GraphNode, Registry } from '../../src/graph/types';
+import type { DialogueChoice, Graph, GraphNode, PlaceBranch, PlaceInteractParams, PlaceSayParams, Registry } from '../../src/graph/types';
+
+// Which nodes can be drafted, and the localisation keys a draft of one writes
+export const DRAFTABLE = ['dialogue.line', 'place.say'];
+
+export function draftKeys(graph: Graph, node: GraphNode, draft: Draft): Record<string, string> {
+  if (node.type === 'place.say') return { [sayKey(graph.id, node.id)]: draft.line };
+  const keys: Record<string, string> = { [`talk.${graph.id}.${node.id}.line`]: draft.line };
+  for (const [c, v] of Object.entries(draft.choices)) keys[`talk.${graph.id}.${node.id}.${c}`] = v;
+  return keys;
+}
 
 // Adapter-agnostic prompt for drafting dialogue text (docs/content-graphs.md, decision 4: design time only). Builds the
 // context a writer would want (tone notes, who the NPC is, what was said just before and after, what each choice does)
@@ -34,6 +45,7 @@ function describeLine(ctx: DraftContext, n: GraphNode) {
 }
 
 export function buildDraftPrompt(ctx: DraftContext): { system: string; prompt: string } {
+  if (ctx.node.type === 'place.say') return buildSayPrompt(ctx);
   const { graph: g, node: n, registry } = ctx;
   const npc = registry.npcs[g.id];
   const choices = (n.params.choices as DialogueChoice[] | undefined) ?? [];
@@ -84,6 +96,63 @@ export function buildDraftPrompt(ctx: DraftContext): { system: string; prompt: s
 
   return {
     system: 'You write dialogue for a small pixel-art game. You answer with a single JSON object and no commentary.',
+    prompt: lines.join('\n'),
+  };
+}
+
+const SPEAKER: Record<string, string> = {
+  player: 'the player character (a punk with a green mohawk)',
+  target: 'the thing or person the player is interacting with',
+  keeper: 'the shopkeeper behind the counter',
+};
+
+function buildSayPrompt(ctx: DraftContext): { system: string; prompt: string } {
+  const { graph: g, node: n } = ctx;
+  const p = n.params as PlaceSayParams;
+  const said = (id: string) => {
+    const v = lookup(ctx.text, sayKey(g.id, id));
+    return typeof v === 'string' ? v : undefined;
+  };
+  // Walk back to the interact/enter node this bubble hangs off, collecting the bubbles before it
+  const before: string[] = [];
+  let origin = '';
+  for (let at = n.id, guard = 0; guard < 20; guard++) {
+    const e = g.edges.find((x) => x.to[0] === at);
+    const from = e && g.nodes.find((x) => x.id === e.from[0]);
+    if (!e || !from) break;
+    if (from.type === 'place.say') {
+      before.unshift(`  [${from.id}] ${(from.params as PlaceSayParams).speaker ?? 'target'}: ${JSON.stringify(said(from.id) ?? '(no text yet)')}`);
+      at = from.id;
+      continue;
+    }
+    const ip = from.params as PlaceInteractParams;
+    const branch = (ip.branches ?? []).find((b: PlaceBranch) => `branch:${b.id}` === e.from[1]);
+    const when = branch ? `when ${branch.when ?? 'always'}` : 'when no other branch holds';
+    origin = from.type === 'place.interact' ? `the player uses '${ip.target}' (${when})` : `the player arrives (${when})`;
+    break;
+  }
+  const next = g.edges.find((x) => x.from[0] === n.id && x.from[1] === 'then');
+  const after = next && g.nodes.find((x) => x.id === next.to[0]);
+
+  const lines: string[] = [];
+  lines.push(`Game: Berghain2, a pixel-art side-scroller set in Neukölln, Berlin. Short, dry, contemporary lines.`);
+  lines.push(`Language: ${ctx.lang === 'de' ? 'German' : 'English'}.`);
+  lines.push(`Place: ${g.title ?? g.id} (${g.id}).${g.notes ? ` ${g.notes}` : ''}`);
+  if (origin) lines.push(`This speech bubble shows when ${origin}.`);
+  lines.push(`Who says it: ${SPEAKER[p.speaker ?? 'target'] ?? p.speaker}.`);
+  if (p.do) lines.push(`What happens as it is said (game rules; the text must fit them): ${p.do}`);
+  const vars = ['money', ...(p.vars ?? []).map((v) => v.id)];
+  lines.push(`Placeholders it may use, shown as euro amounts: ${vars.map((v) => `{${v}}`).join(', ')}${(p.vars ?? []).length ? ` (${(p.vars ?? []).map((v) => `${v.id} = ${v.value}`).join('; ')})` : ''}.`);
+  if (before.length) lines.push(`Bubbles just before it:\n${before.join('\n')}`);
+  if (after?.type === 'place.say') lines.push(`The bubble right after it: ${JSON.stringify(said(after.id) ?? '(no text yet)')}`);
+  lines.push('');
+  lines.push(`Write bubble [${n.id}]. Current text: ${JSON.stringify(said(n.id) ?? '(no text yet)')}`);
+  if (ctx.instruction) lines.push(`Direction from the writer: ${ctx.instruction}`);
+  lines.push('');
+  lines.push(`Answer with one JSON object and nothing else: {"line": "<the bubble text>"}.`);
+  lines.push(`Keep it under 70 characters; it is a speech bubble. A '|' separates variants picked at random; keep that shape if the current text uses it. Placeholders like {money} must stay.`);
+  return {
+    system: 'You write short in-world lines for a small pixel-art game. You answer with a single JSON object and no commentary.',
     prompt: lines.join('\n'),
   };
 }

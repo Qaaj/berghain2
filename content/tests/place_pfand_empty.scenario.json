@@ -1,0 +1,10 @@
+{
+  "name": "Pfand without a bottle: nothing paid, the story waits",
+  "steps": ["boot", "give cigarettes", "interact spati pfand", "says Bring me bottles."],
+  "expect": {
+    "chapter": 2,
+    "money": 0,
+    "inventory": ["cigarettes"],
+    "missions": { "story": "chapter2" }
+  }
+}

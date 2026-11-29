@@ -173,7 +173,7 @@ export function parseEffects(src: string): Ast[] {
 // --- Function table ------------------------------------------------------------------------------------------------
 
 // What a symbol argument names; the validator checks each against the registry or the other graphs
-export type ArgKind = 'item' | 'flag' | 'mission' | 'step' | 'event' | 'const' | 'key' | 'size' | 'num';
+export type ArgKind = 'item' | 'flag' | 'mission' | 'step' | 'event' | 'const' | 'key' | 'size' | 'here' | 'num';
 type Ret = 'bool' | 'num' | 'effect';
 
 export interface FnDef {
@@ -194,6 +194,7 @@ export const FUNCTIONS: Record<string, FnDef> = {
   done: { args: ['mission'], ret: 'bool', doc: 'finished with outcome done' },
   failed: { args: ['mission'], ret: 'bool', doc: 'finished with outcome failed' },
   at: { args: ['mission', 'step'], ret: 'bool', doc: 'the mission is at this step' },
+  here: { args: ['here'], ret: 'bool', doc: "place graphs: the scene says this applies here (meta.here lists them, e.g. the station, 'arriving')" },
 
   give: { args: ['item'], ret: 'effect', doc: 'the player gets the item' },
   take: { args: ['item'], ret: 'effect', doc: 'the player hands one over' },
@@ -228,6 +229,7 @@ export interface Ref {
 export interface CheckContext {
   registry: Registry;
   missions: Record<string, string[]>; // mission id -> step node ids; story counts as a mission
+  here?: string[]; // what here() may name in the graph being checked (a place's meta.here); unchecked when absent
 }
 
 type Type = 'bool' | 'num' | 'effect' | 'sym';
@@ -337,6 +339,11 @@ function checkRef(ref: Ref, ctx: CheckContext, err: (m: string, at: number) => v
     case 'size':
       if (!SIZES.includes(ref.id as MessageSize)) err(`size is one of ${SIZES.join(', ')}`, ref.at);
       break;
+    case 'here':
+      if (ctx.here && !ctx.here.includes(ref.id)) {
+        err(ctx.here.length ? `here() is one of ${ctx.here.join(', ')} (meta.here)` : `here() needs the place's meta.here to list '${ref.id}'`, ref.at);
+      }
+      break;
     // flags, events and keys are checked across all graphs by validate.ts (set somewhere / emitted somewhere / exists)
   }
 }
@@ -346,6 +353,7 @@ function checkRef(ref: Ref, ctx: CheckContext, err: (m: string, at: number) => v
 export interface EvalEnv {
   state: FlowState;
   registry: Registry;
+  here?: string[]; // set while a place runs (FlowRuntime.enter / interact)
 }
 
 export function evaluate(a: Ast, env: EvalEnv): number | boolean {
@@ -391,6 +399,7 @@ export function evaluate(a: Ast, env: EvalEnv): number | boolean {
         case 'done': return m() === 'done';
         case 'failed': return m() === 'failed';
         case 'at': return m() === s(1);
+        case 'here': return !!env.here?.includes(s(0));
       }
       throw new ExprError(`'${a.fn}' is an effect, not a value`, a.at);
     }

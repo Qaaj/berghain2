@@ -1,6 +1,6 @@
 # Content graphs
 
-Story, missions, dialogue and asset generation are node graphs: JSON files under `content/`, edited in a node editor
+Story, missions, dialogue, places and asset generation are node graphs: JSON files under `content/`, edited in a node editor
 (`npm run dev`, then `/editor`), by agents through a CLI and an MCP server, or by hand. The game interprets the flow
 graphs at runtime; the asset pipelines run at design time and write the files the game loads.
 
@@ -9,18 +9,22 @@ graphs at runtime; the asset pipelines run at design time and write the files th
 1. **Graph JSON in the repo is the source of truth.** The game interprets it; nothing generates TypeScript. Git is the
    history, diff and branching tool, and there is no backend or database.
 2. **There are two graph families in one editor, linked only by IDs.**
-   - *Flow* graphs (story, missions, dialogue) are interpreted by the game: a node waits for a trigger, follows an
+   - *Flow* graphs (story, missions, dialogue, places) are interpreted by the game: a node waits for a trigger, follows an
      edge and applies effects.
    - *Pipeline* graphs (assets) are dataflow, evaluated at design time with a per-node cache, and write files under
      `public/assets/`.
    - A flow graph refers to an asset by item or NPC ID and never holds an image node.
-3. **Story → missions → dialogue.**
+3. **Story → missions → dialogue and places.**
    - The story graph sequences chapters and starts missions.
    - A mission graph tracks steps.
    - A dialogue graph does the transactions (take, give, pay) and *emits events*.
+   - A place graph (one per location) is the same for everything else you meet there: what the scene says when you
+     arrive, and what each interactable shows, says and does (the Pfand machine takes a bottle, pays and emits
+     `pfand.returned`). Scenes keep navigation (doors, stairs, the train) and presentation (sprites, bubble positions,
+     animations, timing), and no player-facing content.
    - Graphs never link across files with edges. They talk through events and shared state (`flag()`, `at(mission,
      step)`, `done(mission)`).
-   - Rule: dialogue does things, missions track things, the story sequences missions.
+   - Rule: dialogue and places do things, missions track things, the story sequences missions.
 4. **LLMs run at design time only.** Drafted text goes into `public/assets/localisation/data.json` and generated
    images into pinned files, both reviewed in git. The game never calls a model. A runtime LLM conversation may come
    later as one fenced node type that resolves to named outcomes.
@@ -59,10 +63,11 @@ graphs at runtime; the asset pipelines run at design time and write the files th
 
 ```
 content/
-  registry.json               items, npcs, events the game emits, constants
+  registry.json               items, npcs, events the game code emits itself, constants (prices, deposits)
   story/story.graph.json      kind "story": chapters
   missions/<id>.graph.json    kind "mission"
   dialogue/<npc>.graph.json   kind "dialogue"
+  places/<place>.graph.json   kind "place": neukoelln, fhain (streets), spati, dj (interiors), ubahn (both platforms)
   pipelines/<name>.graph.json kind "pipeline"
   tests/<name>.scenario.json  flow regression scenarios (npm run graph -- test, part of npm run build)
 src/graph/                    browser-safe engine: types, expr, nodes, runtime, validate, edit, simulate
@@ -90,6 +95,9 @@ art/source/, art/maps/        files kept as they are (the 2015 art) and Sprite F
 Node IDs are stable and readable, because localisation keys and mission state use them. Sockets that come from a
 list param are named `<prefix>:<id>`: `choice:<id>`, `branch:<id>` and `exit:<id>`.
 
+Place graphs use `meta.maps` (the levels they run in, names under `public/assets/tilemaps/`, for the cross-check) and
+`meta.here` (what the scene may pass to `here()`, e.g. `["neukoelln", "fhain", "arriving"]` on the U-Bahn).
+
 ## Flow node types
 
 | Type | Kinds | Params | Sockets |
@@ -99,11 +107,18 @@ list param are named `<prefix>:<id>`: `choice:<id>`, `branch:<id>` and `exit:<id
 | `machine.start` | story, mission | | out `next` |
 | `machine.step` | story, mission | `enter?` (effects), `exits: [{id, on?, when?, do?}]` | in `in`; out `exit:<id>`… |
 | `machine.end` | story, mission | `enter?`, `outcome: done\|failed` | in `in` |
+| `place.enter` | place | `branches: [{id, when?, do?}]`, `else?` (effects) | out `branch:<id>`…, `else` |
+| `place.interact` | place | `target`, `prompt` (text key), `branches: [{id, when?, do?}]`, `else?` | out `branch:<id>`…, `else` |
+| `place.say` | place | `speaker: target\|player\|keeper`, `ms?`, `do?`, `vars: [{id, value}]` | in `in`; out `then` |
+| `place.inspect` | place | `art`, `spots: [{id, x, y, w, h, item?, when?, do?}]` | in `in` |
 
 Text lives in localisation under fixed keys:
 
 - dialogue: `talk.<npc>.<node>.line` and `talk.<npc>.<node>.<choice>`
 - missions: `missions.<mission>.title` and `missions.<mission>.<step>`
+- places: `place.<place>.<say node>` (`a|b` picks one at random); a close-up's `place.<place>.<node>.title`,
+  `.intro`, `.<spot>.look`, `.<spot>.use` (falls back to `inspect.nothing`) and `.<spot>.take`; interaction labels are
+  shared verbs, `prompt.<verb>` (`prompt.talk`, `prompt.look`), named by the interact node's `prompt`
 
 How a choice behaves:
 
@@ -115,6 +130,34 @@ How an exit fires:
 - An exit fires when its `on` event arrives (if it has one) **and** its `when` holds (if it has one).
 - An exit with neither fires as soon as the step is entered.
 
+## Places
+
+A scene that starts calls `flow.enter(place, here)`; the action button at an interactable calls
+`flow.interact(place, target, here)`. The runtime takes the first branch whose `when` holds (else `else`), runs its
+effects, follows its edge and returns a **script**: `say` steps (speaker, text key, vars already evaluated in cents,
+ms) one after another along `then` edges, ending optionally in an `inspect` step (the close-up). Effects run in the
+runtime, as the script is built, so a place advances missions and the story exactly like a dialogue choice;
+`message()` effects show through the host. The scene only plays the script (`src/systems/place.ts`): where a bubble
+goes, how long it stays, the cop turning to answer, freezing the player while they speak. A close-up asks
+`flow.inspectSpots()` for the spots that are there and `flow.inspectUse()` when one is used (it gives the item and
+runs the spot's `do`); which copy of a bin was emptied stays scene state (`playerState.looted`).
+
+Targets name interactables the way the scenes find them (`src/graph/places.ts`, shared with the validator):
+
+| Interactable | Target |
+|---|---|
+| interior zone (`build_<shop>_map.py`) | its id: `shopkeeper`, `pfand`, `record_bin` (`exit` is the scene's) |
+| street/platform marker | its name: `cat`, `ticket`; OG street people `npc.<role>`; doors that lead nowhere yet `door.<marker>` |
+| tile block | `block.<name>`, every placed copy: `block.bin_black_full` |
+
+Doors, stairs, the train and NPCs with a dialogue graph are not places' business. `here(tag)` is a condition for one
+graph shared by several scenes: the U-Bahn passes its station and `arriving` when you step off a train. Say text gets
+`{name}` for each var in euros (`Price tag: {price} EUR` with `price = const(record_price)`) and `{money}`.
+
+Validation adds: targets unique per place, text keys present, `here()` tags declared in `meta.here`, `{name}`
+placeholders backed by vars, and (tools side) every place against its `meta.maps`: a zone or marker no node handles,
+a target no level has, a hotspot outside its art, a missing item sprite.
+
 ## Expressions
 
 - **Conditions:** `!has(weed) && money < price(weed)`
@@ -123,6 +166,7 @@ How an exit fires:
 | Function | Meaning |
 |---|---|
 | `has(item)`, `count(item)` | inventory |
+| `here(tag)` | place graphs: the scene passed this tag (`meta.here` lists them) |
 | `flag(name)` | a remembered fact |
 | `money`, `chapter` | numbers (money in cents) |
 | `price(item)`, `const(name)` | numbers from the registry |
@@ -176,7 +220,7 @@ the pipeline evaluator, so they can't drift apart. `npm run graph` with no argum
 | nodes | `node add\|update\|remove` | `add_node`, `update_node`, `remove_node` |
 | edges | `connect <graph> hello.choice:sure ask`, `disconnect` | `connect`, `disconnect` |
 | params | `set <graph> <node> choices[sure].when '<expr>'`, `get` | `set_param` |
-| text | `text get\|set\|keys`, `draft <graph> <node> [--accept]` | `get_text`, `set_text`, `draft_text` |
+| text | `text get\|set\|keys`, `draft <graph> <node> [--accept]` (dialogue lines and place say nodes) | `get_text`, `set_text`, `draft_text` |
 | registry | `registry [path]`, `registry set <path> <v>` | `get_registry`, `update_registry` |
 | vocabulary | `node-types [kind]`, `functions` | `node_types` (both) |
 | checks | `validate`, `simulate`, `test` | `validate`, `simulate`, `run_tests` |
@@ -188,8 +232,10 @@ the pipeline evaluator, so they can't drift apart. `npm run graph` with no argum
 - Edges follow the editor's rules: a flow output leads to one place, a single pipeline input takes one edge, socket
   types must match.
 - `simulate` runs the game's `FlowRuntime` over a starting state and a script of steps: `boot`, `talk <npc>: a, b`,
-  `emit <event>`, `give|take <item>`, `pay|charge|money <cents>`, `set|unset <flag>`, `expect <condition>`. It prints
-  the effect log, the final state and the mission states. A scenario file adds `expect`, the final state to check:
+  `emit <event>`, `give|take <item>`, `pay|charge|money <cents>`, `set|unset <flag>`, `expect <condition>`, and for
+  places `enter <place>[: tags]`, `interact <place> <target>[: tags]`, `use <place> <inspect node> <spot>` and
+  `says <text>` (the last script said it, in any variant). It prints the effect log, what each place played, the
+  final state and the mission states. A scenario file adds `expect`, the final state to check:
   money and chapter exactly, inventory and flags as sets, missions per key.
 - `get_node_output`, `list_variants` and `regenerate` return thumbnails as MCP image content, so an agent can see
   them.

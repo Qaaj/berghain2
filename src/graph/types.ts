@@ -1,7 +1,7 @@
 // Content graph file format (docs/content-graphs.md). Shared by the game, the editor, the CLI and the MCP server, so
 // this module and everything in src/graph/ must stay free of Phaser, DOM and Node APIs.
 
-export type FlowKind = 'story' | 'mission' | 'dialogue';
+export type FlowKind = 'story' | 'mission' | 'dialogue' | 'place';
 export type GraphKind = FlowKind | 'pipeline';
 export type Family = 'flow' | 'pipeline';
 
@@ -63,6 +63,58 @@ export interface MachineEndParams {
   enter?: string;
   outcome?: 'done' | 'failed';
 }
+
+// Place graphs (one per location): what the scene shows when you arrive and what each interactable does
+export interface PlaceBranch {
+  id: string;
+  when?: string;
+  do?: string; // effects when this branch is taken
+}
+
+export interface PlaceBranchParams {
+  branches?: PlaceBranch[];
+  else?: string; // effects when no branch holds
+}
+
+export interface PlaceInteractParams extends PlaceBranchParams {
+  target?: string; // the interactable as the scene names it: "pfand", "npc.cop", "door.berghain", "block.bin_black_full"
+  prompt?: string; // text key of the action label shown near it, by convention prompt.<verb>
+}
+
+export type PlaceSpeaker = 'player' | 'target' | 'keeper';
+
+export interface PlaceVar {
+  id: string; // {id} in the text
+  value?: string; // number expression in cents, shown as euros
+}
+
+export interface PlaceSayParams {
+  speaker?: PlaceSpeaker;
+  ms?: number;
+  do?: string;
+  vars?: PlaceVar[];
+}
+
+export interface InspectSpot {
+  id: string;
+  x: number; // native pixels in the close-up art
+  y: number;
+  w: number;
+  h: number;
+  item?: string; // taken into the inventory (its sprite inspect_<art>_<item> is drawn at x, y)
+  when?: string; // only there while this holds
+  do?: string; // effects when used or taken
+}
+
+export interface PlaceInspectParams {
+  art?: string; // texture inspect_<art>
+  spots?: InspectSpot[];
+}
+
+// What a place node asks the scene to play, in order (FlowRuntime.enter / interact)
+export type PlaceStep =
+  | { kind: 'say'; node: string; speaker: PlaceSpeaker; key: string; vars: Record<string, number>; ms?: number }
+  | { kind: 'inspect'; place: string; node: string; art: string };
 
 // --- Registry ------------------------------------------------------------------------------------------------------
 

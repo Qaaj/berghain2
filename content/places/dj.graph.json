@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "id": "dj",
+  "kind": "place",
+  "title": "Plattenladen",
+  "notes": "The record shop. The DJ behind the counter is a snob; digging is free, the price tags show how far Pfand money goes.",
+  "meta": {
+    "maps": [
+      "dj"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "enter",
+      "type": "place.enter",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [],
+        "else": "message(place.dj.welcome, medium)"
+      }
+    },
+    {
+      "id": "dj",
+      "type": "place.interact",
+      "pos": [
+        0,
+        160
+      ],
+      "params": {
+        "branches": [],
+        "target": "dj",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        160
+      ],
+      "params": {
+        "speaker": "keeper",
+        "vars": []
+      }
+    },
+    {
+      "id": "record_bin",
+      "type": "place.interact",
+      "pos": [
+        0,
+        417
+      ],
+      "params": {
+        "branches": [],
+        "target": "record_bin",
+        "prompt": "prompt.dig"
+      }
+    },
+    {
+      "id": "dig",
+      "type": "place.say",
+      "pos": [
+        380,
+        451
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [
+          {
+            "id": "price",
+            "value": "const(record_price)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "listening",
+      "type": "place.interact",
+      "pos": [
+        0,
+        674
+      ],
+      "params": {
+        "branches": [],
+        "target": "listening",
+        "prompt": "prompt.listen"
+      }
+    },
+    {
+      "id": "listening_look",
+      "type": "place.say",
+      "pos": [
+        380,
+        831
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    },
+    {
+      "id": "speaker",
+      "type": "place.interact",
+      "pos": [
+        0,
+        931
+      ],
+      "params": {
+        "branches": [],
+        "target": "speaker",
+        "prompt": "prompt.look"
+      }
+    },
+    {
+      "id": "speaker_look",
+      "type": "place.say",
+      "pos": [
+        380,
+        1090
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    },
+    {
+      "id": "sofa",
+      "type": "place.interact",
+      "pos": [
+        0,
+        1188
+      ],
+      "params": {
+        "branches": [],
+        "target": "sofa",
+        "prompt": "prompt.sit"
+      }
+    },
+    {
+      "id": "sofa_look",
+      "type": "place.say",
+      "pos": [
+        380,
+        1365
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "dj",
+        "else"
+      ],
+      "to": [
+        "greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "record_bin",
+        "else"
+      ],
+      "to": [
+        "dig",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "listening",
+        "else"
+      ],
+      "to": [
+        "listening_look",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "speaker",
+        "else"
+      ],
+      "to": [
+        "speaker_look",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "sofa",
+        "else"
+      ],
+      "to": [
+        "sofa_look",
+        "in"
+      ]
+    }
+  ]
+}

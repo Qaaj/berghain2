@@ -1,6 +1,7 @@
 import { checkCondition, checkEffects, checkNumber, type CheckContext, type Ref } from './expr';
 import { inputsOf, nodeDef, outputsOf } from './nodes';
-import type { DialogueBranch, DialogueChoice, Graph, MachineExit, Registry } from './types';
+import { inspectKey, placeholders, sayKey } from './places';
+import type { DialogueBranch, DialogueChoice, Graph, MachineExit, PlaceBranch, PlaceInspectParams, PlaceInteractParams, PlaceSayParams, Registry } from './types';
 import { familyOf } from './types';
 
 // Checks graphs one by one (structure, sockets, expressions) and together (flags read but never set, events waited on
@@ -98,9 +99,12 @@ export function validate(input: ValidateInput): { problems: Problem[]; refs: Ref
     }
 
     if (familyOf(g.kind) === 'flow') {
+      // here() names what the place's scene passes in (meta.here); other graphs have no "here"
+      const here = g.kind === 'place' && Array.isArray(g.meta?.here) ? (g.meta.here as string[]) : [];
+      const gctx: CheckContext = { ...ctx, here };
       const expr = (src: unknown, want: 'condition' | 'number' | 'effects', node: string, field: string) => {
         if (typeof src !== 'string' || !src.trim()) return;
-        const r = want === 'condition' ? checkCondition(src, ctx) : want === 'number' ? checkNumber(src, ctx) : checkEffects(src, ctx);
+        const r = want === 'condition' ? checkCondition(src, gctx) : want === 'number' ? checkNumber(src, gctx) : checkEffects(src, gctx);
         for (const d of r.diags) p(`${d.message} (at ${d.at}: ${src})`, node, field, d.severity);
         for (const ref of r.refs) collect(ref, `${gid}/${node}`);
       };
@@ -119,6 +123,20 @@ export function validate(input: ValidateInput): { problems: Problem[]; refs: Ref
         const broke = g.meta?.broke as string | undefined;
         if (broke && !byId.has(broke)) p(`meta.broke points at missing node '${broke}'`);
         if (!(g.id in registry.npcs)) p(`'${g.id}' isn't an npc in the registry`, undefined, undefined, 'warning');
+      } else if (g.kind === 'place') {
+        const enters = g.nodes.filter((n) => n.type === 'place.enter');
+        if (enters.length > 1) p(`has ${enters.length} enter nodes, a place starts one way`);
+        if (g.meta?.here !== undefined && (!Array.isArray(g.meta.here) || g.meta.here.some((h) => typeof h !== 'string' || !/^[a-z0-9_]+$/.test(h)))) {
+          p(`meta.here is a list of lowercase ids`);
+        }
+        const targets = new Map<string, string>();
+        for (const n of g.nodes.filter((x) => x.type === 'place.interact')) {
+          const t = (n.params as PlaceInteractParams).target;
+          if (!t) p(`interact has no target`, n.id, 'target');
+          else if (!/^[a-z0-9_]+(\.[a-z0-9_]+)?$/.test(t)) p(`target '${t}' is lowercase, like pfand, npc.cop or block.bin_black`, n.id, 'target');
+          else if (targets.has(t)) p(`target '${t}' is already handled by '${targets.get(t)}'`, n.id, 'target');
+          else targets.set(t, n.id);
+        }
       } else {
         const starts = g.nodes.filter((n) => n.type === 'machine.start');
         if (starts.length !== 1) p(`needs exactly one start node (has ${starts.length})`);
@@ -160,12 +178,65 @@ export function validate(input: ValidateInput): { problems: Problem[]; refs: Ref
           if (!xs.length) p(`step has no exits, the ${g.kind} gets stuck here`, n.id, undefined, 'warning');
         }
         if (n.type === 'machine.start' && !linked.has('next')) p(`start leads nowhere`, n.id);
+        if (n.type === 'place.enter' || n.type === 'place.interact') {
+          const bs = (n.params.branches as PlaceBranch[] | undefined) ?? [];
+          dupIds(bs, n.id, 'branches', p);
+          bs.forEach((b, i) => {
+            expr(b.when, 'condition', n.id, `branches[${i}].when`);
+            expr(b.do, 'effects', n.id, `branches[${i}].do`);
+            if (!b.do?.trim() && !linked.has(`branch:${b.id}`)) p(`branch '${b.id}' does nothing`, n.id, `branches[${i}]`, 'warning');
+          });
+          expr(n.params.else, 'effects', n.id, 'else');
+          if (n.type === 'place.interact') {
+            const prompt = (n.params as PlaceInteractParams).prompt;
+            if (!prompt) p(`interact has no prompt (a text key like prompt.look)`, n.id, 'prompt', 'warning');
+            else textKey(input, prompt, gid, n.id, problems);
+          }
+        }
+        if (n.type === 'place.say') {
+          const sp = n.params as PlaceSayParams;
+          expr(sp.do, 'effects', n.id, 'do');
+          const vars = sp.vars ?? [];
+          dupIds(vars, n.id, 'vars', p);
+          vars.forEach((v, i) => {
+            if (!v.value?.trim()) p(`var '${v.id}' has no value`, n.id, `vars[${i}].value`);
+            expr(v.value, 'number', n.id, `vars[${i}].value`);
+          });
+          if (sp.ms !== undefined && !(typeof sp.ms === 'number' && sp.ms > 0)) p(`ms is a positive number of milliseconds`, n.id, 'ms');
+          const key = sayKey(g.id, n.id);
+          textKey(input, key, gid, n.id, problems);
+          const said = input.localisation && lookup(input.localisation, key);
+          if (typeof said === 'string') {
+            for (const name of placeholders(said)) {
+              if (name !== 'money' && !vars.some((v) => v.id === name)) p(`the text uses {${name}} but the node has no var '${name}'`, n.id, 'vars', 'warning');
+            }
+          }
+        }
+        if (n.type === 'place.inspect') {
+          const ip = n.params as PlaceInspectParams;
+          if (!ip.art) p(`inspect has no art (texture inspect_<art>)`, n.id, 'art');
+          const spots = ip.spots ?? [];
+          dupIds(spots, n.id, 'spots', p);
+          for (const sub of ['title', 'intro']) textKey(input, inspectKey(g.id, n.id, sub), gid, n.id, problems);
+          spots.forEach((s, i) => {
+            for (const k of ['x', 'y', 'w', 'h'] as const) {
+              if (typeof s[k] !== 'number' || s[k] < 0) p(`spot '${s.id}' needs ${k} (native pixels)`, n.id, `spots[${i}].${k}`);
+            }
+            if (s.item && !(s.item in registry.items)) p(`unknown item '${s.item}'`, n.id, `spots[${i}].item`);
+            expr(s.when, 'condition', n.id, `spots[${i}].when`);
+            expr(s.do, 'effects', n.id, `spots[${i}].do`);
+            textKey(input, inspectKey(g.id, n.id, `${s.id}.look`), gid, n.id, problems);
+            if (s.item) textKey(input, inspectKey(g.id, n.id, `${s.id}.take`), gid, n.id, problems);
+          });
+          if (!spots.length) p(`inspect has no spots`, n.id, 'spots', 'warning');
+        }
       }
 
       // Reachability: everything but the start should have an incoming edge
       const reached = new Set(g.edges.map((e) => e.to[0]));
       for (const n of g.nodes) {
-        if (!n.type.endsWith('.start') && !reached.has(n.id) && n.id !== g.meta?.broke) {
+        const root = n.type.endsWith('.start') || n.type === 'place.enter' || n.type === 'place.interact';
+        if (!root && !reached.has(n.id) && n.id !== g.meta?.broke) {
           p(`nothing leads here`, n.id, undefined, 'warning');
         }
       }

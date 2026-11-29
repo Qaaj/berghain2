@@ -16,6 +16,7 @@ npm run art            # evaluate every asset pipeline (content/pipelines): PNGs
 npm run graph -- validate              # check every content graph; `npm run graph` alone lists every command
 npm run graph -- show jule             # readable outline of a graph (node add/update/remove, connect, set, text set, …)
 npm run graph -- simulate boot 'talk jule: sure, deal, take'   # run a flow scenario; `graph -- test` runs content/tests
+npm run graph -- simulate 'interact spati pfand' 'enter ubahn: fhain, arriving'    # what a place plays
 npm run graph-mcp-check                # end-to-end check of the MCP server (tools/graph/mcp.ts)
 npm run maps           # only the pipelines that build levels (streets, U-Bahn stations, Späti, record shop)
 npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export in art/maps/ and pick it (or: fhain, ubahn, ubahn_fhain)
@@ -23,17 +24,22 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
 
 ## How it fits together
 
-- `src/scenes/` — `Boot` (preload, title) → `Street` ⇄ `Building` (Späti) and `Street` ⇄ `Ubahn`. `Inspect` is an
-  overlay over any of them: the close-up of something you look into (the street container), with hotspots to read or
-  take items from. Views, hotspots and which street blocks open them live in `src/systems/inspect.ts`. `Talk` is the
+- `src/scenes/` — `Boot` (preload, title) → `Street` ⇄ `Building` (Späti, record shop) and `Street` ⇄ `Ubahn`.
+  `Inspect` is an overlay over any of them: the close-up of something you look into (the street container), with
+  hotspots to read or take items from (`place.inspect` nodes; `src/systems/inspect.ts` is the plumbing). `Talk` is the
   same kind of overlay for NPCs you can have a branching conversation with (buy things, get remembered). Both
   talkers are on the Neukölln street: the dealer, and Jule, who fronts you a tenner to buy her weed from him and tips
   you a fiver when you bring it back.
-- Story, missions and conversations are JSON graphs under `content/` (`story/`, `missions/`, `dialogue/<npc>`, plus
-  `registry.json` for items with prices, NPCs, game events and constants), interpreted at runtime by `src/graph/`
-  (design: `docs/content-graphs.md`). `systems/content.ts` runs them over `playerState` as one `flow`: game code calls
-  `flow.emit('<event>')` when something happens and `flow.changed()` after it touches the inventory or wallet; graph
-  messages show in the scene in front. Editing a graph hot-swaps it in `npm run dev` without losing state.
+- Story, missions, conversations and places are JSON graphs under `content/` (`story/`, `missions/`, `dialogue/<npc>`,
+  `places/<place>`, plus `registry.json` for items with prices, NPCs, game events and constants), interpreted at
+  runtime by `src/graph/` (design: `docs/content-graphs.md`). `systems/content.ts` runs them over `playerState` as one
+  `flow`: game code calls `flow.changed()` after it touches the inventory or wallet; graph messages show in the scene
+  in front. Editing a graph hot-swaps it in `npm run dev` without losing state.
+- Every location has a place graph (`neukoelln`, `fhain`, `spati`, `dj`, `ubahn` for both platforms): its arrival
+  messages and what every interactable says and does (the Pfand machine pays and emits `pfand.returned`, the record bin
+  shows a price, the street people answer). Scenes only find interactables (zones, markers, blocks; naming in
+  `src/graph/places.ts`), ask `flow.interact(place, target)` and play the bubbles (`systems/place.ts`); doors, stairs
+  and the train stay scene code. No player-facing content branches in scenes.
   `Street` takes `{district: 'neukoelln' | 'fhain'}` and `Ubahn` takes `{station, arriving}`: boarding the train
   plays a ride inside the carriage and arrives at the other station (Neukölln U7 ⇄ Friedrichshain U5), whose
   stairs lead up to that district's street. Friedrichshain has the Berghain (door marker `berghain`, not enterable yet).
@@ -44,7 +50,8 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
   speech bubbles), `systems/input.ts`, `systems/text.ts` (localisation from `public/assets/localisation/data.json`),
   `systems/state.ts` (shared player state, including `missions`: where the story and each mission are).
 - The Späti interior (`Building`) is laid out by `art/scripts/build_spati_map.py` (props by foot position,
-  collision rects, interaction zones), run by the `spati` pipeline with the props wired in. The train in `Ubahn` is an entity that cycles arrive → open → leave.
+  collision rects, interaction zones the place graph answers), run by the `spati` pipeline with the props wired in.
+  The train in `Ubahn` is an entity that cycles arrive → open → leave.
 - Everything is drawn at a native 16px grid and scaled **3x** (the player sprite is 96px = 32 native). The game is a
   fixed 1280×720, 15 tiles (48px each) tall.
 
@@ -100,7 +107,8 @@ scripted waits. See the `playtest-in-browser` skill.
 
 - TypeScript strict, no unused locals/params (the build fails on them). Match the surrounding style; comments
   explain why, not what.
-- Text shown to players goes in `public/assets/localisation/data.json` (keys are lowercase dotted paths).
+- Text shown to players goes in `public/assets/localisation/data.json` (keys are lowercase dotted paths): graph text
+  under `talk.<npc>`, `missions.<id>`, `place.<place>`; interaction labels under `prompt.<verb>`.
 - Per-session player state lives in `systems/state.ts`; scenes must reset their own fields in `create()`.
 - Commits: small and descriptive; end with the Co-Authored-By trailer the harness gives you. Don't push, force-push,
   or rewrite history unless asked.

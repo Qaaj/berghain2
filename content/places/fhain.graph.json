@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "id": "fhain",
+  "kind": "place",
+  "title": "Friedrichshain",
+  "notes": "Reached by U5. The Berghain is here and you are not getting in yet.",
+  "meta": {
+    "maps": [
+      "fhain"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "enter",
+      "type": "place.enter",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [],
+        "else": "message(place.fhain.name, medium)"
+      }
+    },
+    {
+      "id": "berghain",
+      "type": "place.interact",
+      "pos": [
+        0,
+        160
+      ],
+      "params": {
+        "branches": [],
+        "target": "door.berghain",
+        "prompt": "prompt.queue_up"
+      }
+    },
+    {
+      "id": "bouncer",
+      "type": "place.say",
+      "pos": [
+        380,
+        160
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2600
+      }
+    },
+    {
+      "id": "smoker",
+      "type": "place.interact",
+      "pos": [
+        0,
+        417
+      ],
+      "params": {
+        "branches": [],
+        "target": "npc.smoker",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "smoker_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        419
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "smoker_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        340
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2000
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "berghain",
+        "else"
+      ],
+      "to": [
+        "bouncer",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "smoker",
+        "else"
+      ],
+      "to": [
+        "smoker_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "smoker_greet",
+        "then"
+      ],
+      "to": [
+        "smoker_reply",
+        "in"
+      ]
+    }
+  ]
+}

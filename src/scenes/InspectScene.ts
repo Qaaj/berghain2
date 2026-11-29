@@ -3,7 +3,9 @@ import { FONT, MessageType } from '../config';
 import { flow, showFlowMessages } from '../systems/content';
 import { MessageQueue } from '../systems/messages';
 import { PAD_KEYS, StickSteps } from '../systems/overlay';
-import { INSPECT_VIEWS, type InspectSpot } from '../systems/inspect';
+import { inspectKey } from '../graph/places';
+import type { InspectSpot } from '../graph/types';
+import type { InspectData } from '../systems/inspect';
 import { playerState } from '../systems/state';
 import { localise } from '../systems/text';
 
@@ -11,12 +13,11 @@ const S = 3; // close-up art is exported at 3x, like everything else
 const CAPTION_W = 560;
 const BRACKET = 4; // corner bracket length, native pixels
 
-// The close-up overlay (see systems/inspect.ts). It runs on top of a paused scene: the arrows (WASD, d-pad, stick) move a
+// The close-up overlay of a place.inspect node (see systems/inspect.ts). It runs on top of a paused scene: the arrows (WASD, d-pad, stick) move a
 // cursor between the hotspots, which describes whatever it lands on; the action button takes items out; Escape,
 // Q or Backspace closes it. Clicking a hotspot uses it, clicking outside the picture closes it.
 export class InspectScene extends Phaser.Scene {
-  private view = '';
-  private place = '';
+  private view!: InspectData;
   private from = '';
   private spots: { spot: InspectSpot; sprite?: Phaser.GameObjects.Image }[] = [];
   private selected = 0;
@@ -33,27 +34,31 @@ export class InspectScene extends Phaser.Scene {
     super('Inspect');
   }
 
-  init(data: { view: string; place: string; from: string }) {
-    this.view = data.view;
-    this.place = data.place;
+  init(data: InspectData & { from: string }) {
+    this.view = data;
     this.from = data.from;
+  }
+
+  // place.<place>.<node>.<sub>
+  private text(sub: string) {
+    return localise(this, inspectKey(this.view.place, this.view.node, sub));
   }
 
   create() {
     const { width: W, height: H } = this.scale;
-    const def = INSPECT_VIEWS[this.view];
     this.closing = false;
     this.selected = 0;
     this.stick = new StickSteps();
 
     this.add.rectangle(0, 0, W, H, 0x000000, 0.78).setOrigin(0, 0).setInteractive().on('pointerdown', () => this.close());
-    const bg = this.add.image(W / 2, H / 2 - 30, `inspect_${def.art}`).setInteractive();
+    const { art } = this.view;
+    const bg = this.add.image(W / 2, H / 2 - 30, `inspect_${art}`).setInteractive();
     this.left = Math.round(bg.x - bg.width / 2);
     this.top = Math.round(bg.y - bg.height / 2);
     bg.setPosition(this.left, this.top).setOrigin(0, 0);
 
     this.add
-      .bitmapText(W / 2, this.top - 40, FONT, localise(this, `inspect.${this.view}.title`), MessageType.MEDIUM)
+      .bitmapText(W / 2, this.top - 40, FONT, this.text('title'), MessageType.MEDIUM)
       .setOrigin(0.5, 0);
     this.caption = this.add
       .bitmapText(W / 2, this.top + bg.height + 28, FONT, '', MessageType.SMALL)
@@ -66,12 +71,13 @@ export class InspectScene extends Phaser.Scene {
       .setTint(0x807e7e);
     this.showHint(!!this.input.gamepad?.total);
 
-    this.spots = def.spots
+    this.spots = flow
+      .inspectSpots(this.view.place, this.view.node, this.view.here)
       .filter((spot) => !spot.item || !playerState.looted.includes(this.lootKey(spot)))
       .map((spot) => ({
         spot,
         sprite: spot.item
-          ? this.add.image(this.left + spot.x * S, this.top + spot.y * S, `inspect_${def.art}_${spot.item}`).setOrigin(0, 0)
+          ? this.add.image(this.left + spot.x * S, this.top + spot.y * S, `inspect_${art}_${spot.item}`).setOrigin(0, 0)
           : undefined,
       }));
     // Reading order, so the first press of an arrow goes where you'd expect
@@ -92,7 +98,7 @@ export class InspectScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, alpha: 0.45, duration: 450, yoyo: true, repeat: -1 });
     this.messages = new MessageQueue(this);
     showFlowMessages(this, this.messages);
-    this.caption.setText(localise(this, `inspect.${this.view}.intro`));
+    this.caption.setText(this.text('intro'));
     this.drawCursor();
 
     // The hint follows whatever the player last touched, so it names the buttons they're actually holding
@@ -148,7 +154,7 @@ export class InspectScene extends Phaser.Scene {
   }
 
   private lootKey(spot: InspectSpot) {
-    return `${this.place}:${spot.id}`;
+    return `${this.view.loot}:${spot.id}`;
   }
 
   // Jump to the nearest hotspot in that direction, preferring ones straight ahead over ones off to the side
@@ -173,7 +179,7 @@ export class InspectScene extends Phaser.Scene {
   private select(i: number) {
     if (this.closing || !this.spots[i]) return;
     this.selected = i;
-    this.caption.setText(localise(this, `inspect.${this.view}.${this.spots[i].spot.id}.look`));
+    this.caption.setText(this.text(`${this.spots[i].spot.id}.look`));
     this.drawCursor();
   }
 
@@ -181,18 +187,18 @@ export class InspectScene extends Phaser.Scene {
     const entry = this.spots[this.selected];
     if (!entry) return;
     const { spot, sprite } = entry;
+    // The runtime gives the item and runs the spot's effects, so the story hears about it
+    flow.inspectUse(this.view.place, this.view.node, spot.id, this.view.here);
     if (!spot.item) {
-      const key = `inspect.${this.view}.${spot.id}.use`;
+      const key = inspectKey(this.view.place, this.view.node, `${spot.id}.use`);
       const text = localise(this, key);
       this.caption.setText(text === key ? localise(this, 'inspect.nothing') : text);
       return;
     }
 
-    playerState.inventory.push(spot.item);
     playerState.looted.push(this.lootKey(spot));
     this.messages.show(localise(this, `inventory.${spot.item}`), MessageType.SMALL);
-    flow.changed();
-    this.caption.setText(localise(this, `inspect.${this.view}.${spot.id}.take`));
+    this.caption.setText(this.text(`${spot.id}.take`));
     if (sprite) this.tweens.add({ targets: sprite, y: sprite.y - 30, alpha: 0, duration: 350, onComplete: () => sprite.destroy() });
     this.spots.splice(this.selected, 1);
     this.selected = Math.min(this.selected, this.spots.length - 1);

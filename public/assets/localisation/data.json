@@ -10,24 +10,13 @@
     "interactable": {
       "npc": {
         "smoker": {
-          "action": "TALK",
-          "greet1": "Hi",
-          "greet2": "Mind sharing those cigarettes?",
-          "reply1": "...",
           "reply2": "..."
         },
         "cop": {
-          "action": "TALK",
-          "greet1": "G'day",
           "greet2": "...",
-          "reply1": "Keep your distance",
           "reply2": "..."
         },
         "weirdo": {
-          "action": "TALK",
-          "greet1": "Hi",
-          "greet2": "Where's the party?",
-          "reply1": "burp",
           "reply2": "hiccup"
         },
         "dealer": {
@@ -42,23 +31,10 @@
         "door": "Enter Building",
         "exit": "Leave",
         "bottle": "Pick up",
-        "shopkeeper": "TALK",
-        "pfand": "RETURN BOTTLES",
-        "cat": "PET",
-        "fridge": "LOOK",
-        "freezer": "LOOK",
-        "magazines": "LOOK",
-        "djdoor": "Enter Record Shop",
-        "dj": "TALK",
-        "record_bin": "DIG",
-        "listening": "LISTEN",
-        "speaker": "LOOK",
-        "sofa": "SIT",
-        "berghain": "Queue up"
+        "djdoor": "Enter Record Shop"
       },
       "ubahn": {
         "exit": "Stairs up",
-        "ticket": "BUY TICKET",
         "door": "BOARD"
       }
     },
@@ -69,7 +45,6 @@
     },
     "levels": {
       "level1": {
-        "name": "Neukolln",
         "chapter1": {
           "text": "Get some cigarettes",
           "done": "Got the cigarettes!"
@@ -78,9 +53,6 @@
           "text": "Get some money",
           "done": "Got some money!"
         }
-      },
-      "fhain": {
-        "name": "Friedrichshain"
       }
     },
     "inventory": {
@@ -93,10 +65,6 @@
       "cocaine": "A paper wrap of cocaine."
     },
     "building": {
-      "welcome": {
-        "spati": "Welcome to the Spati",
-        "dj": "Plattenladen. Records only"
-      },
       "ubahn": {
         "welcome": "U-Bahn. Press any key to go back"
       }
@@ -104,33 +72,12 @@
     "game": {
       "over": "Game Over"
     },
-    "welcome": "Welcome to Berghain2",
     "spati": {
-      "shopkeeper": {
-        "greet_a": "Cigarettes? Floor. Do not ask.",
-        "greet_b": "We close at never.",
-        "greet_c": "Enjoy the smokes. Bis spaeter."
-      },
       "pfand": {
-        "empty": "Bring me bottles.",
-        "ok": "Pfand! +0.25 EUR",
         "nomoney": "Machine is thirsty."
-      },
-      "cat": {
-        "purr": "Purr."
-      },
-      "fridge": {
-        "look": "Ice cold. Not free."
-      },
-      "freezer": {
-        "look": "Eis. Mostly freezer burn."
-      },
-      "magazines": {
-        "look": "Old flyers. All sold out."
       }
     },
     "ubahn": {
-      "ticket": "Single ticket 3.50 EUR. You have",
       "closing": "Zurueckbleiben bitte!",
       "nextstop": "NEXT STOP",
       "neukoelln": {
@@ -142,98 +89,10 @@
         "announce": "U5 nach Hoenow"
       }
     },
-    "dj": {
-      "dj": {
-        "greet_a": "No requests.",
-        "greet_b": "Vinyl only. Phones in the pocket.",
-        "greet_c": "I played the Panorama Bar once. Sunday, 11 am."
-      },
-      "record_bin": {
-        "find_1": "Minimal techno, white label.",
-        "find_2": "A dub plate. Nobody knows who.",
-        "find_3": "Schlager. Wrong bin.",
-        "find_4": "Detroit, 1993. Mint.",
-        "price": "Price tag:"
-      },
-      "listening": {
-        "look": "Unz. Unz. Unz. Unz."
-      },
-      "speaker": {
-        "look": "Your ribcage is now part of the bassline."
-      },
-      "sofa": {
-        "look": "Someone has been sleeping here since Friday."
-      }
-    },
     "inspect": {
       "hint": "ARROWS choose   E use   ESC close",
       "hint_pad": "STICK choose   A use   B close",
-      "nothing": "Nothing useful.",
-      "container": {
-        "cup": {
-          "look": "A coffee to go. It went.",
-          "use": "Cold dregs. No thanks."
-        },
-        "banana": {
-          "look": "A banana peel.",
-          "use": "Classic. Not falling for it."
-        },
-        "pizza": {
-          "look": "A pizza box, greasy.",
-          "use": "Empty. Not even a crust."
-        },
-        "paper": {
-          "look": "Yesterday's Berliner Kurier.",
-          "use": "Horoscope says: look in the bin."
-        },
-        "bag_white": {
-          "look": "A tied bin bag.",
-          "use": "Squishy. Better not."
-        },
-        "bag_yellow": {
-          "look": "A Gelber Sack. Plastic only.",
-          "use": "Yoghurt pots, all licked clean."
-        },
-        "prompt": "Look inside",
-        "title": "The container",
-        "intro": "It smells like the inside of a kebab.",
-        "bottle": {
-          "look": "An empty beer bottle! Worth 25 cents Pfand.",
-          "take": "Pfand secured."
-        }
-      },
-      "container_closed": {
-        "cup": {
-          "look": "A coffee to go. It went.",
-          "use": "Cold dregs. No thanks."
-        },
-        "banana": {
-          "look": "A banana peel.",
-          "use": "Classic. Not falling for it."
-        },
-        "pizza": {
-          "look": "A pizza box, greasy.",
-          "use": "Empty. Not even a crust."
-        },
-        "paper": {
-          "look": "Yesterday's Berliner Kurier.",
-          "use": "Horoscope says: look in the bin."
-        },
-        "bag_white": {
-          "look": "A tied bin bag.",
-          "use": "Squishy. Better not."
-        },
-        "bag_yellow": {
-          "look": "A Gelber Sack. Plastic only.",
-          "use": "Yoghurt pots, all licked clean."
-        },
-        "prompt": "Look inside",
-        "title": "The container",
-        "intro": "Someone already went through this one."
-      }
-    },
-    "berghain": {
-      "bouncer": "Not tonight."
+      "nothing": "Nothing useful."
     },
     "talk": {
       "hint": "ARROWS choose   E say   ESC walk away",
@@ -391,6 +250,121 @@
         "asked": "Buy a bag of weed from the dealer for Jule",
         "done": "Jule got her weed"
       }
+    },
+    "prompt": {
+      "talk": "TALK",
+      "look": "LOOK",
+      "pet": "PET",
+      "return_bottles": "RETURN BOTTLES",
+      "dig": "DIG",
+      "listen": "LISTEN",
+      "sit": "SIT",
+      "queue_up": "Queue up",
+      "buy_ticket": "BUY TICKET",
+      "look_inside": "Look inside"
+    },
+    "place": {
+      "neukoelln": {
+        "welcome": "Welcome to Berghain2",
+        "name": "Neukolln",
+        "purr": "Purr.",
+        "smoker_greet": "Hi",
+        "smoker_reply": "...",
+        "cop_greet": "G'day",
+        "cop_reply": "Keep your distance",
+        "weirdo_greet": "Hi",
+        "weirdo_reply": "burp",
+        "container": {
+          "cup": {
+            "look": "A coffee to go. It went.",
+            "use": "Cold dregs. No thanks."
+          },
+          "banana": {
+            "look": "A banana peel.",
+            "use": "Classic. Not falling for it."
+          },
+          "pizza": {
+            "look": "A pizza box, greasy.",
+            "use": "Empty. Not even a crust."
+          },
+          "paper": {
+            "look": "Yesterday's Berliner Kurier.",
+            "use": "Horoscope says: look in the bin."
+          },
+          "bag_white": {
+            "look": "A tied bin bag.",
+            "use": "Squishy. Better not."
+          },
+          "bag_yellow": {
+            "look": "A Gelber Sack. Plastic only.",
+            "use": "Yoghurt pots, all licked clean."
+          },
+          "title": "The container",
+          "intro": "It smells like the inside of a kebab.",
+          "bottle": {
+            "look": "An empty beer bottle! Worth 25 cents Pfand.",
+            "take": "Pfand secured."
+          }
+        },
+        "container_closed": {
+          "cup": {
+            "look": "A coffee to go. It went.",
+            "use": "Cold dregs. No thanks."
+          },
+          "banana": {
+            "look": "A banana peel.",
+            "use": "Classic. Not falling for it."
+          },
+          "pizza": {
+            "look": "A pizza box, greasy.",
+            "use": "Empty. Not even a crust."
+          },
+          "paper": {
+            "look": "Yesterday's Berliner Kurier.",
+            "use": "Horoscope says: look in the bin."
+          },
+          "bag_white": {
+            "look": "A tied bin bag.",
+            "use": "Squishy. Better not."
+          },
+          "bag_yellow": {
+            "look": "A Gelber Sack. Plastic only.",
+            "use": "Yoghurt pots, all licked clean."
+          },
+          "title": "The container",
+          "intro": "Someone already went through this one."
+        }
+      },
+      "fhain": {
+        "name": "Friedrichshain",
+        "smoker_greet": "Hi",
+        "smoker_reply": "...",
+        "bouncer": "Not tonight."
+      },
+      "ubahn": {
+        "ticket": "Single ticket {price} EUR. You have {money} EUR",
+        "smoker_greet": "Mind sharing those cigarettes?",
+        "weirdo_greet": "Where's the party?"
+      },
+      "spati": {
+        "welcome": "Welcome to the Spati",
+        "greet": "Cigarettes? Floor. Do not ask.|We close at never.",
+        "greet_smokes": "Enjoy the smokes. Bis spaeter.",
+        "pfand_ok": "Pfand! +{deposit} EUR",
+        "pfand_empty": "Bring me bottles.",
+        "purr": "Purr.",
+        "fridge_look": "Ice cold. Not free.",
+        "freezer_look": "Eis. Mostly freezer burn.",
+        "magazines_look": "Old flyers. All sold out."
+      },
+      "dj": {
+        "welcome": "Plattenladen. Records only",
+        "greet": "No requests.|Vinyl only. Phones in the pocket.|I played the Panorama Bar once. Sunday, 11 am.",
+        "dig": "Minimal techno, white label. Price tag: {price} EUR|A dub plate. Nobody knows who. Price tag: {price} EUR|Schlager. Wrong bin. Price tag: {price} EUR|Detroit, 1993. Mint. Price tag: {price} EUR",
+        "listening_look": "Unz. Unz. Unz. Unz.",
+        "speaker_look": "Your ribcage is now part of the bassline.",
+        "sofa_look": "Someone has been sleeping here since Friday."
+      }
     }
   },
   "de": {
@@ -404,24 +378,13 @@
     "interactable": {
       "npc": {
         "smoker": {
-          "action": "TALK",
-          "greet1": "Hi",
-          "greet2": "Mind sharing those cigarettes?",
-          "reply1": "...",
           "reply2": "..."
         },
         "cop": {
-          "action": "TALK",
-          "greet1": "G'day",
           "greet2": "...",
-          "reply1": "Keep your distance",
           "reply2": "..."
         },
         "weirdo": {
-          "action": "TALK",
-          "greet1": "Hi",
-          "greet2": "Where's the party?",
-          "reply1": "burp",
           "reply2": "hiccup"
         },
         "dealer": {
@@ -436,23 +399,10 @@
         "door": "Enter Building",
         "exit": "Leave",
         "bottle": "Pick up",
-        "shopkeeper": "TALK",
-        "pfand": "RETURN BOTTLES",
-        "cat": "PET",
-        "fridge": "LOOK",
-        "freezer": "LOOK",
-        "magazines": "LOOK",
-        "djdoor": "Enter Record Shop",
-        "dj": "TALK",
-        "record_bin": "DIG",
-        "listening": "LISTEN",
-        "speaker": "LOOK",
-        "sofa": "SIT",
-        "berghain": "Anstellen"
+        "djdoor": "Enter Record Shop"
       },
       "ubahn": {
         "exit": "Stairs up",
-        "ticket": "BUY TICKET",
         "door": "BOARD"
       }
     },
@@ -463,7 +413,6 @@
     },
     "levels": {
       "level1": {
-        "name": "Neukolln",
         "chapter1": {
           "text": "Get some cigarettes",
           "done": "Got the cigarettes!"
@@ -472,9 +421,6 @@
           "text": "Get some money",
           "done": "Got some money!"
         }
-      },
-      "fhain": {
-        "name": "Friedrichshain"
       }
     },
     "inventory": {
@@ -487,10 +433,6 @@
       "cocaine": "A paper wrap of cocaine."
     },
     "building": {
-      "welcome": {
-        "spati": "Welcome to the Spati",
-        "dj": "Plattenladen. Records only"
-      },
       "ubahn": {
         "welcome": "U-Bahn. Press any key to go back"
       }
@@ -498,33 +440,12 @@
     "game": {
       "over": "Game Over"
     },
-    "welcome": "Welcome to Berghain2",
     "spati": {
-      "shopkeeper": {
-        "greet_a": "Cigarettes? Floor. Do not ask.",
-        "greet_b": "We close at never.",
-        "greet_c": "Enjoy the smokes. Bis spaeter."
-      },
       "pfand": {
-        "empty": "Bring me bottles.",
-        "ok": "Pfand! +0.25 EUR",
         "nomoney": "Machine is thirsty."
-      },
-      "cat": {
-        "purr": "Purr."
-      },
-      "fridge": {
-        "look": "Ice cold. Not free."
-      },
-      "freezer": {
-        "look": "Eis. Mostly freezer burn."
-      },
-      "magazines": {
-        "look": "Old flyers. All sold out."
       }
     },
     "ubahn": {
-      "ticket": "Single ticket 3.50 EUR. You have",
       "closing": "Zurueckbleiben bitte!",
       "nextstop": "NAECHSTER HALT",
       "neukoelln": {
@@ -536,98 +457,10 @@
         "announce": "U5 nach Hoenow"
       }
     },
-    "dj": {
-      "dj": {
-        "greet_a": "No requests.",
-        "greet_b": "Vinyl only. Phones in the pocket.",
-        "greet_c": "I played the Panorama Bar once. Sunday, 11 am."
-      },
-      "record_bin": {
-        "find_1": "Minimal techno, white label.",
-        "find_2": "A dub plate. Nobody knows who.",
-        "find_3": "Schlager. Wrong bin.",
-        "find_4": "Detroit, 1993. Mint.",
-        "price": "Price tag:"
-      },
-      "listening": {
-        "look": "Unz. Unz. Unz. Unz."
-      },
-      "speaker": {
-        "look": "Your ribcage is now part of the bassline."
-      },
-      "sofa": {
-        "look": "Someone has been sleeping here since Friday."
-      }
-    },
     "inspect": {
       "hint": "ARROWS choose   E use   ESC close",
       "hint_pad": "STICK choose   A use   B close",
-      "nothing": "Nothing useful.",
-      "container": {
-        "cup": {
-          "look": "A coffee to go. It went.",
-          "use": "Cold dregs. No thanks."
-        },
-        "banana": {
-          "look": "A banana peel.",
-          "use": "Classic. Not falling for it."
-        },
-        "pizza": {
-          "look": "A pizza box, greasy.",
-          "use": "Empty. Not even a crust."
-        },
-        "paper": {
-          "look": "Yesterday's Berliner Kurier.",
-          "use": "Horoscope says: look in the bin."
-        },
-        "bag_white": {
-          "look": "A tied bin bag.",
-          "use": "Squishy. Better not."
-        },
-        "bag_yellow": {
-          "look": "A Gelber Sack. Plastic only.",
-          "use": "Yoghurt pots, all licked clean."
-        },
-        "prompt": "Look inside",
-        "title": "The container",
-        "intro": "It smells like the inside of a kebab.",
-        "bottle": {
-          "look": "An empty beer bottle! Worth 25 cents Pfand.",
-          "take": "Pfand secured."
-        }
-      },
-      "container_closed": {
-        "cup": {
-          "look": "A coffee to go. It went.",
-          "use": "Cold dregs. No thanks."
-        },
-        "banana": {
-          "look": "A banana peel.",
-          "use": "Classic. Not falling for it."
-        },
-        "pizza": {
-          "look": "A pizza box, greasy.",
-          "use": "Empty. Not even a crust."
-        },
-        "paper": {
-          "look": "Yesterday's Berliner Kurier.",
-          "use": "Horoscope says: look in the bin."
-        },
-        "bag_white": {
-          "look": "A tied bin bag.",
-          "use": "Squishy. Better not."
-        },
-        "bag_yellow": {
-          "look": "A Gelber Sack. Plastic only.",
-          "use": "Yoghurt pots, all licked clean."
-        },
-        "prompt": "Look inside",
-        "title": "The container",
-        "intro": "Someone already went through this one."
-      }
-    },
-    "berghain": {
-      "bouncer": "Heute nicht."
+      "nothing": "Nothing useful."
     },
     "talk": {
       "hint": "ARROWS choose   E say   ESC walk away",
@@ -784,6 +617,121 @@
         "title": "Jules Besorgung",
         "asked": "Kauf beim Dealer ein Tütchen Gras für Jule",
         "done": "Jule hat ihr Gras"
+      }
+    },
+    "prompt": {
+      "talk": "TALK",
+      "look": "LOOK",
+      "pet": "PET",
+      "return_bottles": "RETURN BOTTLES",
+      "dig": "DIG",
+      "listen": "LISTEN",
+      "sit": "SIT",
+      "queue_up": "Anstellen",
+      "buy_ticket": "BUY TICKET",
+      "look_inside": "Look inside"
+    },
+    "place": {
+      "neukoelln": {
+        "welcome": "Welcome to Berghain2",
+        "name": "Neukolln",
+        "purr": "Purr.",
+        "smoker_greet": "Hi",
+        "smoker_reply": "...",
+        "cop_greet": "G'day",
+        "cop_reply": "Keep your distance",
+        "weirdo_greet": "Hi",
+        "weirdo_reply": "burp",
+        "container": {
+          "cup": {
+            "look": "A coffee to go. It went.",
+            "use": "Cold dregs. No thanks."
+          },
+          "banana": {
+            "look": "A banana peel.",
+            "use": "Classic. Not falling for it."
+          },
+          "pizza": {
+            "look": "A pizza box, greasy.",
+            "use": "Empty. Not even a crust."
+          },
+          "paper": {
+            "look": "Yesterday's Berliner Kurier.",
+            "use": "Horoscope says: look in the bin."
+          },
+          "bag_white": {
+            "look": "A tied bin bag.",
+            "use": "Squishy. Better not."
+          },
+          "bag_yellow": {
+            "look": "A Gelber Sack. Plastic only.",
+            "use": "Yoghurt pots, all licked clean."
+          },
+          "title": "The container",
+          "intro": "It smells like the inside of a kebab.",
+          "bottle": {
+            "look": "An empty beer bottle! Worth 25 cents Pfand.",
+            "take": "Pfand secured."
+          }
+        },
+        "container_closed": {
+          "cup": {
+            "look": "A coffee to go. It went.",
+            "use": "Cold dregs. No thanks."
+          },
+          "banana": {
+            "look": "A banana peel.",
+            "use": "Classic. Not falling for it."
+          },
+          "pizza": {
+            "look": "A pizza box, greasy.",
+            "use": "Empty. Not even a crust."
+          },
+          "paper": {
+            "look": "Yesterday's Berliner Kurier.",
+            "use": "Horoscope says: look in the bin."
+          },
+          "bag_white": {
+            "look": "A tied bin bag.",
+            "use": "Squishy. Better not."
+          },
+          "bag_yellow": {
+            "look": "A Gelber Sack. Plastic only.",
+            "use": "Yoghurt pots, all licked clean."
+          },
+          "title": "The container",
+          "intro": "Someone already went through this one."
+        }
+      },
+      "fhain": {
+        "name": "Friedrichshain",
+        "smoker_greet": "Hi",
+        "smoker_reply": "...",
+        "bouncer": "Heute nicht."
+      },
+      "ubahn": {
+        "ticket": "Single ticket {price} EUR. You have {money} EUR",
+        "smoker_greet": "Mind sharing those cigarettes?",
+        "weirdo_greet": "Where's the party?"
+      },
+      "spati": {
+        "welcome": "Welcome to the Spati",
+        "greet": "Cigarettes? Floor. Do not ask.|We close at never.",
+        "greet_smokes": "Enjoy the smokes. Bis spaeter.",
+        "pfand_ok": "Pfand! +{deposit} EUR",
+        "pfand_empty": "Bring me bottles.",
+        "purr": "Purr.",
+        "fridge_look": "Ice cold. Not free.",
+        "freezer_look": "Eis. Mostly freezer burn.",
+        "magazines_look": "Old flyers. All sold out."
+      },
+      "dj": {
+        "welcome": "Plattenladen. Records only",
+        "greet": "No requests.|Vinyl only. Phones in the pocket.|I played the Panorama Bar once. Sunday, 11 am.",
+        "dig": "Minimal techno, white label. Price tag: {price} EUR|A dub plate. Nobody knows who. Price tag: {price} EUR|Schlager. Wrong bin. Price tag: {price} EUR|Detroit, 1993. Mint. Price tag: {price} EUR",
+        "listening_look": "Unz. Unz. Unz. Unz.",
+        "speaker_look": "Your ribcage is now part of the bassline.",
+        "sofa_look": "Someone has been sleeping here since Friday."
       }
     }
   }
