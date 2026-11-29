@@ -22,6 +22,7 @@ export interface SocketDef {
   type: SocketType;
   label?: string;
   multi?: boolean; // an input that accepts several edges (flow inputs always do)
+  optional?: boolean; // pipeline inputs: may stay unconnected (the others are required)
 }
 
 export type ParamType =
