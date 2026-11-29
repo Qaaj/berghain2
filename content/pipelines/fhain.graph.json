@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "fhain",
+  "kind": "pipeline",
+  "title": "Friedrichshain street tile kit",
+  "notes": "The Friedrichshain street tileset with the Berghain, and its block catalog. Drawn by art/scripts/fhain_art.py.",
+  "nodes": [
+    {
+      "id": "friedrichshain_street",
+      "type": "source.tilesheet",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "fhain_art",
+        "function": "build"
+      }
+    },
+    {
+      "id": "friedrichshain_street_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "art/tilesets/friedrichshain_street.png",
+        "scale": 1,
+        "aseprite": "art/friedrichshain_street.aseprite"
+      }
+    },
+    {
+      "id": "friedrichshain_street_catalog",
+      "type": "out.data",
+      "pos": [
+        340,
+        130
+      ],
+      "params": {
+        "path": "art/tilesets/friedrichshain_street.json"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "friedrichshain_street",
+        "image"
+      ],
+      "to": [
+        "friedrichshain_street_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "friedrichshain_street",
+        "catalog"
+      ],
+      "to": [
+        "friedrichshain_street_catalog",
+        "text"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "street",
+  "kind": "pipeline",
+  "title": "Neukölln street tile kit",
+  "notes": "The Neukölln street tileset (native 16px, imported into Sprite Fusion) and its block catalog. Drawn by art/scripts/street_art.py.",
+  "nodes": [
+    {
+      "id": "neukoelln_street",
+      "type": "source.tilesheet",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "street_art",
+        "function": "build"
+      }
+    },
+    {
+      "id": "neukoelln_street_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "art/tilesets/neukoelln_street.png",
+        "scale": 1,
+        "aseprite": "art/neukoelln_street.aseprite"
+      }
+    },
+    {
+      "id": "neukoelln_street_catalog",
+      "type": "out.data",
+      "pos": [
+        340,
+        130
+      ],
+      "params": {
+        "path": "art/tilesets/neukoelln_street.json"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "neukoelln_street",
+        "image"
+      ],
+      "to": [
+        "neukoelln_street_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "neukoelln_street",
+        "catalog"
+      ],
+      "to": [
+        "neukoelln_street_catalog",
+        "text"
+      ]
+    }
+  ]
+}

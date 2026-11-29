@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "id": "npc",
+  "kind": "pipeline",
+  "title": "NPCs and pickups",
+  "notes": "The talking NPCs (street sprite sheets, conversation close-ups) and the HUD pickups the dealer sells. Drawn by art/scripts/npc_art.py.",
+  "nodes": [
+    {
+      "id": "dealer",
+      "type": "source.python",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "dealer"
+      }
+    },
+    {
+      "id": "dealer_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "public/assets/npc/dealer.png",
+        "scale": 3,
+        "aseprite": "art/npc_dealer.aseprite"
+      }
+    },
+    {
+      "id": "talk",
+      "type": "source.python",
+      "pos": [
+        0,
+        150
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "talk"
+      }
+    },
+    {
+      "id": "talk_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        150
+      ],
+      "params": {
+        "path": "public/assets/talk/dealer.png",
+        "scale": 3,
+        "aseprite": "art/npc_dealer_talk.aseprite"
+      }
+    },
+    {
+      "id": "jule",
+      "type": "source.python",
+      "pos": [
+        0,
+        300
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "jule"
+      }
+    },
+    {
+      "id": "jule_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "path": "public/assets/npc/jule.png",
+        "scale": 3,
+        "aseprite": "art/npc_jule.aseprite"
+      }
+    },
+    {
+      "id": "jule_talk",
+      "type": "source.python",
+      "pos": [
+        0,
+        450
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "jule_talk"
+      }
+    },
+    {
+      "id": "jule_talk_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        450
+      ],
+      "params": {
+        "path": "public/assets/talk/jule.png",
+        "scale": 3,
+        "aseprite": "art/npc_jule_talk.aseprite"
+      }
+    },
+    {
+      "id": "weed",
+      "type": "source.python",
+      "pos": [
+        0,
+        600
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "weed"
+      }
+    },
+    {
+      "id": "weed_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        600
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_weed.png",
+        "scale": 3,
+        "aseprite": "art/npc_pickup_weed.aseprite"
+      }
+    },
+    {
+      "id": "ketamine",
+      "type": "source.python",
+      "pos": [
+        0,
+        750
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "ketamine"
+      }
+    },
+    {
+      "id": "ketamine_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        750
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_ketamine.png",
+        "scale": 3,
+        "aseprite": "art/npc_pickup_ketamine.aseprite"
+      }
+    },
+    {
+      "id": "cocaine",
+      "type": "source.python",
+      "pos": [
+        0,
+        900
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "cocaine"
+      }
+    },
+    {
+      "id": "cocaine_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        900
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_cocaine.png",
+        "scale": 3,
+        "aseprite": "art/npc_pickup_cocaine.aseprite"
+      }
+    },
+    {
+      "id": "heroin",
+      "type": "source.python",
+      "pos": [
+        0,
+        1050
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "heroin"
+      }
+    },
+    {
+      "id": "heroin_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1050
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_heroin.png",
+        "scale": 3,
+        "aseprite": "art/npc_pickup_heroin.aseprite"
+      }
+    },
+    {
+      "id": "poppers",
+      "type": "source.python",
+      "pos": [
+        0,
+        1200
+      ],
+      "params": {
+        "module": "npc_art",
+        "function": "poppers"
+      }
+    },
+    {
+      "id": "poppers_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1200
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_poppers.png",
+        "scale": 3,
+        "aseprite": "art/npc_pickup_poppers.aseprite"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "dealer",
+        "image"
+      ],
+      "to": [
+        "dealer_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "talk",
+        "image"
+      ],
+      "to": [
+        "talk_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "jule",
+        "image"
+      ],
+      "to": [
+        "jule_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "jule_talk",
+        "image"
+      ],
+      "to": [
+        "jule_talk_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "weed",
+        "image"
+      ],
+      "to": [
+        "weed_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ketamine",
+        "image"
+      ],
+      "to": [
+        "ketamine_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cocaine",
+        "image"
+      ],
+      "to": [
+        "cocaine_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "heroin",
+        "image"
+      ],
+      "to": [
+        "heroin_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "poppers",
+        "image"
+      ],
+      "to": [
+        "poppers_png",
+        "image"
+      ]
+    }
+  ]
+}

@@ -57,7 +57,8 @@ def wall_pixels(s, ox, y0, y1, rng):
             s.set(ox + x, y, col)
 
 
-def make_tiles(studio):
+def tiles():
+    """The floor/wall/door strip, drawn without touching Aseprite (the pipeline's source.python calls this)."""
     s = Sprite(16 * len(TILE_NAMES), 16, outline=False)
     r = noise(7)
     floor_tile(s, 0, 0, r)
@@ -112,7 +113,11 @@ def make_tiles(studio):
         s.hline(ox, 0, 16, '#3c3a3a')
         for k in range(5):
             s.set(ox + (5 + k * 2 if jamb == 'L' else 3 + k * 2), 3 + k * 2, '#1c2547')
-    studio.make('spati_tiles', s, 'building/spati/spati_tiles.png')
+    return s
+
+
+def make_tiles(studio):
+    studio.make('spati_tiles', tiles(), 'building/spati/spati_tiles.png')
 
 
 T_COLORS = ['#2f5550', '#356059']

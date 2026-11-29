@@ -129,3 +129,24 @@ How an exit fires:
 | `start(mission)` | effect: start a mission |
 | `chapter(n)` | effect: set the chapter (story only, by convention) |
 | `message(key, size?)` | effect: show a localised message (`small`, `medium`, `large`) |
+
+## Pipeline node types
+
+Registered in `src/graph/pipeline-nodes.ts`, evaluated by `tools/graph/pipeline/` (`npm run graph -- run`). Every
+image value is a list of variants; ops map over them, `pick` chooses one, and `out.asset` takes exactly one.
+
+| Type | What it does |
+|---|---|
+| `source.python`, `source.tilesheet` | call a drawing function in `art/scripts/<module>.py` (a `Sprite`, or a `TileSheet` plus its catalog) |
+| `source.file` | an existing PNG |
+| `source.llm_image`, `source.llm_edit`, `llm.text`, `vision.rank` | model nodes: pinned results from `art/generated/`, the provider only on regenerate |
+| `text.prompt` | template with `{a}`…`{d}` |
+| `palette.spriteart`, `palette.custom` | palettes for `op.quantize` |
+| `op.downscale`, `op.quantize`, `op.outline`, `op.remove_bg`, `op.crop`, `op.scale`, `op.sheet`, `op.compose` | Pillow ops in the Python worker |
+| `pick` | the A/B node: candidates in edge order, `picked` index (or a connected `index`) |
+| `out.asset`, `out.data` | write a file under `public/assets/` (or `art/tilesets/` for tile kits); one owner per file; optional `.aseprite` copy |
+
+Node statuses: `cached`, `ran`, `pinned`, `unpinned` (variants of the last regenerate, not shippable), `missing`
+(never generated for these inputs), `error`, `skipped` (an input failed). The pin hash covers the node's type, params
+(except `count`) and input contents, so changing a prompt upstream asks for a new generation.
+

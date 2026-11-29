@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "id": "dj",
+  "kind": "pipeline",
+  "title": "Record shop interior",
+  "notes": "Interior floor/wall tiles and props (placed by foot position in the map builder). Drawn by art/scripts/dj_art.py.",
+  "nodes": [
+    {
+      "id": "tiles",
+      "type": "source.python",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "tiles"
+      }
+    },
+    {
+      "id": "tiles_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "public/assets/building/dj/dj_tiles.png",
+        "scale": 3,
+        "aseprite": "art/dj_tiles.aseprite"
+      }
+    },
+    {
+      "id": "dj_booth",
+      "type": "source.python",
+      "pos": [
+        0,
+        150
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "dj_booth"
+      }
+    },
+    {
+      "id": "dj_booth_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        150
+      ],
+      "params": {
+        "path": "public/assets/building/dj/dj_booth.png",
+        "scale": 3,
+        "aseprite": "art/dj_dj_booth.aseprite"
+      }
+    },
+    {
+      "id": "dj",
+      "type": "source.python",
+      "pos": [
+        0,
+        300
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "dj"
+      }
+    },
+    {
+      "id": "dj_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "path": "public/assets/building/dj/dj.png",
+        "scale": 3,
+        "aseprite": "art/dj_dj.aseprite"
+      }
+    },
+    {
+      "id": "record_bin",
+      "type": "source.python",
+      "pos": [
+        0,
+        450
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "record_bin"
+      }
+    },
+    {
+      "id": "record_bin_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        450
+      ],
+      "params": {
+        "path": "public/assets/building/dj/record_bin.png",
+        "scale": 3,
+        "aseprite": "art/dj_record_bin.aseprite"
+      }
+    },
+    {
+      "id": "record_wall",
+      "type": "source.python",
+      "pos": [
+        0,
+        600
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "record_wall"
+      }
+    },
+    {
+      "id": "record_wall_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        600
+      ],
+      "params": {
+        "path": "public/assets/building/dj/record_wall.png",
+        "scale": 3,
+        "aseprite": "art/dj_record_wall.aseprite"
+      }
+    },
+    {
+      "id": "speaker",
+      "type": "source.python",
+      "pos": [
+        0,
+        750
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "speaker"
+      }
+    },
+    {
+      "id": "speaker_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        750
+      ],
+      "params": {
+        "path": "public/assets/building/dj/speaker.png",
+        "scale": 3,
+        "aseprite": "art/dj_speaker.aseprite"
+      }
+    },
+    {
+      "id": "neon_records",
+      "type": "source.python",
+      "pos": [
+        0,
+        900
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "neon_records"
+      }
+    },
+    {
+      "id": "neon_records_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        900
+      ],
+      "params": {
+        "path": "public/assets/building/dj/neon_records.png",
+        "scale": 3,
+        "aseprite": "art/dj_neon_records.aseprite"
+      }
+    },
+    {
+      "id": "poster_techno",
+      "type": "source.python",
+      "pos": [
+        0,
+        1050
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "poster_techno"
+      }
+    },
+    {
+      "id": "poster_techno_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1050
+      ],
+      "params": {
+        "path": "public/assets/building/dj/poster_techno.png",
+        "scale": 3,
+        "aseprite": "art/dj_poster_techno.aseprite"
+      }
+    },
+    {
+      "id": "disco_ball",
+      "type": "source.python",
+      "pos": [
+        0,
+        1200
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "disco_ball"
+      }
+    },
+    {
+      "id": "disco_ball_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1200
+      ],
+      "params": {
+        "path": "public/assets/building/dj/disco_ball.png",
+        "scale": 3,
+        "aseprite": "art/dj_disco_ball.aseprite"
+      }
+    },
+    {
+      "id": "listening_station",
+      "type": "source.python",
+      "pos": [
+        0,
+        1350
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "listening_station"
+      }
+    },
+    {
+      "id": "listening_station_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1350
+      ],
+      "params": {
+        "path": "public/assets/building/dj/listening_station.png",
+        "scale": 3,
+        "aseprite": "art/dj_listening_station.aseprite"
+      }
+    },
+    {
+      "id": "sofa",
+      "type": "source.python",
+      "pos": [
+        0,
+        1500
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "sofa"
+      }
+    },
+    {
+      "id": "sofa_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1500
+      ],
+      "params": {
+        "path": "public/assets/building/dj/sofa.png",
+        "scale": 3,
+        "aseprite": "art/dj_sofa.aseprite"
+      }
+    },
+    {
+      "id": "doormat_dj",
+      "type": "source.python",
+      "pos": [
+        0,
+        1650
+      ],
+      "params": {
+        "module": "dj_art",
+        "function": "doormat_dj"
+      }
+    },
+    {
+      "id": "doormat_dj_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1650
+      ],
+      "params": {
+        "path": "public/assets/building/dj/doormat_dj.png",
+        "scale": 3,
+        "aseprite": "art/dj_doormat_dj.aseprite"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "tiles",
+        "image"
+      ],
+      "to": [
+        "tiles_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "dj_booth",
+        "image"
+      ],
+      "to": [
+        "dj_booth_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "dj",
+        "image"
+      ],
+      "to": [
+        "dj_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "record_bin",
+        "image"
+      ],
+      "to": [
+        "record_bin_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "record_wall",
+        "image"
+      ],
+      "to": [
+        "record_wall_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "speaker",
+        "image"
+      ],
+      "to": [
+        "speaker_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "neon_records",
+        "image"
+      ],
+      "to": [
+        "neon_records_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "poster_techno",
+        "image"
+      ],
+      "to": [
+        "poster_techno_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "disco_ball",
+        "image"
+      ],
+      "to": [
+        "disco_ball_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "listening_station",
+        "image"
+      ],
+      "to": [
+        "listening_station_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "sofa",
+        "image"
+      ],
+      "to": [
+        "sofa_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "doormat_dj",
+        "image"
+      ],
+      "to": [
+        "doormat_dj_png",
+        "image"
+      ]
+    }
+  ]
+}

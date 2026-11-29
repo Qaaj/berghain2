@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "id": "ubahn",
+  "kind": "pipeline",
+  "title": "U-Bahn",
+  "notes": "Both station tile kits (Neukölln U7, Friedrichshain U5) and the train cars; the cab display shows the line. Drawn by art/scripts/ubahn_art.py.",
+  "nodes": [
+    {
+      "id": "ubahn_station",
+      "type": "source.tilesheet",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "build",
+        "args": "[\"neukoelln\"]"
+      }
+    },
+    {
+      "id": "ubahn_station_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "art/tilesets/ubahn_station.png",
+        "scale": 1,
+        "aseprite": "art/ubahn_station.aseprite"
+      }
+    },
+    {
+      "id": "ubahn_station_catalog",
+      "type": "out.data",
+      "pos": [
+        340,
+        130
+      ],
+      "params": {
+        "path": "art/tilesets/ubahn_station.json"
+      }
+    },
+    {
+      "id": "ubahn_fhain",
+      "type": "source.tilesheet",
+      "pos": [
+        0,
+        280
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "build",
+        "args": "[\"fhain\"]"
+      }
+    },
+    {
+      "id": "ubahn_fhain_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        280
+      ],
+      "params": {
+        "path": "art/tilesets/ubahn_fhain.png",
+        "scale": 1,
+        "aseprite": "art/ubahn_fhain.aseprite"
+      }
+    },
+    {
+      "id": "ubahn_fhain_catalog",
+      "type": "out.data",
+      "pos": [
+        340,
+        410
+      ],
+      "params": {
+        "path": "art/tilesets/ubahn_fhain.json"
+      }
+    },
+    {
+      "id": "train_car",
+      "type": "source.python",
+      "pos": [
+        0,
+        560
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "train_car",
+        "args": "[false, false, \"U7\"]"
+      }
+    },
+    {
+      "id": "train_car_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        560
+      ],
+      "params": {
+        "path": "public/assets/ubahn/train_car.png",
+        "scale": 3,
+        "aseprite": "art/ubahn_train_car.aseprite"
+      }
+    },
+    {
+      "id": "train_car_open",
+      "type": "source.python",
+      "pos": [
+        0,
+        710
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "train_car",
+        "args": "[true, false, \"U7\"]"
+      }
+    },
+    {
+      "id": "train_car_open_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        710
+      ],
+      "params": {
+        "path": "public/assets/ubahn/train_car_open.png",
+        "scale": 3,
+        "aseprite": "art/ubahn_train_car_open.aseprite"
+      }
+    },
+    {
+      "id": "train_cab",
+      "type": "source.python",
+      "pos": [
+        0,
+        860
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "train_car",
+        "args": "[false, true, \"U7\"]"
+      }
+    },
+    {
+      "id": "train_cab_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        860
+      ],
+      "params": {
+        "path": "public/assets/ubahn/train_cab.png",
+        "scale": 3,
+        "aseprite": "art/ubahn_train_cab.aseprite"
+      }
+    },
+    {
+      "id": "train_cab_open",
+      "type": "source.python",
+      "pos": [
+        0,
+        1010
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "train_car",
+        "args": "[true, true, \"U7\"]"
+      }
+    },
+    {
+      "id": "train_cab_open_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1010
+      ],
+      "params": {
+        "path": "public/assets/ubahn/train_cab_open.png",
+        "scale": 3,
+        "aseprite": "art/ubahn_train_cab_open.aseprite"
+      }
+    },
+    {
+      "id": "train_cab_u5",
+      "type": "source.python",
+      "pos": [
+        0,
+        1160
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "train_car",
+        "args": "[false, true, \"U5\"]"
+      }
+    },
+    {
+      "id": "train_cab_u5_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1160
+      ],
+      "params": {
+        "path": "public/assets/ubahn/train_cab_u5.png",
+        "scale": 3,
+        "aseprite": "art/ubahn_train_cab_u5.aseprite"
+      }
+    },
+    {
+      "id": "train_cab_u5_open",
+      "type": "source.python",
+      "pos": [
+        0,
+        1310
+      ],
+      "params": {
+        "module": "ubahn_art",
+        "function": "train_car",
+        "args": "[true, true, \"U5\"]"
+      }
+    },
+    {
+      "id": "train_cab_u5_open_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1310
+      ],
+      "params": {
+        "path": "public/assets/ubahn/train_cab_u5_open.png",
+        "scale": 3,
+        "aseprite": "art/ubahn_train_cab_u5_open.aseprite"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "ubahn_station",
+        "image"
+      ],
+      "to": [
+        "ubahn_station_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_station",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_station_catalog",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain",
+        "image"
+      ],
+      "to": [
+        "ubahn_fhain_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain",
+        "catalog"
+      ],
+      "to": [
+        "ubahn_fhain_catalog",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "train_car",
+        "image"
+      ],
+      "to": [
+        "train_car_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "train_car_open",
+        "image"
+      ],
+      "to": [
+        "train_car_open_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "train_cab",
+        "image"
+      ],
+      "to": [
+        "train_cab_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "train_cab_open",
+        "image"
+      ],
+      "to": [
+        "train_cab_open_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "train_cab_u5",
+        "image"
+      ],
+      "to": [
+        "train_cab_u5_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "train_cab_u5_open",
+        "image"
+      ],
+      "to": [
+        "train_cab_u5_open_png",
+        "image"
+      ]
+    }
+  ]
+}
