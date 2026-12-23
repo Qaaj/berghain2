@@ -10,6 +10,8 @@ import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messa
 import { NightLight } from '../systems/nightlight';
 import { PlaceScript } from '../systems/place';
 import { playerState, resetPlayer, type District } from '../systems/state';
+import { StreetLife } from '../systems/street';
+import type { Cat } from '../systems/street/animals';
 import { localise } from '../systems/text';
 import { TileLevel } from '../systems/tilelevel';
 import { Weather } from '../systems/weather';
@@ -36,6 +38,7 @@ interface Interactable {
   target?: string; // place.interact target (src/graph/places.ts)
   at?: Phaser.GameObjects.Sprite; // who answers for it, when it has a sprite
   loot?: string; // for close-ups: which copy of the object, so its contents are remembered
+  cat?: Cat; // walks about, and its spot with it
   talker?: string; // an NPC you can have a conversation with (systems/dialogue.ts)
 }
 
@@ -51,6 +54,7 @@ export class StreetScene extends Phaser.Scene {
   private bubble!: SpeechBubble;
   private script!: PlaceScript;
   weather!: Weather;
+  life!: StreetLife;
   private interactables: Interactable[] = [];
   private talkers: Phaser.GameObjects.Sprite[] = [];
   private people: Phaser.GameObjects.Sprite[] = [];
@@ -91,7 +95,10 @@ export class StreetScene extends Phaser.Scene {
     night?.addStreetLamps(level);
     // Traffic lights run the German cycle: red, red+amber, green, amber (frames drawn by art/scripts/street_props.py)
     const ampeln = level.blocksNamed(AMPEL[0].block).map((b) => ({ top: b.y, light: night?.add({ x: b.x + 24, y: b.y, radius: 130, color: 0, strength: 0.75 }) }));
+    let signal: number | undefined;
     level.animate(this, AMPEL, (i) => {
+      signal = i;
+      if (this.life) this.life.traffic.signal = i;
       for (const { top, light } of ampeln) if (light) Object.assign(light, { color: AMPEL[i].color, y: top + AMPEL[i].lamp });
     });
     // The Berghain: one bare lamp over the door, and what gets out through the windows moves with the kick drum.
@@ -150,12 +157,6 @@ export class StreetScene extends Phaser.Scene {
       const block = target.slice(BLOCK_PREFIX.length);
       for (const b of level.blocksNamed(block)) content(target, { x: b.x, width: b.w, loot: `street:${block}@${b.tx},${b.ty}` });
     }
-    for (const m of level.markersNamed('cat')) {
-      const cat = this.add.sprite(m.x + m.w / 2, m.y, 'spati_cat').setOrigin(0.5, 1).setDepth(Depth.NPC);
-      this.people.push(cat);
-      content(markerTarget('cat', []), { x: cat.x - 50, width: 100, at: cat });
-    }
-
     const start = level.markersNamed('start')[0];
     this.startX = (start ? start.x + start.w / 2 : 150) - 48;
     const spawnY = (start ? start.y : level.heightPx - 96) - 96 - 4;
@@ -205,6 +206,14 @@ export class StreetScene extends Phaser.Scene {
     night?.follow(this.player);
     for (const who of this.people) night?.addCharacter(who);
 
+    this.life = new StreetLife({ scene: this, level, night, weather: this.weather, player: this.player, ground: Math.min(...level.groundLine()) });
+    if (signal !== undefined) this.life.traffic.signal = signal;
+    // Last in line, so it never steals the prompt from a door or a person it happens to sit next to
+    for (const m of level.markersNamed('cat')) {
+      const cat = this.life.addCat(m.x + m.w / 2);
+      content(markerTarget('cat', []), { x: cat.sprite.x - 50, width: 100, at: cat.sprite, cat });
+    }
+
     // The place's arrival messages (welcome and level name), then the story's first chapter waiting to be shown
     this.script.play(enterPlace(this, this.messages, place));
 
@@ -217,6 +226,7 @@ export class StreetScene extends Phaser.Scene {
     this.updateInteractionPrompt();
     this.player.tick(this.controls);
     this.weather.update(delta);
+    this.life.update(delta);
     // Talkers are drawn facing left; they keep an eye on you
     for (const npc of this.talkers) npc.setFlipX(this.player.x > npc.x);
     this.notification.follow(this.player.body);
@@ -229,6 +239,7 @@ export class StreetScene extends Phaser.Scene {
   // OG player_ground.checkForInteractionWithBackdropObject
   private updateInteractionPrompt() {
     const x = this.player.body.center.x;
+    for (const o of this.interactables) if (o.cat) Object.assign(o, { x: o.cat.sprite.x - 50, width: o.cat.busy ? 0 : 100 });
     this.inFrontOf = this.interactables.find((o) => x > o.x + 5 && x < o.x + o.width - 5) ?? null;
     if (this.talking || this.bubble.active) return;
     if (this.inFrontOf) {
@@ -279,6 +290,7 @@ export class StreetScene extends Phaser.Scene {
     const steps = target.target ? flow.interact(this.district, target.target) : null;
     if (!steps) return false;
     this.speaking = target;
+    target.cat?.pet();
     // When you say something yourself you stop and talk until the exchange is over
     if (steps.some((s) => s.kind === 'say' && s.speaker === 'player')) {
       p.freeze();

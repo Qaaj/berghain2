@@ -34,7 +34,8 @@ export interface NightOptions {
   level?: TileLevel;
 }
 
-const MAX_LIGHTS = 16; // in view at once
+const MAX_LIGHTS = 20; // in view at once
+const MAX_DRY = 8;
 export const BPM = 132;
 
 const FRAGMENT = `
@@ -44,6 +45,7 @@ precision highp float;
 precision mediump float;
 #endif
 #define LIGHTS ${MAX_LIGHTS}
+#define DRY ${MAX_DRY}
 #define PX 3.0
 
 uniform sampler2D uScene;   // the world as drawn
@@ -63,6 +65,7 @@ uniform float uShine;
 uniform float uRain;
 uniform vec4 uLight[LIGHTS];      // x, y, radius, 1 for a cone
 uniform vec3 uLightColour[LIGHTS];
+uniform vec4 uDry[DRY];           // left, top, right, bottom
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -141,13 +144,22 @@ vec3 lit(vec2 s) {
   return col + min(light, vec3(0.7)) * uHaze * step(0.004, max(c.r, max(c.g, c.b)));
 }
 
+// Something stands in front of the ground here
+bool covered(vec2 w) {
+  for (int i = 0; i < DRY; i++) {
+    vec4 r = uDry[i];
+    if (w.x >= r.x && w.y >= r.y && w.x < r.z && w.y < r.w) return true;
+  }
+  return false;
+}
+
 void main() {
   vec2 s = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 w = s + uView;
   vec3 col = lit(s);
 
   float d = floor((w.y - uGround) / PX) * PX;
-  if (d >= 0.0) {
+  if (d >= 0.0 && !covered(w)) {
     vec2 cell = floor(w / PX);
     // Wet all over, with deeper puddles that mirror more and stay longer
     float puddle = smoothstep(0.75 - 0.5 * uWet, 0.95 - 0.45 * uWet, noise(cell * vec2(0.022, 0.11)));
@@ -223,10 +235,13 @@ export class NightLight {
   /** Lightning: 0..1, added to everything at once. */
   flash = 0;
   readonly lights: LightSource[] = [];
+  /** Things in front of the ground (cars), world pixels: the wet street doesn't mirror over them. */
+  readonly dry: { x: number; y: number; w: number; h: number }[] = [];
   private readonly glow: LevelGlow | null;
   private readonly characters: { sprite: Phaser.GameObjects.Sprite; lift: Phaser.GameObjects.Sprite; left: Phaser.GameObjects.Sprite; right: Phaser.GameObjects.Sprite }[] = [];
   private readonly positions = new Float32Array(MAX_LIGHTS * 4);
   private readonly colours = new Float32Array(MAX_LIGHTS * 3);
+  private readonly covers = new Float32Array(MAX_DRY * 4);
   private hero: { sprite: Phaser.GameObjects.Sprite; light: LightSource } | null = null;
   private time = Math.random() * 1000; // s
 
@@ -266,6 +281,7 @@ export class NightLight {
             const m = cam.getViewMatrix(true);
             const view = [-Math.round(m.tx), -Math.round(m.ty)];
             this.pickLights(view[0], view[1], W, H);
+            this.pickDry(view[0], W);
             const f = this.flash;
             set('uSize', [W, H]);
             set('uView', view);
@@ -281,6 +297,7 @@ export class NightLight {
             set('uRain', this.rain);
             set('uLight[0]', this.positions);
             set('uLightColour[0]', this.colours);
+            set('uDry[0]', this.covers);
           },
         },
         W / 2,
@@ -310,6 +327,10 @@ export class NightLight {
     return light;
   }
 
+  remove(light: LightSource) {
+    Phaser.Utils.Array.Remove(this.lights, light);
+  }
+
   /** Street lamps: a warm halo round the head and a cone down to the pavement, from the "lamp" block of a level. */
   addStreetLamps(level: TileLevel) {
     // Head of the lamp in its block, in art pixels (lamp() in art/scripts/street_props.py)
@@ -329,6 +350,14 @@ export class NightLight {
   addCharacter(sprite: Phaser.GameObjects.Sprite) {
     const copy = () => this.scene.add.sprite(sprite.x, sprite.y, sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setBlendMode(Phaser.BlendModes.ADD);
     this.characters.push({ sprite, lift: copy(), left: copy(), right: copy() });
+  }
+
+  /** Call this before destroying a sprite that was given to addCharacter. */
+  removeCharacter(sprite: Phaser.GameObjects.Sprite) {
+    const i = this.characters.findIndex((c) => c.sprite === sprite);
+    if (i < 0) return;
+    const [{ lift, left, right }] = this.characters.splice(i, 1);
+    for (const over of [lift, left, right]) over.destroy();
   }
 
   private update(delta: number) {
@@ -381,6 +410,14 @@ export class NightLight {
     if (l.flicker === 'fire') return l.strength * (0.8 + 0.14 * Math.sin(t * 11 + i) + 0.12 * Math.sin(t * 17.3 + i * 3));
     if (l.flicker === 'beat') return l.strength * (0.5 + Math.exp(-5 * ((t * (BPM / 60)) % 1)));
     return l.strength;
+  }
+
+  private pickDry(vx: number, W: number) {
+    this.covers.fill(0);
+    this.dry
+      .filter((r) => r.x < vx + W && r.x + r.w > vx)
+      .slice(0, MAX_DRY)
+      .forEach((r, i) => this.covers.set([r.x, r.y, r.x + r.w, r.y + r.h], i * 4));
   }
 
   // The lights that reach into the view, nearest to its middle first

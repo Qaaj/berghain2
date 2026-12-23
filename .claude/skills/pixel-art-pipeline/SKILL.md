@@ -26,10 +26,12 @@ Not everything is drawn in Python: hand-drawn art stays an editable `.aseprite` 
 | U-Bahn station tileset + train sprites | `art/scripts/ubahn_art.py` | `art/tilesets/ubahn_station.*`, `public/assets/ubahn/train_*.png` |
 | Späti interior props and tiles | `art/scripts/spati_art.py` | `art/spati_*.aseprite`, `public/assets/building/spati/*.png` |
 | Talking NPCs: the dealer (sprite, talk close-up, drug pickups) and Jule (sprite, close-up) | `art/scripts/npc_art.py` | `art/npc_*.aseprite`, `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_*.png` |
+| What moves on the streets: passers-by, dog, cyclists, cars, pigeons, rat, cat, window silhouettes, Döner spit | `art/scripts/street_life_art.py` | `art/street_*.aseprite`, `public/assets/street/*.png` (sheets, frames used by `src/systems/street/`) |
 | Hand-drawn: bottle and cigarettes pickups, the Späti fridge | `art/pickup_*.aseprite`, `art/spati_fridge.aseprite` (sources) | `public/assets/pickups/pickup_{bottle,cigarettes}.png`, `public/assets/building/inside/spati_fridge.png` |
 | From 2015: punk, NPC sheet, fire bin, logo, bitmap font | `art/source/og/` (sources) | `public/assets/{punker,npc,fire_bin,logo}.png`, `public/assets/fonts/carrier_command.*` |
 
-Each script has a pipeline of the same name: `street`, `fhain`, `ubahn`, `spati`, `dj`, `inspect`, `npc`, plus `og`
+Each script has a pipeline of the same name: `street`, `fhain`, `ubahn`, `spati`, `dj`, `inspect`, `npc`,
+`street_life`, plus `og`
 (`content/pipelines/<name>.graph.json`). `experiments` holds LLM trials that don't ship.
 
 Toolkit: `pipeline_worker.py` (the Python side of the evaluator: draws, runs the Pillow ops, writes PNGs, talks to

@@ -54,6 +54,12 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
   `night.add({...})` lights in the scene, and `night.addCharacter(sprite)` lights a character: slightly brighter than
   the walls, with the side facing a lamp catching its light, always inside the silhouette (no outlines). It needs
   WebGL; without it `NightLight.create` returns null and the game is just evenly lit.
+- `src/systems/street/` is what goes on in both streets by itself: passers-by (umbrellas when it rains, in and out of
+  doors), cars that stop for the traffic light, cyclists, pigeons at the litter, a rat between the bins, the cat that
+  follows you once petted, windows that switch on and off, steam, the Döner spit. It is scenery: no text, no missions,
+  nothing that blocks or hurts. It places itself from the level's tile blocks and markers, so level changes need no
+  code. A sprite given to `night.addCharacter` or a light from `night.add` that goes away before the scene does must be
+  taken back with `removeCharacter` / `remove`.
 - `src/objects/Player.ts` — ground/jump/inside/zombie states. `Hud`, `systems/messages.ts` (title messages, prompts,
   speech bubbles), `systems/input.ts`, `systems/text.ts` (localisation from `public/assets/localisation/data.json`),
   `systems/state.ts` (shared player state, including `missions`: where the story and each mission are).
@@ -94,6 +100,7 @@ localisation) or `art/tilesets/` that no pipeline owns.
 | `art/tilesets/*` (kits, catalogs, `*_guide.png`), `art/*.aseprite` | pipelines `street`, `fhain`, `ubahn` (both stations, themed), `spati`, `dj`, `inspect` over `street_art.py`, `fhain_art.py`, `ubahn_art.py`, `spati_art.py`, `dj_art.py`, `inspect_art.py` | the PNG/JSON; change the script or graph (or the `.aseprite` and accept a regenerate will overwrite it); `art/pickup_{bottle,cigarettes}.aseprite` and `art/spati_fridge.aseprite` are hand-drawn sources: edit those |
 | `public/assets/building/spati/*`, `public/assets/ubahn/*`, `public/assets/inspect/*` | same | |
 | `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_{weed,ketamine,cocaine,heroin,poppers}.png`, `art/npc_*.aseprite` | pipeline `npc` over `npc_art.py` (the talking NPCs: street sprites, conversation close-ups, what the dealer sells) | the PNGs |
+| `public/assets/street/*`, `art/street_*.aseprite` | pipeline `street_life` over `street_life_art.py` (sheets of equal frames facing right; frame order must match `src/systems/street/`) | the PNGs |
 | `public/assets/pickups/pickup_{bottle,cigarettes}.png`, `public/assets/building/inside/spati_fridge.png` | pipelines `npc`, `spati` from the hand-drawn `.aseprite` | the PNGs |
 | `public/assets/{punker,npc,fire_bin,logo}.png`, `public/assets/fonts/*` | pipeline `og` from `art/source/og/` | the copies |
 | `public/assets/tilemaps/*_glow.png` | the kit's pipeline over `glow_art.py`: which pixels of the kit shine, and how | the PNG; add a rule to `glow_art.py` |

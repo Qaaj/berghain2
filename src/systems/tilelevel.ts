@@ -161,6 +161,20 @@ export class TileLevel {
     return out;
   }
 
+  /** Turns one placed copy of a block, found by its top-left tile, into another block of the same size. */
+  swapBlock(tx: number, ty: number, from: string, to: string) {
+    const [a, b] = [this.catalog[from], this.catalog[to]];
+    const layer = this.layers.find((l) => l.getTileAt(tx, ty)?.index === a.id + 1);
+    if (!layer || !b) return;
+    for (let dy = 0; dy < a.h; dy++) {
+      for (let dx = 0; dx < a.w; dx++) {
+        const offset = dy * this.columns + dx;
+        const tile = layer.getTileAt(tx + dx, ty + dy);
+        if (tile?.index === a.id + offset + 1) tile.index = b.id + offset + 1;
+      }
+    }
+  }
+
   markersNamed(name: string) {
     return this.markers.filter((m) => m.name === name);
   }

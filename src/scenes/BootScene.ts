@@ -5,6 +5,7 @@ import { createPlayerAnimations } from '../objects/Player';
 import { newGame } from '../systems/content';
 import { preloadTalkArt } from '../systems/dialogue';
 import { preloadInspectArt } from '../systems/inspect';
+import { preloadStreetLife } from '../systems/street';
 import { TileLevel } from '../systems/tilelevel';
 
 // Props drawn for the Späti in Aseprite (art/scripts/spati_art.py)
@@ -49,6 +50,7 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet('punker', 'punker.png', { frameWidth: 96, frameHeight: 96 });
     this.load.spritesheet('npc', 'npc.png', { frameWidth: 96, frameHeight: 96 });
     this.load.spritesheet('fire_bin', 'fire_bin.png', { frameWidth: 24, frameHeight: 48 });
+    preloadStreetLife(this);
     this.load.image('logo', 'logo.png');
   }
 

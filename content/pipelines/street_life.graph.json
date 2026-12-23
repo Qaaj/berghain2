@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "id": "street_life",
+  "kind": "pipeline",
+  "title": "Street life",
+  "notes": "What moves on the streets (src/systems/street/): sheets of equal frames drawn by art/scripts/street_life_art.py.",
+  "nodes": [
+    {
+      "id": "people",
+      "type": "source.python",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "people",
+        "args": ""
+      }
+    },
+    {
+      "id": "people_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "path": "public/assets/street/passersby.png",
+        "scale": 3,
+        "aseprite": "art/street_passersby.aseprite"
+      }
+    },
+    {
+      "id": "dog",
+      "type": "source.python",
+      "pos": [
+        0,
+        340
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "dog",
+        "args": ""
+      }
+    },
+    {
+      "id": "dog_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        340
+      ],
+      "params": {
+        "path": "public/assets/street/dog.png",
+        "scale": 3,
+        "aseprite": "art/street_dog.aseprite"
+      }
+    },
+    {
+      "id": "cyclists",
+      "type": "source.python",
+      "pos": [
+        0,
+        680
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "cyclists",
+        "args": ""
+      }
+    },
+    {
+      "id": "cyclists_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        680
+      ],
+      "params": {
+        "path": "public/assets/street/cyclists.png",
+        "scale": 3,
+        "aseprite": "art/street_cyclists.aseprite"
+      }
+    },
+    {
+      "id": "cars",
+      "type": "source.python",
+      "pos": [
+        0,
+        1020
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "cars",
+        "args": ""
+      }
+    },
+    {
+      "id": "cars_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1020
+      ],
+      "params": {
+        "path": "public/assets/street/cars.png",
+        "scale": 3,
+        "aseprite": "art/street_cars.aseprite"
+      }
+    },
+    {
+      "id": "pigeons",
+      "type": "source.python",
+      "pos": [
+        0,
+        1360
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "pigeons",
+        "args": ""
+      }
+    },
+    {
+      "id": "pigeons_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1360
+      ],
+      "params": {
+        "path": "public/assets/street/pigeons.png",
+        "scale": 3,
+        "aseprite": "art/street_pigeons.aseprite"
+      }
+    },
+    {
+      "id": "rat",
+      "type": "source.python",
+      "pos": [
+        0,
+        1700
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "rat",
+        "args": ""
+      }
+    },
+    {
+      "id": "rat_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1700
+      ],
+      "params": {
+        "path": "public/assets/street/rat.png",
+        "scale": 3,
+        "aseprite": "art/street_rat.aseprite"
+      }
+    },
+    {
+      "id": "cat",
+      "type": "source.python",
+      "pos": [
+        0,
+        2040
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "cat",
+        "args": ""
+      }
+    },
+    {
+      "id": "cat_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2040
+      ],
+      "params": {
+        "path": "public/assets/street/cat.png",
+        "scale": 3,
+        "aseprite": "art/street_cat.aseprite"
+      }
+    },
+    {
+      "id": "window_people",
+      "type": "source.python",
+      "pos": [
+        0,
+        2380
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "window_people",
+        "args": ""
+      }
+    },
+    {
+      "id": "window_people_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2380
+      ],
+      "params": {
+        "path": "public/assets/street/window_people.png",
+        "scale": 3,
+        "aseprite": "art/street_window_people.aseprite"
+      }
+    },
+    {
+      "id": "doener_spit",
+      "type": "source.python",
+      "pos": [
+        0,
+        2720
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "doener_spit",
+        "args": ""
+      }
+    },
+    {
+      "id": "doener_spit_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2720
+      ],
+      "params": {
+        "path": "public/assets/street/doener_spit.png",
+        "scale": 3,
+        "aseprite": "art/street_doener_spit.aseprite"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "people",
+        "image"
+      ],
+      "to": [
+        "people_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "dog",
+        "image"
+      ],
+      "to": [
+        "dog_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cyclists",
+        "image"
+      ],
+      "to": [
+        "cyclists_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cars",
+        "image"
+      ],
+      "to": [
+        "cars_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "pigeons",
+        "image"
+      ],
+      "to": [
+        "pigeons_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "rat",
+        "image"
+      ],
+      "to": [
+        "rat_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cat",
+        "image"
+      ],
+      "to": [
+        "cat_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "window_people",
+        "image"
+      ],
+      "to": [
+        "window_people_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "doener_spit",
+        "image"
+      ],
+      "to": [
+        "doener_spit_png",
+        "image"
+      ]
+    }
+  ]
+}
