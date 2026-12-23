@@ -238,6 +238,110 @@
         "scale": 3,
         "aseprite": "art/street_doener_spit.aseprite"
       }
+    },
+    {
+      "id": "busker",
+      "type": "source.python",
+      "pos": [
+        0,
+        3060
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "busker",
+        "args": ""
+      }
+    },
+    {
+      "id": "busker_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        3060
+      ],
+      "params": {
+        "path": "public/assets/street/busker.png",
+        "scale": 3,
+        "aseprite": "art/street_busker.aseprite"
+      }
+    },
+    {
+      "id": "drinkers",
+      "type": "source.python",
+      "pos": [
+        0,
+        3400
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "drinkers",
+        "args": ""
+      }
+    },
+    {
+      "id": "drinkers_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        3400
+      ],
+      "params": {
+        "path": "public/assets/street/drinkers.png",
+        "scale": 3,
+        "aseprite": "art/street_drinkers.aseprite"
+      }
+    },
+    {
+      "id": "firefolk",
+      "type": "source.python",
+      "pos": [
+        0,
+        3740
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "firefolk",
+        "args": ""
+      }
+    },
+    {
+      "id": "firefolk_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        3740
+      ],
+      "params": {
+        "path": "public/assets/street/firefolk.png",
+        "scale": 3,
+        "aseprite": "art/street_firefolk.aseprite"
+      }
+    },
+    {
+      "id": "pingpong",
+      "type": "source.python",
+      "pos": [
+        0,
+        4080
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "pingpong",
+        "args": ""
+      }
+    },
+    {
+      "id": "pingpong_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        4080
+      ],
+      "params": {
+        "path": "public/assets/street/pingpong.png",
+        "scale": 3,
+        "aseprite": "art/street_pingpong.aseprite"
+      }
     }
   ],
   "edges": [
@@ -328,6 +432,46 @@
       ],
       "to": [
         "doener_spit_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "busker",
+        "image"
+      ],
+      "to": [
+        "busker_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "drinkers",
+        "image"
+      ],
+      "to": [
+        "drinkers_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "firefolk",
+        "image"
+      ],
+      "to": [
+        "firefolk_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "pingpong",
+        "image"
+      ],
+      "to": [
+        "pingpong_png",
         "image"
       ]
     }

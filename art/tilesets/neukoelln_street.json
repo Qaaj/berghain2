@@ -1,7 +1,7 @@
 {
  "tile": 16,
  "cols": 16,
- "rows": 82,
+ "rows": 89,
  "blocks": {
   "pave_top_a": {
    "x": 0,
@@ -1257,6 +1257,62 @@
    "w": 1,
    "h": 1,
    "id": 1297,
+   "group": "markers"
+  },
+  "mural_bear": {
+   "x": 0,
+   "y": 82,
+   "w": 8,
+   "h": 6,
+   "id": 1312,
+   "group": "plaza"
+  },
+  "lights": {
+   "x": 8,
+   "y": 82,
+   "w": 5,
+   "h": 1,
+   "id": 1320,
+   "group": "plaza"
+  },
+  "pingpong_table": {
+   "x": 13,
+   "y": 82,
+   "w": 3,
+   "h": 1,
+   "id": 1325,
+   "group": "plaza"
+  },
+  "marker_busker": {
+   "x": 0,
+   "y": 88,
+   "w": 1,
+   "h": 1,
+   "id": 1408,
+   "group": "markers"
+  },
+  "marker_drinkers": {
+   "x": 1,
+   "y": 88,
+   "w": 1,
+   "h": 1,
+   "id": 1409,
+   "group": "markers"
+  },
+  "marker_pingpong": {
+   "x": 2,
+   "y": 88,
+   "w": 1,
+   "h": 1,
+   "id": 1410,
+   "group": "markers"
+  },
+  "marker_firefolk": {
+   "x": 3,
+   "y": 88,
+   "w": 1,
+   "h": 1,
+   "id": 1411,
    "group": "markers"
   }
  }

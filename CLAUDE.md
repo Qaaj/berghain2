@@ -56,8 +56,9 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
   WebGL; without it `NightLight.create` returns null and the game is just evenly lit.
 - `src/systems/street/` is what goes on in both streets by itself: passers-by (umbrellas when it rains, in and out of
   doors), cars that stop for the traffic light, cyclists, pigeons at the litter, a rat between the bins, the cat that
-  follows you once petted, windows that switch on and off, steam, the Döner spit. It is scenery: no text, no missions,
-  nothing that blocks or hurts. It places itself from the level's tile blocks and markers, so level changes need no
+  follows you once petted, the plaza's regulars (busker, drinkers, ping-pong, people at the fire; `regulars.ts`, markers
+  of the same name; most go home when it rains), windows that switch on and off, steam, the Döner spit. It is scenery: no missions,
+  nothing that blocks or hurts, and what the regulars and the cat say is in the place graph. It places itself from the level's tile blocks and markers, so level changes need no
   code. A sprite given to `night.addCharacter` or a light from `night.add` that goes away before the scene does must be
   taken back with `removeCharacter` / `remove`.
 - `src/objects/Player.ts` — ground/jump/inside/zombie states. `Hud`, `systems/messages.ts` (title messages, prompts,

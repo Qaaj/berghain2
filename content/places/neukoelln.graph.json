@@ -316,6 +316,162 @@
         ],
         "art": "container"
       }
+    },
+    {
+      "id": "busker",
+      "type": "place.interact",
+      "pos": [
+        0,
+        2600
+      ],
+      "params": {
+        "branches": [],
+        "target": "busker",
+        "prompt": "prompt.listen"
+      }
+    },
+    {
+      "id": "busker_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        2600
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "busker_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        2600
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2600
+      }
+    },
+    {
+      "id": "drinkers",
+      "type": "place.interact",
+      "pos": [
+        0,
+        2860
+      ],
+      "params": {
+        "branches": [],
+        "target": "drinkers",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "drinkers_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        2860
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "drinkers_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        2860
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2600
+      }
+    },
+    {
+      "id": "firefolk",
+      "type": "place.interact",
+      "pos": [
+        0,
+        3120
+      ],
+      "params": {
+        "branches": [],
+        "target": "firefolk",
+        "prompt": "prompt.talk"
+      }
+    },
+    {
+      "id": "firefolk_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        3120
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "firefolk_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        3120
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2600
+      }
+    },
+    {
+      "id": "pingpong",
+      "type": "place.interact",
+      "pos": [
+        0,
+        3380
+      ],
+      "params": {
+        "branches": [],
+        "target": "pingpong",
+        "prompt": "prompt.watch"
+      }
+    },
+    {
+      "id": "pingpong_greet",
+      "type": "place.say",
+      "pos": [
+        380,
+        3380
+      ],
+      "params": {
+        "speaker": "player",
+        "vars": [],
+        "ms": 1500
+      }
+    },
+    {
+      "id": "pingpong_reply",
+      "type": "place.say",
+      "pos": [
+        760,
+        3380
+      ],
+      "params": {
+        "speaker": "target",
+        "vars": [],
+        "ms": 2600
+      }
     }
   ],
   "edges": [
@@ -406,6 +562,86 @@
       ],
       "to": [
         "container_closed",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "busker",
+        "else"
+      ],
+      "to": [
+        "busker_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "busker_greet",
+        "then"
+      ],
+      "to": [
+        "busker_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "drinkers",
+        "else"
+      ],
+      "to": [
+        "drinkers_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "drinkers_greet",
+        "then"
+      ],
+      "to": [
+        "drinkers_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "firefolk",
+        "else"
+      ],
+      "to": [
+        "firefolk_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "firefolk_greet",
+        "then"
+      ],
+      "to": [
+        "firefolk_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "pingpong",
+        "else"
+      ],
+      "to": [
+        "pingpong_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "pingpong_greet",
+        "then"
+      ],
+      "to": [
+        "pingpong_reply",
         "in"
       ]
     }

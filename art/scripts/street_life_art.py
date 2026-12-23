@@ -1,5 +1,5 @@
 """Draws what moves on the streets: passers-by, a dog, cyclists, cars, pigeons, a rat, the street cat, the people behind
-the lit windows and the Döner spit.
+the lit windows, the Döner spit, and the regulars on the plaza.
 
 Each function returns one sheet of equal frames, everything facing right (the game flips it), feet on the bottom row.
 The `street_life` pipeline writes them to public/assets/street/*.png at 3x. src/systems/street/ plays them: the frame
@@ -77,8 +77,9 @@ def person(look, frame, umbrella=False):
         s.vline(cx - 12, BASE - 12, 11, shade(col, 1.25)); s.vline(cx - 9, BASE - 11, 9, shade(col, 0.75))
         s.set(cx - 11, BASE - 1, DARK); s.set(cx - 7, BASE - 1, DARK)
         s.set(cx - 11, BASE, DARK); s.set(cx - 7, BASE, DARK)
-    limb(s, cx + 2, sh + 1, cx + 2 + swing, sh + 9, 2, lo)
-    s.rect(cx + 2 + swing, sh + 9, 2, 2, SKIN_LO)
+    if not look.get('busy'):
+        limb(s, cx + 2, sh + 1, cx + 2 + swing, sh + 9, 2, lo)
+        s.rect(cx + 2 + swing, sh + 9, 2, 2, SKIN_LO)
     leg(s, cx + 1, hip, far, shade(look['pants'], 0.7), shade(look['shoes'], 0.7))
     leg(s, cx + 1, hip, near, look['pants'], look['shoes'])
 
@@ -119,7 +120,9 @@ def person(look, frame, umbrella=False):
 
     # Near arm: holding something up, or swinging against the near leg
     ax = cx + 1
-    if umbrella:
+    if look.get('busy'):                                   # the caller draws what the arms are doing
+        pass
+    elif umbrella:
         u = '#8f1c26' if look.get('cap') or look.get('phones') else '#1e3a36' if look.get('scarf') else '#34444f'
         s.vline(cx + 7, 5, sh - 1, '#a9a7a7')
         for r, half in enumerate((3, 6, 8, 9, 10, 10)):
@@ -347,3 +350,133 @@ def doener_spit():
                     s.rect(left + x, y + 2 + k % 2, 1, 2, '#c98a4c' if k % 2 else '#5a2c14')
         out.append(s)
     return sheet(out, SPIT_W, SPIT_H, 4)
+
+
+# ---------------------------------------------------------------- regulars on the plaza
+# Sheets of frames 34 px tall, feet on the bottom row; which frame shows when is up to src/systems/street/regulars.ts
+RH = 34
+
+
+def place(s, figure, x, flip=False):
+    """Puts a 32x44 person into a scene, its head around x + 16, optionally mirrored."""
+    for (px, py), col in figure.p.items():
+        s.set(x + (31 - px if flip else px), py - (PH - RH), col)
+
+
+def arm(s, pts, col, flip_at=None):
+    """A sleeve through shoulder, elbow and wrist, with the hand at the end; flip_at mirrors it around that x."""
+    m = (lambda x: 2 * flip_at - x) if flip_at is not None else (lambda x: x)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        limb(s, min(m(x0), m(x0 + 1)), y0, min(m(x1), m(x1 + 1)), y1, 2, col)
+    x, y = pts[-1]
+    s.rect(min(m(x), m(x + 1)), y, 2, 2, SKIN)
+
+
+BUSKER = dict(hair='#1d1b1b', long=True, top='#8f1c26', pants='#2c3444', shoes='#6b4a2f', scarf=None, beard=True, busy=True)
+
+
+def busker():
+    """Four frames of strumming; an amp behind, the open case with some coins in front."""
+    out = []
+    for f in range(4):
+        s = Sprite(56, RH, outline=False)
+        s.rect(0, 21, 11, 13, '#262525'); s.rect(1, 25, 9, 8, '#3c3a3a'); s.hline(1, 23, 6, '#807e7e')
+        s.set(9, 23, '#ff4d5e')
+        for y in range(26, 33, 2):
+            s.hline(2, y, 7, '#262525')
+        s.line(11, 32, 22, 33, DARK)
+        nod = 1 if f == 2 else 0
+        body = person(dict(BUSKER), STAND)
+        for (x, y), col in body.p.items():                 # only the head nods along
+            s.set(x + 8, y - (PH - RH) + (nod if y < 21 else 0), col)
+        s.ellipse(27, 20, 4.5, 3.6, '#c46927'); s.ellipse(31, 18.5, 3.2, 2.8, '#c46927'); s.ellipse(28, 19.5, 1.4, 1.4, '#362f20')
+        s.line(32, 18, 41, 13, '#6b4a2f'); s.line(32, 17, 41, 12, '#8a6240'); s.rect(41, 10, 3, 3, '#4a321f')
+        arm(s, [(25, 13), (32, 17), (37 + (f > 1), 14)], '#6b151d')
+        arm(s, [(22, 13), (23, 18), (26 + (f % 2), 18 + (0, 2, 3, 1)[f])], '#b0343f')
+        s.rect(42, 30, 14, 4, '#1d1b1b'); s.rect(43, 30, 12, 2, '#8f1c26')
+        s.line(42, 30, 40, 24, '#262525'); s.line(43, 30, 41, 24, '#4a2a20')
+        for x, y in ((45, 31), (48, 30), (50, 31), (53, 30)):
+            s.set(x, y, '#ffd23c' if x % 2 else '#dcd6c6')
+        out.append(s)
+    return sheet(out, 56, RH, 4)
+
+
+def seated(s, x, look, flip, pose):
+    """Somebody on the bench (its seat is 8 px up). Poses: 0 bottle on the knee, 1 drinking, 2 bottle held out, 3 talking
+    with a hand."""
+    m = (lambda px, w=1: x - px - w) if flip else (lambda px, w=1: x + px)
+    r = lambda px, y, w, h, col: s.rect(m(px, w), y, w, h, col)
+    top, hi, pants = look['top'], shade(look['top'], 1.3), look['pants']
+    r(0, 14, 6, 11, top); r(4, 15, 1, 8, hi)
+    r(1, 23, 9, 3, pants); r(8, 24, 3, 8, pants); r(3, 26, 6, 1, shade(pants, 0.7)); r(8, 32, 5, 2, look['shoes'])
+    back = 1 if pose == 1 else 0                           # head tipped back
+    r(1 - back, 12, 3, 2, SKIN_LO); r(1 - back, 7, 5, 6, SKIN); r(6 - back, 9 - back, 1, 1, SKIN); r(4 - back, 9, 1, 1, DARK)
+    r(0 - back, 6, 6, 2, look['hair']); r(-1 - back, 7, 3, 6, look['hair'])
+    if look.get('hat'):
+        r(-1 - back, 4, 7, 3, look['hat']); r(-1 - back, 7, 7, 1, shade(look['hat'], 0.7))
+    elbow, hand = {0: ((4, 21), (8, 21)), 1: ((6, 17), (7, 12)), 2: ((6, 19), (11, 16)), 3: ((5, 20), (9, 15))}[pose]
+    for (x0, y0), (x1, y1) in (((2, 16), elbow), (elbow, hand)):
+        for d in (0, 1):
+            s.line(m(x0 + d), y0, m(x1 + d), y1, hi)
+    r(hand[0], hand[1], 2, 2, SKIN)
+    if pose == 1:
+        r(7, 10, 5, 2, '#127a2a'); r(6, 10, 1, 1, '#2fa84a')
+    else:
+        bx, by = (10, 25) if pose == 3 else (hand[0] + 1, hand[1] + 1)
+        r(bx, by - 4, 2, 5, '#127a2a'); r(bx, by - 6, 1, 2, '#2fa84a')
+
+
+def drinkers():
+    """Two friends on the bench: 0 sitting, 1 the left one drinks, 2 the right one drinks, 3 the left one talks, 4 the
+    right one talks, 5 cheers."""
+    a = dict(top='#4d6350', pants='#262525', shoes='#dcd6c6', hair='#c6c754')
+    b = dict(top='#763190', pants='#3a4358', shoes='#be2633', hair='#1d1b1b', hat='#1e3a36')
+    out = []
+    for left, right in ((0, 0), (1, 0), (0, 1), (3, 0), (0, 3), (2, 2)):
+        s = Sprite(40, RH, outline=False)
+        seated(s, 5, a, False, left)
+        seated(s, 35, b, True, right)
+        out.append(s)
+    return sheet(out, 40, RH, 6)
+
+
+def firefolk():
+    """Two people warming their hands, with room between them for the burning bin: 4 frames of shuffling and rubbing."""
+    a = dict(hair='#807e7e', beanie='#2f5550', top='#5b5340', coat=5, pants='#262525', shoes='#3c3a3a', beard=True, busy=True)
+    b = dict(hair='#9f402d', long=True, top='#2f5550', coat=3, pants='#4a321f', shoes='#121114', busy=True)
+    out = []
+    for f in range(4):
+        s = Sprite(64, RH, outline=False)
+        place(s, person(a, STAND), 0)
+        place(s, person(b, STAND), 32, flip=True)
+        rub = (0, 1, 0, -1)[f]
+        arm(s, [(15, 13), (17, 19), (21 + rub, 17)], shade(a['top'], 1.3))
+        arm(s, [(17, 13), (19, 17), (22 - rub, 15)], a['top'])
+        arm(s, [(15, 13), (17, 18), (21 - (f == 2), 16 + (f == 2))], shade(b['top'], 1.3), flip_at=31)
+        out.append(s)
+    return sheet(out, 64, RH, 4)
+
+
+def pingpong():
+    """Two players either side of the table (pingpong_table in the street kit, 48 px wide, drawn separately): 8 frames,
+    the ball there and back."""
+    a = dict(hair='#6b4a2f', top='#c43a27', pants='#8a7a5a', shoes='#f0ece0', busy=True)
+    b = dict(hair='#121114', cap='#d2d631', top='#3c3a3a', pants='#2c3444', shoes='#c46927', busy=True)
+    ball = [(33, 16), (43, 11), (55, 19), (67, 13), (78, 16), (68, 11), (56, 19), (44, 13)]
+    out = []
+    for f in range(8):
+        s = Sprite(112, RH, outline=False)
+        for look, flip, hit in ((a, False, 0), (b, True, 4)):
+            near = min((f - hit) % 8, (hit - f) % 8)       # frames from this player's stroke
+            lean = 2 if near == 0 else 1 if near == 1 else 0
+            x = 79 - lean if flip else 1 + lean
+            place(s, person(look, STAND), x, flip)
+            at = 55.5 if flip else None
+            sx = 16 + lean
+            hand = [(28, 17), (25, 19), (22, 21), (21, 21), (20, 21)][near]
+            arm(s, [(sx, 13), (sx + 2, 18), hand], shade(look['top'], 1.3), flip_at=None if at is None else 55)
+            px = hand[0] + 2
+            s.rect(111 - px - 4 if flip else px, hand[1] - 2, 4, 4, '#be2633'); s.set(111 - px if flip else px, hand[1] + 2, '#6b4a2f')
+        s.rect(ball[f][0], ball[f][1], 2, 2, '#f0ece0')
+        out.append(s)
+    return sheet(out, 112, RH, 4)

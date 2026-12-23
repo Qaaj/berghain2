@@ -208,6 +208,7 @@ export class StreetScene extends Phaser.Scene {
 
     this.life = new StreetLife({ scene: this, level, night, weather: this.weather, player: this.player, ground: Math.min(...level.groundLine()) });
     if (signal !== undefined) this.life.traffic.signal = signal;
+    for (const { marker, sprite } of this.life.regulars.groups) content(markerTarget(marker, []), { x: sprite.x - 70, width: 140, at: sprite });
     // Last in line, so it never steals the prompt from a door or a person it happens to sit next to
     for (const m of level.markersNamed('cat')) {
       const cat = this.life.addCat(m.x + m.w / 2);
@@ -240,7 +241,7 @@ export class StreetScene extends Phaser.Scene {
   private updateInteractionPrompt() {
     const x = this.player.body.center.x;
     for (const o of this.interactables) if (o.cat) Object.assign(o, { x: o.cat.sprite.x - 50, width: o.cat.busy ? 0 : 100 });
-    this.inFrontOf = this.interactables.find((o) => x > o.x + 5 && x < o.x + o.width - 5) ?? null;
+    this.inFrontOf = this.interactables.find((o) => x > o.x + 5 && x < o.x + o.width - 5 && o.at?.visible !== false) ?? null;
     if (this.talking || this.bubble.active) return;
     if (this.inFrontOf) {
       const key = this.inFrontOf.prompt;

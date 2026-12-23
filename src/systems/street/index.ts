@@ -5,10 +5,11 @@ import type { Weather } from '../weather';
 import { Cat, Pigeons, Rat } from './animals';
 import { Facades } from './facades';
 import { Passersby } from './passersby';
+import { Regulars } from './regulars';
 import { Traffic } from './traffic';
 
-// What goes on in a street whether you're there or not: people, traffic, animals, windows. None of it is content
-// (nothing here talks or is part of a mission) and none of it can hurt or block you. Everything finds its place from
+// What goes on in a street whether you're there or not: people, traffic, animals, windows. None of it can hurt or
+// block you, and what the regulars and the cat have to say is in the place graph like everything else. Everything finds its place from
 // the level's own tile blocks and markers, so a new street comes alive without extra setup. The sheets are drawn by
 // art/scripts/street_life_art.py.
 
@@ -22,6 +23,10 @@ const SHEETS: Record<string, [number, number]> = {
   cat: [22, 16],
   window_people: [32, 48],
   doener_spit: [10, 28],
+  busker: [56, 34],
+  drinkers: [40, 34],
+  firefolk: [64, 34],
+  pingpong: [112, 34],
 };
 
 export function preloadStreetLife(scene: Phaser.Scene) {
@@ -49,6 +54,7 @@ export interface Threat {
 export class StreetLife {
   readonly traffic: Traffic;
   readonly cats: Cat[] = [];
+  readonly regulars: Regulars;
   private passersby: Passersby;
   private facades: Facades;
   private pigeons: Pigeons;
@@ -58,6 +64,7 @@ export class StreetLife {
     this.traffic = new Traffic(street);
     this.passersby = new Passersby(street);
     this.facades = new Facades(street);
+    this.regulars = new Regulars(street);
     this.pigeons = new Pigeons(street);
     this.rat = new Rat(street);
   }
@@ -75,6 +82,7 @@ export class StreetLife {
     this.traffic.update(dt);
     this.passersby.update(dt);
     this.facades.update(dt);
+    this.regulars.update(dt);
     for (const cat of this.cats) cat.update(dt);
     const running = Math.abs(player.body!.velocity.x) > 500;
     this.pigeons.update(dt, [

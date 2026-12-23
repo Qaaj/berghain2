@@ -1,0 +1,14 @@
+{
+  "name": "The regulars on the plaza all have something to say",
+  "steps": [
+    "interact neukoelln busker",
+    "says Do you take requests?",
+    "says Anything but Wonderwall.",
+    "interact neukoelln drinkers",
+    "says Good evening?",
+    "interact neukoelln firefolk",
+    "says Is that legal?",
+    "interact neukoelln pingpong",
+    "says Who's winning?"
+  ]
+}

@@ -238,7 +238,8 @@
       "sit": "SIT",
       "queue_up": "Queue up",
       "buy_ticket": "BUY TICKET",
-      "look_inside": "Look inside"
+      "look_inside": "Look inside",
+      "watch": "WATCH"
     },
     "place": {
       "neukoelln": {
@@ -307,7 +308,15 @@
           },
           "title": "The container",
           "intro": "Someone already went through this one."
-        }
+        },
+        "busker_greet": "Do you take requests?",
+        "busker_reply": "Anything but Wonderwall.|This one's about my landlord.|I had a band once. They got jobs.",
+        "drinkers_greet": "Good evening?",
+        "drinkers_reply": "Best bar in town. No door, no list.|We said one beer. That was Tuesday.|Leave the bottles, someone always comes.",
+        "firefolk_greet": "Is that legal?",
+        "firefolk_reply": "It's warm. That's what it is.|Hands over it, not feet on it.|My heating bill came. So here I am.",
+        "pingpong_greet": "Who's winning?",
+        "pingpong_reply": "Nobody's counted since 2009.|Him. The wind's on his side.|Winner stays. We both stayed."
       },
       "fhain": {
         "name": "Friedrichshain",
@@ -582,7 +591,8 @@
       "sit": "SIT",
       "queue_up": "Anstellen",
       "buy_ticket": "BUY TICKET",
-      "look_inside": "Look inside"
+      "look_inside": "Look inside",
+      "watch": "ZUSCHAUEN"
     },
     "place": {
       "neukoelln": {
@@ -651,7 +661,15 @@
           },
           "title": "The container",
           "intro": "Someone already went through this one."
-        }
+        },
+        "busker_greet": "Spielst du auch Wuensche?",
+        "busker_reply": "Alles ausser Wonderwall.|Das hier handelt von meinem Vermieter.|Ich hatte mal 'ne Band. Die haben jetzt Jobs.",
+        "drinkers_greet": "Schoenen Abend?",
+        "drinkers_reply": "Beste Bar der Stadt. Keine Tuer, keine Liste.|Ein Bier, haben wir gesagt. Das war Dienstag.|Lass die Flaschen stehen, die holt schon wer.",
+        "firefolk_greet": "Ist das erlaubt?",
+        "firefolk_reply": "Es ist warm. Das ist es.|Haende drueber, nicht Fuesse drauf.|Die Heizkosten sind da. Also bin ich hier.",
+        "pingpong_greet": "Wer gewinnt?",
+        "pingpong_reply": "Seit 2009 zaehlt keiner mehr.|Er. Der Wind hilft ihm.|Wer gewinnt, bleibt. Wir sind beide geblieben."
       },
       "fhain": {
         "name": "Friedrichshain",

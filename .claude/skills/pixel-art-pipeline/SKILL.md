@@ -22,7 +22,7 @@ Not everything is drawn in Python: hand-drawn art stays an editable `.aseprite` 
 
 | Kind | Script | Output |
 |---|---|---|
-| Neukölln street tileset (facades, windows, balconies, shopfronts, props, graffiti, skyline, markers) | `art/scripts/street_facades.py`, `street_shops.py`, `street_props.py`, assembled by `street_art.py` | `art/tilesets/neukoelln_street.png/.json`, `art/neukoelln_street.aseprite` |
+| Neukölln street tileset (facades, windows, balconies, shopfronts, props, graffiti, skyline, markers) | `art/scripts/street_facades.py`, `street_shops.py`, `street_props.py`, `street_plaza.py`, assembled by `street_art.py` | `art/tilesets/neukoelln_street.png/.json`, `art/neukoelln_street.aseprite` |
 | U-Bahn station tileset + train sprites | `art/scripts/ubahn_art.py` | `art/tilesets/ubahn_station.*`, `public/assets/ubahn/train_*.png` |
 | Späti interior props and tiles | `art/scripts/spati_art.py` | `art/spati_*.aseprite`, `public/assets/building/spati/*.png` |
 | Talking NPCs: the dealer (sprite, talk close-up, drug pickups) and Jule (sprite, close-up) | `art/scripts/npc_art.py` | `art/npc_*.aseprite`, `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_*.png` |

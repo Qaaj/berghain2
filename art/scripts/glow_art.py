@@ -65,9 +65,11 @@ FURNITURE = [
     ('ubahn_entrance', box(28, 22, 8, 2, '#f0d070'), FITTING),
     ('ubahn_entrance', box(2, 8, 26, 24, '#134ae0', '#ffffff'), STEADY),
     ('tree*', cols('#ffd878'), STEADY),
+    ('lights', cols('#ffe08a', '#fff4b8'), FITTING),
     ('fire_bin_art', cols('#ff7a1c', '#ff9d2c', '#ffd23c'), STEADY),
 ]
 GRAFFITI = [
+    ('mural_bear', lambda x, y, col: True, PAINT),
     ('tag_rave', cols('#ff71f0'), PAINT),
     ('tag_toy', cols('#71faff'), PAINT),
     ('tag_kotti', cols('#d2d631'), PAINT),

@@ -9,6 +9,7 @@ import os
 
 import street_facades as F
 import street_lot as V
+import street_plaza as Z
 import street_props as P
 import street_shops as S
 from sheet import TileSheet
@@ -33,6 +34,7 @@ def build():
     V.fences(sheet)
     V.vacant_lot(sheet)
     P.late_markers(sheet)
+    Z.plaza(sheet)
     return sheet
 
 
