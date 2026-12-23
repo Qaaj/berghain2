@@ -92,6 +92,8 @@ markers of the same kind merge into one wider zone.
 
 ## Tips
 
+- Lit windows, signs and lamps light up the walls and the street around them by themselves (the kit's glow sheet knows
+  which pixels shine), so where you put them decides how bright a corner is. The editor shows everything fully lit.
 - Hidden layers aren't exported by the editor.
 - Every **D** door leads into the Späti and every **R** door into the record shop.
 - The train is not a tile: it drives in by itself (`marker T` says where it stops) and can be boarded at its doors.
