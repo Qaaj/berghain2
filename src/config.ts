@@ -31,6 +31,7 @@ export const Depth = {
   PICKUP: 9,
   PLAYER: 10,
   WEATHER: 30, // over the front tile layer (20)
+  LIGHT: 800, // the night light pass (systems/nightlight.ts): everything below is lit, everything above is interface
   NOTIFICATION: 900,
   HUD: 1000,
 } as const;

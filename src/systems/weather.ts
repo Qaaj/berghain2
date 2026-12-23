@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { Depth, MessageType } from '../config';
 import type { MessageQueue } from './messages';
+import type { NightLight, Rgb } from './nightlight';
 import { playerState, type WeatherKind } from './state';
 import { localise } from './text';
 import type { TileLevel } from './tilelevel';
@@ -14,12 +15,17 @@ const FADE_MS = 7000;
 const WIND_EASE_MS = 2500;
 // Steady wind (px/s, before gusts) for each kind; the direction is rolled per spell
 const BASE_WIND: Record<WeatherKind, number> = { clear: 10, rain: 50, snow: 30, wind: 170 };
-const TINT: Record<WeatherKind, { color: number; alpha: number }> = {
-  clear: { color: 0x000000, alpha: 0 },
-  rain: { color: 0x1a2b33, alpha: 0.35 }, // P.B3
-  snow: { color: 0xb0bac8, alpha: 0.12 }, // P.B4
-  wind: { color: 0x000000, alpha: 0.08 },
+// The street gets wet within seconds of proper rain and takes a few minutes to dry
+const SOAK_MS = 9000;
+const DRY_MS = 150_000;
+// What each kind does to the night: the light that is everywhere, the sky, and how much light hangs in the air
+const NIGHT: Record<WeatherKind, { ambient: Rgb; sky: Rgb; haze: number }> = {
+  clear: { ambient: [0.36, 0.41, 0.7], sky: [1, 1, 1.15], haze: 0.1 },
+  rain: { ambient: [0.29, 0.36, 0.6], sky: [0.6, 0.68, 0.9], haze: 0.17 },
+  snow: { ambient: [0.53, 0.6, 0.9], sky: [1.2, 1.25, 1.7], haze: 0.17 },
+  wind: { ambient: [0.33, 0.37, 0.62], sky: [0.85, 0.85, 1], haze: 0.07 },
 };
+const blend = (from: Rgb, to: Rgb, k: number) => from.map((v, i) => v + to[i] * k) as Rgb;
 
 // A handful of 1-3 native pixel shapes, drawn here rather than through the art pipeline because they are too
 // small to be worth an .aseprite each. Colours come from spriteart.P.
@@ -95,11 +101,11 @@ export class Weather {
   private layers!: { kind: WeatherKind; emitters: Phaser.GameObjects.Particles.ParticleEmitter[]; freq: number[] }[];
   private t = 0;
   private nextFlash = 0;
-  private ground: number[] = [];
+  private ground: number[];
+  private lightning = 0; // 0..1, fades out
   // Particles are pooled, so this is refilled on every emit
   private drift = new WeakMap<Particle, Drift>();
-  private tileW = 48;
-  private tint: Phaser.GameObjects.Rectangle;
+  private tileW: number;
   private rain: Phaser.GameObjects.Particles.ParticleEmitter;
   private splash: Phaser.GameObjects.Particles.ParticleEmitter;
   private snow: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -110,9 +116,12 @@ export class Weather {
     private scene: Phaser.Scene,
     level: TileLevel,
     private messages: MessageQueue,
+    private night: NightLight | null,
   ) {
     makeTextures(scene);
-    this.measureGround(level);
+    // Rain splashes and snow settles on the pavement (and on platforms)
+    this.ground = level.groundLine();
+    this.tileW = level.map.tileWidth;
     const cam = scene.cameras.main;
     const { width: W } = scene.scale;
 
@@ -226,13 +235,6 @@ export class Weather {
       layer('wind', this.gusts, this.debris),
     ];
 
-    this.tint = scene.add
-      .rectangle(0, 0, W, scene.scale.height, 0x000000, 1)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setAlpha(0)
-      .setDepth(Depth.WEATHER - 1);
-
     if (!playerState.weather) {
       playerState.weather = Phaser.Utils.Array.GetRandom(KINDS);
       playerState.weatherLeft = Phaser.Math.Between(SPELL_MS.min, SPELL_MS.max);
@@ -250,6 +252,7 @@ export class Weather {
     if (!announce) {
       for (const k of KINDS) this.level[k] = k === kind ? 1 : 0;
       this.baseWind = this.dir * BASE_WIND[kind];
+      if (kind === 'rain') playerState.wet = 1;
     }
     this.applyLevels();
     if (announce) this.messages.show(localise(this.scene, `weather.${kind}`), MessageType.SMALL);
@@ -271,10 +274,12 @@ export class Weather {
     // No lightning until the storm has properly rolled in
     if (this.kind === 'rain' && this.level.rain > 0.7 && this.t >= this.nextFlash) {
       this.nextFlash = this.t + Phaser.Math.Between(8000, 20000);
-      const cam = this.scene.cameras.main;
-      cam.flash(90, 190, 200, 225);
-      this.scene.time.delayedCall(160, () => cam.flash(140, 150, 160, 190));
+      this.lightning = 1;
+      this.scene.time.delayedCall(160, () => (this.lightning = 0.7));
     }
+    this.lightning = Math.max(0, this.lightning - delta / 220);
+    if (this.level.rain > 0.3) playerState.wet = Math.min(1, playerState.wet + (delta / SOAK_MS) * this.level.rain);
+    else playerState.wet = Math.max(0, playerState.wet - delta / DRY_MS);
 
     playerState.weatherLeft -= delta;
     if (playerState.weatherLeft <= 0) {
@@ -283,7 +288,7 @@ export class Weather {
     }
   }
 
-  // Drive the emitters and the tint from the fade levels. A fading kind emits fewer particles and dims the ones
+  // Drive the emitters and the light from the fade levels. A fading kind emits fewer particles and dims the ones
   // still in the air, so it thins out instead of cutting off; at zero it stops and drops what's left (invisible).
   private applyLevels() {
     for (const { kind, emitters, freq } of this.layers) {
@@ -303,18 +308,20 @@ export class Weather {
       });
     }
 
-    // Blend the tints by how faded-in each kind is, so the colour shifts instead of jumping
-    let alpha = 0;
-    const rgb = [0, 0, 0];
+    // Blend the light by how faded-in each kind is, so the street changes with the weather instead of jumping
+    const night = this.night;
+    if (!night) return;
+    const total = KINDS.reduce((sum, k) => sum + this.level[k], 0) || 1;
+    let ambient: Rgb = [0, 0, 0];
+    let sky: Rgb = [0, 0, 0];
+    let haze = 0;
     for (const k of KINDS) {
-      const w = this.level[k] * TINT[k].alpha;
-      alpha += w;
-      rgb[0] += w * ((TINT[k].color >> 16) & 0xff);
-      rgb[1] += w * ((TINT[k].color >> 8) & 0xff);
-      rgb[2] += w * (TINT[k].color & 0xff);
+      const w = this.level[k] / total;
+      ambient = blend(ambient, NIGHT[k].ambient, w);
+      sky = blend(sky, NIGHT[k].sky, w);
+      haze += NIGHT[k].haze * w;
     }
-    if (alpha > 0) this.tint.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] / alpha, rgb[1] / alpha, rgb[2] / alpha), 1);
-    this.tint.setAlpha(alpha);
+    Object.assign(night, { ambient, skyLight: sky, haze, wet: playerState.wet, rain: this.level.rain, flash: this.lightning });
   }
 
   // Emitter ops that move a particle with the wind (see Drift). speedX runs before speedY on emit, so it rolls the
@@ -342,24 +349,6 @@ export class Weather {
         },
       },
     };
-  }
-
-  // Top of the solid tiles per column, so rain splashes and snow settles on the pavement (and on platforms)
-  private measureGround(level: TileLevel) {
-    const { map } = level;
-    this.tileW = map.tileWidth;
-    for (let col = 0; col < map.width; col++) {
-      let top = level.heightPx;
-      for (const layer of level.solid) {
-        for (let row = 0; row < map.height; row++) {
-          if (layer.getTileAt(col, row)) {
-            top = Math.min(top, row * map.tileHeight);
-            break;
-          }
-        }
-      }
-      this.ground.push(top);
-    }
   }
 
   private groundAt(x: number) {

@@ -7,9 +7,9 @@ import { enterPlace, flow } from '../systems/content';
 import { openTalk } from '../systems/dialogue';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
+import { NightLight } from '../systems/nightlight';
 import { PlaceScript } from '../systems/place';
 import { playerState, resetPlayer, type District } from '../systems/state';
-import { lightLamps } from '../systems/lamplight';
 import { localise } from '../systems/text';
 import { TileLevel } from '../systems/tilelevel';
 import { Weather } from '../systems/weather';
@@ -19,6 +19,14 @@ import { Weather } from '../systems/weather';
 const LEVEL_KEY: Record<District, string> = { neukoelln: 'street', fhain: 'fhain' };
 // Markers that lead somewhere, with their prompt
 const DOORS = ['door', 'djdoor', 'ubahn'] as const;
+
+// The traffic light's phases: tile block, how long it shows, and the light it throws from which lamp
+const AMPEL = [
+  { block: 'ampel_red', ms: 6000, color: 0xff4d5e, lamp: 15 },
+  { block: 'ampel_redamber', ms: 1200, color: 0xff8a4a, lamp: 27 },
+  { block: 'ampel_green', ms: 6000, color: 0x5aff6e, lamp: 63 },
+  { block: 'ampel_amber', ms: 2000, color: 0xffc23a, lamp: 39 },
+];
 
 interface Interactable {
   x: number;
@@ -45,6 +53,7 @@ export class StreetScene extends Phaser.Scene {
   weather!: Weather;
   private interactables: Interactable[] = [];
   private talkers: Phaser.GameObjects.Sprite[] = [];
+  private people: Phaser.GameObjects.Sprite[] = [];
   private inFrontOf: Interactable | null = null;
   private speaking: Interactable | null = null; // whose place script is playing
   private talking = false;
@@ -64,6 +73,7 @@ export class StreetScene extends Phaser.Scene {
     const home = this.district === 'neukoelln';
     this.interactables = [];
     this.talkers = [];
+    this.people = [];
     this.talking = false;
     this.speaking = null;
 
@@ -76,14 +86,23 @@ export class StreetScene extends Phaser.Scene {
       .setDepth(-1);
 
     const level = new TileLevel(this, LEVEL_KEY[this.district]);
+    // The weather sets the light that is everywhere; lamps, windows and signs add theirs
+    const night = NightLight.create(this, { ambient: [0.5, 0.5, 0.7], level });
+    night?.addStreetLamps(level);
     // Traffic lights run the German cycle: red, red+amber, green, amber (frames drawn by art/scripts/street_props.py)
-    level.animate(this, [
-      { block: 'ampel_red', ms: 6000 },
-      { block: 'ampel_redamber', ms: 1200 },
-      { block: 'ampel_green', ms: 6000 },
-      { block: 'ampel_amber', ms: 2000 },
-    ]);
-    lightLamps(this, level);
+    const ampeln = level.blocksNamed(AMPEL[0].block).map((b) => ({ top: b.y, light: night?.add({ x: b.x + 24, y: b.y, radius: 130, color: 0, strength: 0.75 }) }));
+    level.animate(this, AMPEL, (i) => {
+      for (const { top, light } of ampeln) if (light) Object.assign(light, { color: AMPEL[i].color, y: top + AMPEL[i].lamp });
+    });
+    // The Berghain: one bare lamp over the door, and what gets out through the windows moves with the kick drum.
+    // Places in art pixels, see berghain() in art/scripts/fhain_art.py
+    for (const { x, y } of level.blocksNamed('berghain')) {
+      const at = (px: number, py: number) => ({ x: x + px * 3, y: y + py * 3 });
+      night?.add({ ...at(218, 161), radius: 170, color: 0xfff0c8, strength: 1.1, cone: true });
+      night?.add({ ...at(101, 92), radius: 330, color: 0x9a3fd0, strength: 0.55, flicker: 'beat' });
+      night?.add({ ...at(206, 54), radius: 240, color: 0xd04a2c, strength: 0.4, flicker: 'beat' });
+      night?.add({ ...at(281, 128), radius: 260, color: 0x5540c0, strength: 0.5, flicker: 'beat' });
+    }
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx + 200);
     this.cameras.main.setBounds(0, 0, level.widthPx, level.heightPx).setBackgroundColor(0x000000);
 
@@ -104,6 +123,7 @@ export class StreetScene extends Phaser.Scene {
           .setOrigin(0, 0)
           .setDepth(Depth.NPC)
           .setName(role);
+        this.people.push(npc);
         content(markerTarget(role, []), { x: npc.x - 50, width: npc.width + 50, at: npc });
       }
     }
@@ -120,6 +140,7 @@ export class StreetScene extends Phaser.Scene {
           },
         });
         this.talkers.push(npc);
+        this.people.push(npc);
         this.interactables.push({ x: npc.x - 50, width: npc.width + 50, at: npc, talker, prompt: `interactable.npc.${talker}.action` });
       }
     }
@@ -131,6 +152,7 @@ export class StreetScene extends Phaser.Scene {
     }
     for (const m of level.markersNamed('cat')) {
       const cat = this.add.sprite(m.x + m.w / 2, m.y, 'spati_cat').setOrigin(0.5, 1).setDepth(Depth.NPC);
+      this.people.push(cat);
       content(markerTarget('cat', []), { x: cat.x - 50, width: 100, at: cat });
     }
 
@@ -148,6 +170,7 @@ export class StreetScene extends Phaser.Scene {
       bin.refreshBody();
       (bin.body as Phaser.Physics.Arcade.StaticBody).setSize(22, 33, false).setOffset(1, 15);
       bin.play('burn');
+      night?.add({ x: m.x + 24, y: m.y - 40, radius: 210, color: 0xff8a2c, strength: 1.3, flicker: 'fire' });
       this.physics.add.collider(this.player, bin, () => {
         if (this.player.body.touching.down) playerState.health -= 2;
       });
@@ -178,7 +201,9 @@ export class StreetScene extends Phaser.Scene {
         this.player.mode = 'ground';
       },
     });
-    this.weather = new Weather(this, level, this.messages);
+    this.weather = new Weather(this, level, this.messages, night);
+    night?.follow(this.player);
+    for (const who of this.people) night?.addCharacter(who);
 
     // The place's arrival messages (welcome and level name), then the story's first chapter waiting to be shown
     this.script.play(enterPlace(this, this.messages, place));
