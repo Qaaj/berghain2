@@ -400,6 +400,58 @@
         "scale": 3,
         "aseprite": ""
       }
+    },
+    {
+      "id": "ubahn_glow",
+      "type": "source.tilesheet",
+      "pos": [
+        3216,
+        0
+      ],
+      "params": {
+        "module": "glow_art",
+        "function": "ubahn",
+        "args": "[\"neukoelln\"]"
+      }
+    },
+    {
+      "id": "ubahn_glow_png",
+      "type": "out.asset",
+      "pos": [
+        3500,
+        0
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn_glow.png",
+        "scale": 1,
+        "aseprite": ""
+      }
+    },
+    {
+      "id": "ubahn_fhain_glow",
+      "type": "source.tilesheet",
+      "pos": [
+        3216,
+        420
+      ],
+      "params": {
+        "module": "glow_art",
+        "function": "ubahn",
+        "args": "[\"fhain\"]"
+      }
+    },
+    {
+      "id": "ubahn_fhain_glow_png",
+      "type": "out.asset",
+      "pos": [
+        3500,
+        420
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/ubahn_fhain_glow.png",
+        "scale": 1,
+        "aseprite": ""
+      }
     }
   ],
   "edges": [
@@ -680,6 +732,26 @@
       ],
       "to": [
         "ubahn_fhain_map_sheet",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_glow",
+        "image"
+      ],
+      "to": [
+        "ubahn_glow_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ubahn_fhain_glow",
+        "image"
+      ],
+      "to": [
+        "ubahn_fhain_glow_png",
         "image"
       ]
     }
