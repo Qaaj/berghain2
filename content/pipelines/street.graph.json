@@ -123,6 +123,32 @@
         "scale": 3,
         "aseprite": ""
       }
+    },
+    {
+      "id": "street_glow",
+      "type": "source.tilesheet",
+      "pos": [
+        0,
+        720
+      ],
+      "params": {
+        "module": "glow_art",
+        "function": "street",
+        "args": ""
+      }
+    },
+    {
+      "id": "street_glow_png",
+      "type": "out.asset",
+      "pos": [
+        284,
+        720
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/street_glow.png",
+        "scale": 1,
+        "aseprite": ""
+      }
     }
   ],
   "edges": [
@@ -233,6 +259,16 @@
       ],
       "to": [
         "street_map_sheet",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "street_glow",
+        "image"
+      ],
+      "to": [
+        "street_glow_png",
         "image"
       ]
     }

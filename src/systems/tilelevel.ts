@@ -27,16 +27,20 @@ export class TileLevel {
   readonly solid: Phaser.Tilemaps.TilemapLayer[] = [];
   readonly markers: Marker[] = [];
   private readonly layers: Phaser.Tilemaps.TilemapLayer[] = [];
-  private readonly catalog: Record<string, { id: number; w: number; h: number }>;
-  private readonly columns: number;
+  readonly catalog: Record<string, { id: number; w: number; h: number }>;
+  readonly columns: number; // tiles per row of the sheet
 
   static preload(scene: Phaser.Scene, key: string) {
     scene.load.tilemapTiledJSON(key, `tilemaps/${key}.json`);
     scene.load.image(`${key}_sheet`, `tilemaps/${key}_sheet.png`);
     scene.load.json(`${key}_catalog`, `tilemaps/${key}_catalog.json`);
+    scene.load.image(`${key}_glow`, `tilemaps/${key}_glow.png`); // which of the sheet's pixels shine (levelglow.ts)
   }
 
-  constructor(scene: Phaser.Scene, key: string) {
+  constructor(
+    scene: Phaser.Scene,
+    readonly key: string,
+  ) {
     this.map = scene.make.tilemap({ key });
     const tileset = this.map.addTilesetImage(key, `${key}_sheet`)!;
     this.columns = tileset.columns;
@@ -86,9 +90,38 @@ export class TileLevel {
     }
   }
 
+  // Top of the solid tiles in each column (the pavement, or whatever stands on it), in pixels
+  groundLine(): number[] {
+    const tops: number[] = [];
+    for (let col = 0; col < this.map.width; col++) {
+      let top = this.heightPx;
+      for (const layer of this.solid) {
+        for (let row = 0; row < this.map.height; row++) {
+          if (layer.getTileAt(col, row)) {
+            top = Math.min(top, row * this.map.tileHeight);
+            break;
+          }
+        }
+      }
+      tops.push(top);
+    }
+    return tops;
+  }
+
+  // Whether there's a skyline behind the level
+  get hasSky() {
+    return this.layers.some((l) => l.scrollFactorX !== 1);
+  }
+
+  // The layers that scroll with the level, back to front
+  drawnLayers() {
+    return this.layers.filter((l) => l.scrollFactorX === 1).sort((a, b) => a.depth - b.depth);
+  }
+
   // Cycles every placed copy of these same-sized blocks through them in order, so a level can drop any one frame
-  // (e.g. "ampel_red") and get the whole animation. All copies stay in step, starting at the first frame.
-  animate(scene: Phaser.Scene, frames: { block: string; ms: number }[]) {
+  // (e.g. "ampel_red") and get the whole animation. All copies stay in step, starting at the first frame; `onShow`
+  // hears which frame is up.
+  animate(scene: Phaser.Scene, frames: { block: string; ms: number }[], onShow?: (i: number) => void) {
     const ids = frames.map((f) => this.catalog[f.block]);
     if (ids.some((b) => !b)) return;
     const { w, h } = ids[0];
@@ -108,6 +141,7 @@ export class TileLevel {
 
     const show = (i: number) => {
       for (const { tile, offset } of tiles) tile.index = ids[i].id + offset + 1;
+      onShow?.(i);
       scene.time.delayedCall(frames[i].ms, () => show((i + 1) % frames.length));
     };
     show(0);

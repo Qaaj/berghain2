@@ -123,6 +123,32 @@
         "scale": 3,
         "aseprite": ""
       }
+    },
+    {
+      "id": "fhain_glow",
+      "type": "source.tilesheet",
+      "pos": [
+        0,
+        720
+      ],
+      "params": {
+        "module": "glow_art",
+        "function": "fhain",
+        "args": ""
+      }
+    },
+    {
+      "id": "fhain_glow_png",
+      "type": "out.asset",
+      "pos": [
+        284,
+        720
+      ],
+      "params": {
+        "path": "public/assets/tilemaps/fhain_glow.png",
+        "scale": 1,
+        "aseprite": ""
+      }
     }
   ],
   "edges": [
@@ -233,6 +259,16 @@
       ],
       "to": [
         "fhain_map_sheet",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "fhain_glow",
+        "image"
+      ],
+      "to": [
+        "fhain_glow_png",
         "image"
       ]
     }

@@ -6,6 +6,7 @@ import { Player } from '../objects/Player';
 import { enterPlace, flow } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
+import { NightLight, type LightSource, type Rgb } from '../systems/nightlight';
 import { PlaceScript } from '../systems/place';
 import { playerState } from '../systems/state';
 import { localise } from '../systems/text';
@@ -29,10 +30,27 @@ export type ShopId = 'spati' | 'dj';
 
 // Each interior: its generated map (art/scripts/build_<shop>_map.py), the tileset name inside that map,
 // and where the person behind the counter talks from. What happens in it is its place graph, content/places/<shop>.
-const INTERIORS: Record<ShopId, { map: string; tiles: string; keeper: { x: number; y: number } }> = {
-  spati: { map: 'building', tiles: 'spati_tiles', keeper: { x: 603, y: 92 } },
-  dj: { map: 'dj', tiles: 'dj_tiles', keeper: { x: 384, y: 68 } },
+// `ambient` is the light in the room before anything in it shines.
+const INTERIORS: Record<ShopId, { map: string; tiles: string; keeper: { x: number; y: number }; ambient: Rgb }> = {
+  spati: { map: 'building', tiles: 'spati_tiles', keeper: { x: 603, y: 92 }, ambient: [0.78, 0.72, 0.72] },
+  dj: { map: 'dj', tiles: 'dj_tiles', keeper: { x: 384, y: 68 }, ambient: [0.62, 0.53, 0.82] },
 };
+
+// Props that give off light, by name; it comes from their middle
+const PROP_LIGHTS: Record<string, Omit<LightSource, 'x' | 'y'>> = {
+  neon_open: { color: 0xff4d5e, radius: 190, strength: 0.9 },
+  cig_wall: { color: 0xffd890, radius: 260, strength: 0.6 },
+  fridge: { color: 0x9fe8ff, radius: 190, strength: 0.5 },
+  freezer: { color: 0xcfeaff, radius: 170, strength: 0.4 },
+  pfand: { color: 0x6dff9a, radius: 150, strength: 0.6 },
+  gondola: { color: 0xffe2b0, radius: 300, strength: 0.45 }, // the ceiling lamp over the snacks
+  neon_records: { color: 0xff71f0, radius: 280, strength: 0.9 },
+  dj_booth: { color: 0x9b5cff, radius: 280, strength: 0.7, flicker: 'beat' },
+  speaker: { color: 0xff2f6a, radius: 150, strength: 0.4, flicker: 'beat' },
+  listening_station: { color: 0x71faff, radius: 170, strength: 0.7 },
+};
+// What the disco ball throws around the room
+const SPARKS = { count: 7, colors: [0xffffff, 0xff9df5, 0x9dfcff], radius: 62, strength: 1.3 };
 
 // The shop interiors (the Späti and the record shop): compact top-down rooms built from
 // art/scripts/<shop>_art.py and the generated maps in public/assets/tilemaps/. Props are depth
@@ -49,6 +67,9 @@ export class BuildingScene extends Phaser.Scene {
   private current: Zone | null = null;
   private leaving = false;
   private shop: ShopId = 'spati';
+  private night: NightLight | null = null;
+  private sparks: LightSource[] = [];
+  private room = { w: 0, h: 0 };
 
   constructor() {
     super({ key: 'Building', physics: { arcade: { gravity: { x: 0, y: 0 } } } });
@@ -73,6 +94,9 @@ export class BuildingScene extends Phaser.Scene {
     const { width: W, height: H } = this.scale;
     this.cameras.main.setScroll(-(W - map.widthInPixels) / 2, -(H - map.heightInPixels) / 2);
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    this.room = { w: map.widthInPixels, h: map.heightInPixels };
+    this.sparks = [];
+    this.night = NightLight.create(this, { ambient: interior.ambient, haze: 0.07 });
 
     const walls = this.physics.add.staticGroup();
     for (const o of map.getObjectLayer('collisionsLayer')?.objects ?? []) {
@@ -96,6 +120,7 @@ export class BuildingScene extends Phaser.Scene {
     const start = objects.find((o) => prop(o, 'type') === 'playerStart');
     this.player = new Player(this, start?.x ?? 0, start?.y ?? 0, 'inside');
     this.player.onAction = () => this.interact();
+    this.night?.addCharacter(this.player);
     this.physics.add.collider(this.player, walls);
 
     const pickups = this.physics.add.staticGroup();
@@ -135,14 +160,33 @@ export class BuildingScene extends Phaser.Scene {
   private placeProp(o: TiledObject, type: string) {
     const img = this.add.image(o.x!, o.y!, String(prop(o, 'spriteName'))).setOrigin(0.5, 1);
     img.setDepth(type === 'decor' ? 1 : type === 'flat' ? 2 : o.y!);
+    const { x, y } = img.getCenter();
+    const light = PROP_LIGHTS[o.name!] && this.night?.add({ ...PROP_LIGHTS[o.name!], x, y });
     if (o.name === 'neon_open' || o.name === 'neon_records') {
-      // The sign has a loose connection
-      this.tweens.add({ targets: img, alpha: 0.7, duration: 90, yoyo: true, repeat: -1, repeatDelay: 1800, hold: 60 });
+      // The sign has a loose connection, and the light on the wall goes with it
+      const dip = { duration: 90, yoyo: true, repeat: -1, repeatDelay: 1800, hold: 60 };
+      this.tweens.add({ targets: img, alpha: 0.7, ...dip });
+      if (light) this.tweens.add({ targets: light, strength: light.strength * 0.4, ...dip });
+    }
+    if (o.name === 'disco_ball' && this.night) {
+      for (let i = 0; i < SPARKS.count; i++) {
+        this.sparks.push(this.night.add({ x: 0, y: 0, radius: SPARKS.radius, strength: SPARKS.strength, color: SPARKS.colors[i % SPARKS.colors.length] }));
+      }
     }
   }
 
-  update() {
+  // Spots of light sweep across the room, wrapping round behind the walls
+  private turnDiscoBall(time: number) {
+    const { w, h } = this.room;
+    this.sparks.forEach((s, i) => {
+      s.x = ((((i / SPARKS.count) * w * 1.4 + time * 0.045) % (w * 1.4)) - w * 0.2);
+      s.y = h * (0.52 + 0.36 * Math.sin(i * 2.4 + time * 0.0002));
+    });
+  }
+
+  update(time: number) {
     this.controls.update();
+    this.turnDiscoBall(time);
     this.player.setDepth(this.player.y + 96);
     this.updatePrompt();
     this.player.tick(this.controls);

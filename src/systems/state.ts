@@ -22,6 +22,7 @@ export const playerState = {
   // Street weather persists while you're indoors; null until the street picks the first one
   weather: null as WeatherKind | null,
   weatherLeft: 0, // ms of street time until the weather turns
+  wet: 0, // how wet the streets are, 0..1: rain soaks them, afterwards they dry slowly
 };
 
 export function resetPlayer() {

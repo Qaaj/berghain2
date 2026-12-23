@@ -45,6 +45,10 @@ picture of a tileset), `aseprite_file.py` (reads `.aseprite` files when the Asep
 2. **Tile kits**: a block is `sheet.add('name', w_tiles, h_tiles)` returning a `Sprite` of `w*16 x h*16` pixels with
    no outline. Everything is aligned to the 16px grid so the Sprite Fusion editor can slice it. Add a new section
    with `sheet.group('title')`. Names become the catalog keys that the map scripts use (`L.put('props', 'lamp', x, y)`).
+   A block that **shines** (a sign, a lit window, a screen) also needs a rule in `art/scripts/glow_art.py`: block name
+   pattern, which of its pixels, and a class (`STEADY`, `TV`, `NEON`, `FITTING`, `BEAT`, `SPOT` for bright without
+   throwing light, `PAINT`). Without one it's dimmed like the wall around it. The pipeline writes the glow sheet next to
+   the kit's; the classes' strengths are in `GLOW` in `src/systems/levelglow.ts`. Draw everything as if fully lit.
 3. **Standalone props** (Späti, train, NPCs): a function returning `Sprite(w, h)` (1px outline pad by default).
    Tile kits: a function returning the `TileSheet` (`source.tilesheet` writes the sheet and its catalog).
 4. **Wire it into the pipeline** if it's new: in the script's `content/pipelines/<name>.graph.json` add a

@@ -46,6 +46,14 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
 - `src/systems/tilelevel.ts` loads levels made in the **Sprite Fusion tilemap editor**: layer names decide
   behaviour (`far` half-speed parallax, `ground` etc. with the `collider` flag are solid, `markers` spawn entities,
   `front*` draws over the player). See `art/EDITOR.md`.
+- `src/systems/nightlight.ts` lights every scene: what's drawn below `Depth.LIGHT` is captured and redrawn by one shader
+  that dims it to the scene's `ambient` and adds light, wet reflections and haze; HUD, prompts and bubbles are above it
+  and stay as drawn. So draw art at full brightness, and never tint the screen for darkness: change `ambient` (the
+  weather does, `NIGHT` in `weather.ts`). Tile levels light themselves from their kit's **glow sheet** (which pixels
+  shine, `art/scripts/glow_art.py`; `systems/levelglow.ts` spreads it over the level); things that move or flicker are
+  `night.add({...})` lights in the scene, and `night.addCharacter(sprite)` lights a character: slightly brighter than
+  the walls, with the side facing a lamp catching its light, always inside the silhouette (no outlines). It needs
+  WebGL; without it `NightLight.create` returns null and the game is just evenly lit.
 - `src/objects/Player.ts` — ground/jump/inside/zombie states. `Hud`, `systems/messages.ts` (title messages, prompts,
   speech bubbles), `systems/input.ts`, `systems/text.ts` (localisation from `public/assets/localisation/data.json`),
   `systems/state.ts` (shared player state, including `missions`: where the story and each mission are).
@@ -88,6 +96,7 @@ localisation) or `art/tilesets/` that no pipeline owns.
 | `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_{weed,ketamine,cocaine,heroin,poppers}.png`, `art/npc_*.aseprite` | pipeline `npc` over `npc_art.py` (the talking NPCs: street sprites, conversation close-ups, what the dealer sells) | the PNGs |
 | `public/assets/pickups/pickup_{bottle,cigarettes}.png`, `public/assets/building/inside/spati_fridge.png` | pipelines `npc`, `spati` from the hand-drawn `.aseprite` | the PNGs |
 | `public/assets/{punker,npc,fire_bin,logo}.png`, `public/assets/fonts/*` | pipeline `og` from `art/source/og/` | the copies |
+| `public/assets/tilemaps/*_glow.png` | the kit's pipeline over `glow_art.py`: which pixels of the kit shine, and how | the PNG; add a rule to `glow_art.py` |
 | `public/assets/tilemaps/*.json`, `*_sheet.png`, `*_catalog.json` | the kit's pipeline: `build_*_map.py` (`source.level`) or an `art/maps/*.zip` import, behind a pick | |
 
 Rules of thumb: reuse the shared palette in `spriteart.P` (OG colours first), keep tile-kit blocks aligned to the 16px

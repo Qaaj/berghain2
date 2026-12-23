@@ -26,9 +26,9 @@ WASD mirrors the arrow keys everywhere, so on the street W interacts, like ↑. 
 
 **What's in it:** a Neukölln street (shops, windows, graffiti, a plaza with the U-Bahn entrance, a crosswalk, NPCs, a
 burning bin, a cat, trees and wheelie bins you walk behind, working traffic lights, and weather that turns between
-clear, rain, snow and wind), the Späti (counter and shopkeeper, fridges, a Pfand machine, a cat), a DJ record shop
-(a DJ at the booth, record bins to dig through, a listening station), and a U7 platform where a BVG train arrives,
-opens its doors and leaves. Progress: cigarettes (chapter 1) → bottle for money (chapter 2).
+clear, rain, snow and wind, all lit by its own lamps, windows and neon and mirrored in the wet pavement), the Späti
+(counter and shopkeeper, fridges, a Pfand machine, a cat), a DJ record shop (a DJ at the booth, record bins to dig
+through, a listening station), and a U7 platform where a BVG train arrives, opens its doors and leaves. Progress: cigarettes (chapter 1) → bottle for money (chapter 2).
 
 ## The workflow this repo is set up for
 
@@ -108,7 +108,7 @@ Example prompts: *"Draw a bike repair shop front for the street kit and put it b
 ```
 src/                 the game
   scenes/            Boot, Street, Building (the record shop and the Späti), Ubahn
-  systems/           tilelevel (editor maps), input, messages, text, state, weather
+  systems/           tilelevel (editor maps), nightlight + levelglow (lighting), input, messages, text, state, weather
   objects/           Player, Hud
 art/
   scripts/           the drawing toolkit, tileset and prop scripts, map builders, import_map.py

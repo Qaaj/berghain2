@@ -6,6 +6,7 @@ import { markerTarget, NPC_ROLES } from '../graph/places';
 import { enterPlace, flow } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
+import { NightLight, type LightSource, type Rgb } from '../systems/nightlight';
 import { PlaceScript } from '../systems/place';
 import { type District } from '../systems/state';
 import { localise } from '../systems/text';
@@ -29,9 +30,10 @@ type TrainState = 'away' | 'arriving' | 'open' | 'leaving';
 
 // One train line with two stops; boarding at either one rides to the other. The cab's display shows the
 // station's line (the U5 cab is drawn by art/scripts/ubahn_art.py as train_cab_u5).
-const STATIONS: Record<District, { level: string; next: District; cab: string }> = {
-  neukoelln: { level: 'ubahn', next: 'fhain', cab: 'cab' },
-  fhain: { level: 'ubahn_fhain', next: 'neukoelln', cab: 'cab_u5' },
+// `ambient` is the light on the platform between the lamps: warm on Neukölln's beige brick, cold on the green tiles.
+const STATIONS: Record<District, { level: string; next: District; cab: string; ambient: Rgb }> = {
+  neukoelln: { level: 'ubahn', next: 'fhain', cab: 'cab', ambient: [0.62, 0.57, 0.5] },
+  fhain: { level: 'ubahn_fhain', next: 'neukoelln', cab: 'cab_u5', ambient: [0.48, 0.55, 0.57] },
 };
 const RIDE_MS = 4200;
 // Both platforms share one place graph (content/places/ubahn); here() tells them apart
@@ -62,6 +64,8 @@ export class UbahnScene extends Phaser.Scene {
   private fixedZones: Zone[] = [];
   private inFront: Zone | null = null;
   private cars: Phaser.GameObjects.Image[] = [];
+  private night: NightLight | null = null;
+  private carLights: LightSource[] = []; // one per car, then the headlight
   private train!: { x: number; stopX: number; awayX: number; leaveX: number };
   private trainState: TrainState = 'open';
   private leaving = false;
@@ -86,9 +90,14 @@ export class UbahnScene extends Phaser.Scene {
     this.talking = false;
     this.speaking = null;
     this.cars = [];
+    this.carLights = [];
 
     this.add.rectangle(0, 0, W, H, 0x0d0c12).setOrigin(0, 0).setScrollFactor(0).setDepth(-1);
     const level = new TileLevel(this, STATIONS[this.station].level);
+    // Tubes along the ceiling do most of the work; the polished platform mirrors them
+    const night = NightLight.create(this, { ambient: STATIONS[this.station].ambient, haze: 0.05, shine: 0.2, level });
+    this.night = night;
+    const people: Phaser.GameObjects.Sprite[] = [];
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx + 200);
     this.cameras.main.setBounds(0, 0, level.widthPx, level.heightPx).setBackgroundColor(0x0d0c12);
 
@@ -106,6 +115,7 @@ export class UbahnScene extends Phaser.Scene {
           .setOrigin(0, 0)
           .setDepth(Depth.NPC)
           .setName(role);
+        people.push(npc);
         content(markerTarget(role, []), { x: npc.x - 50, width: npc.width + 50, npc });
       }
     }
@@ -121,6 +131,8 @@ export class UbahnScene extends Phaser.Scene {
     this.player = new Player(this, startX, (start ? start.y : level.heightPx - 96) - 100, 'jump');
     if (door) this.tweens.add({ targets: this.player, alpha: { from: 0, to: 1 }, duration: 500 });
     this.player.onAction = () => this.interact();
+    night?.follow(this.player);
+    for (const who of people) night?.addCharacter(who);
     this.physics.add.collider(this.player, level.solid);
     this.cameras.main.startFollow(this.player, true, 0.12, 0, -48, 0).setDeadzone(W / 3, H);
 
@@ -159,7 +171,12 @@ export class UbahnScene extends Phaser.Scene {
         .setFlipX(c.flip)
         .setDepth(2.5);
       this.cars.push(img);
+      const light = this.night?.add({ x: 0, y: bottomY - 170, radius: 270, color: 0xfff0c0, strength: 0.5 });
+      if (light) this.carLights.push(light);
     });
+    const headlight = this.night?.add({ x: 0, y: bottomY - 70, radius: 300, color: 0xfff8e0, strength: 0.9 });
+    if (headlight) this.carLights.push(headlight);
+    this.moveTrain(stopX);
     this.trainState = 'open';
     this.setDoors(true);
     this.time.delayedCall(9000, () => this.leaveStation());
@@ -168,6 +185,8 @@ export class UbahnScene extends Phaser.Scene {
   private moveTrain(x: number) {
     this.train.x = x;
     this.cars.forEach((img, i) => img.setX(x + i * CAR_W));
+    // The train always pulls in and out to the left
+    this.carLights.forEach((l, i) => (l.x = i < this.cars.length ? x + (i + 0.5) * CAR_W : x - 20));
   }
 
   private trainKey(kind: 'cab' | 'car') {
