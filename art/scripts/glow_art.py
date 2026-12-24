@@ -66,6 +66,7 @@ FURNITURE = [
     ('ubahn_entrance', box(2, 8, 26, 24, '#134ae0', '#ffffff'), STEADY),
     ('tree*', cols('#ffd878'), STEADY),
     ('lights', cols('#ffe08a', '#fff4b8'), FITTING),
+    ('normaluhr', cols('#fff4d0'), STEADY),
     ('fire_bin_art', cols('#ff7a1c', '#ff9d2c', '#ffd23c'), STEADY),
 ]
 GRAFFITI = [

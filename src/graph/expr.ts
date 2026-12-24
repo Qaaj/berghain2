@@ -205,12 +205,14 @@ export const FUNCTIONS: Record<string, FnDef> = {
   emit: { args: ['event'], ret: 'effect', doc: 'announce an event missions and the story can wait on' },
   start: { args: ['mission'], ret: 'effect', doc: 'start a mission' },
   chapter: { args: ['num'], ret: 'effect', doc: 'set the chapter' },
+  pass: { args: ['num'], ret: 'effect', doc: 'this many minutes of the night go by' },
   message: { args: ['key', 'size'], optional: 1, ret: 'effect', doc: 'show a localised message' },
 };
 
 export const VARIABLES: Record<string, { ret: 'num'; doc: string }> = {
   money: { ret: 'num', doc: 'wallet in cents' },
   chapter: { ret: 'num', doc: 'current chapter' },
+  time: { ret: 'num', doc: 'minutes since 22:00; the night ends at 480 (06:00)' },
 };
 
 export const SIZES: MessageSize[] = ['small', 'medium', 'large'];
@@ -364,6 +366,7 @@ export function evaluate(a: Ast, env: EvalEnv): number | boolean {
     case 'sym':
       if (a.v === 'money') return state.money;
       if (a.v === 'chapter') return state.chapter;
+      if (a.v === 'time') return state.time;
       throw new ExprError(`unknown name '${a.v}'`, a.at);
     case 'un':
       return a.op === '!' ? !evaluate(a.a, env) : -(evaluate(a.a, env) as number);
@@ -410,7 +413,7 @@ export function evaluate(a: Ast, env: EvalEnv): number | boolean {
 export type Effect =
   | { fn: 'take'; id: string; count: number }
   | { fn: 'give' | 'set' | 'unset' | 'emit' | 'start'; id: string }
-  | { fn: 'pay' | 'charge' | 'chapter'; n: number }
+  | { fn: 'pay' | 'charge' | 'chapter' | 'pass'; n: number }
   | { fn: 'message'; key: string; size: MessageSize };
 
 export function resolveEffect(a: Ast, env: EvalEnv): Effect {
@@ -428,6 +431,7 @@ export function resolveEffect(a: Ast, env: EvalEnv): Effect {
     case 'pay':
     case 'charge':
     case 'chapter':
+    case 'pass':
       return { fn: a.fn, n: evaluate(a.args[0], env) as number };
     case 'message':
       return { fn: 'message', key: sym(0), size: (a.args[1] ? sym(1) : 'medium') as MessageSize };

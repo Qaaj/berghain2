@@ -188,6 +188,7 @@ def build():
     for x in (61, 66, 71):
         L.put('details', 'lights', x, 9)       # behind the lamp posts they hang from
     L.put('props', 'bench', 67, 12)
+    L.put('props', 'normaluhr', 74, 7)
     L.put('props', 'pingpong_table', 77, 12)
     L.put('props', 'ubahn_entrance', 81, 8)
     L.put('props', 'litfass', 85, 9)

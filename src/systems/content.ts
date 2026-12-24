@@ -4,6 +4,7 @@ import type { Effect } from '../graph/expr';
 import { FlowRuntime } from '../graph/runtime';
 import { fillVars, variants } from '../graph/places';
 import type { Graph, MessageSize, PlaceStep, Registry } from '../graph/types';
+import { notePassed } from './clock';
 import type { MessageQueue } from './messages';
 import { playerState, setState } from './state';
 import { localise } from './text';
@@ -43,6 +44,7 @@ if (import.meta.hot) import.meta.hot.data.live = live;
 live.flow.host = {
   effect: (e, source) => {
     if (e.fn === 'message') show(e.key, e.size);
+    if (e.fn === 'pass') notePassed(e.n);
     for (const l of live.listeners) l(e, source);
   },
 };

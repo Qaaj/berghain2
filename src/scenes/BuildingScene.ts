@@ -3,6 +3,7 @@ import { config, MessageType } from '../config';
 import { zoneTarget } from '../graph/places';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
+import { addClockHands, runClock, SHOP_CLOCK } from '../systems/clock';
 import { enterPlace, flow } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
@@ -167,6 +168,7 @@ export class BuildingScene extends Phaser.Scene {
   private placeProp(o: TiledObject, type: string) {
     const img = this.add.image(o.x!, o.y!, String(prop(o, 'spriteName'))).setOrigin(0.5, 1);
     img.setDepth(type === 'decor' ? 1 : type === 'flat' ? 2 : o.y!);
+    if (o.name === 'clock') addClockHands(this, img.getTopLeft().x!, img.getTopLeft().y!, SHOP_CLOCK, img.depth + 0.1);
     const { x, y } = img.getCenter();
     const light = PROP_LIGHTS[o.name!] && this.night?.add({ ...PROP_LIGHTS[o.name!], x, y });
     if (o.name === 'neon_open' || o.name === 'neon_records') {
@@ -191,7 +193,7 @@ export class BuildingScene extends Phaser.Scene {
     });
   }
 
-  update(time: number) {
+  update(time: number, delta: number) {
     this.controls.update();
     this.turnDiscoBall(time);
     this.player.setDepth(this.player.y + 96);
@@ -199,6 +201,7 @@ export class BuildingScene extends Phaser.Scene {
     this.player.tick(this.controls);
     this.notification.follow(this.player.body);
     this.hud.update();
+    runClock(this, this.player, delta);
   }
 
   private updatePrompt() {

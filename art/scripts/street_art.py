@@ -35,6 +35,7 @@ def build():
     V.vacant_lot(sheet)
     P.late_markers(sheet)
     Z.plaza(sheet)
+    Z.street_clock(sheet)
     return sheet
 
 

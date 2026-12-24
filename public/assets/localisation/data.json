@@ -505,7 +505,19 @@
     },
     "ending": {
       "title": "BERGHAIN2",
-      "hint": "The end. Press any key"
+      "hint": "The end. Press any key",
+      "when": "You got in at {time}",
+      "when_night": "You got in at {time}, on night {n}"
+    },
+    "clock": {
+      "passed": "+{n} min",
+      "night": "Night {n}"
+    },
+    "morning": {
+      "line": "The sun is up. You didn't get in.",
+      "keep": "People will remember you. The ticket machine won't.",
+      "sleep": "Sleep, and try again tonight",
+      "title": "Back to the title"
     }
   },
   "de": {
@@ -1014,7 +1026,19 @@
     },
     "ending": {
       "title": "BERGHAIN2",
-      "hint": "Ende. Druecke eine Taste"
+      "hint": "Ende. Druecke eine Taste",
+      "when": "Du warst um {time} drin",
+      "when_night": "Du warst um {time} drin, in Nacht {n}"
+    },
+    "clock": {
+      "passed": "+{n} min",
+      "night": "Nacht {n}"
+    },
+    "morning": {
+      "line": "Die Sonne ist da. Du bist nicht reingekommen.",
+      "keep": "Die Leute erinnern sich an dich. Der Ticketautomat nicht.",
+      "sleep": "Schlafen und heute Nacht nochmal versuchen",
+      "title": "Zurueck zum Titel"
     }
   }
 }

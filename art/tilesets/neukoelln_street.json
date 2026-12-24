@@ -1,7 +1,7 @@
 {
  "tile": 16,
  "cols": 16,
- "rows": 89,
+ "rows": 95,
  "blocks": {
   "pave_top_a": {
    "x": 0,
@@ -1322,6 +1322,14 @@
    "h": 1,
    "id": 1412,
    "group": "markers"
+  },
+  "normaluhr": {
+   "x": 0,
+   "y": 89,
+   "w": 2,
+   "h": 6,
+   "id": 1424,
+   "group": "street clock"
   }
  }
 }

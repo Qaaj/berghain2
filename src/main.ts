@@ -4,6 +4,7 @@ import { BootScene } from './scenes/BootScene';
 import { BuildingScene } from './scenes/BuildingScene';
 import { ClubScene } from './scenes/ClubScene';
 import { InspectScene } from './scenes/InspectScene';
+import { MorningScene } from './scenes/MorningScene';
 import { StreetScene } from './scenes/StreetScene';
 import { TalkScene } from './scenes/TalkScene';
 import { UbahnScene } from './scenes/UbahnScene';
@@ -20,7 +21,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { gamepad: true },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 2500 } } },
-  scene: [BootScene, StreetScene, BuildingScene, UbahnScene, ClubScene, InspectScene, TalkScene],
+  scene: [BootScene, StreetScene, BuildingScene, UbahnScene, ClubScene, InspectScene, TalkScene, MorningScene],
 });
 
 if (import.meta.env.DEV) {

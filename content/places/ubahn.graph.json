@@ -177,7 +177,7 @@
           {
             "id": "ride",
             "when": "has(ticket)",
-            "do": "emit(ubahn.board)"
+            "do": "emit(ubahn.board); pass(const(ride_minutes))"
           }
         ]
       }

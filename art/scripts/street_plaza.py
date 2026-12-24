@@ -1,5 +1,7 @@
 """The plaza in the Neukölln street kit: the bear on the firewall, string lights, a concrete ping-pong table, and the
 markers for the people who hang out there (their sprites are in street_life_art.py)."""
+import math
+
 from spriteart import shade
 from street_props import marker_tile
 
@@ -64,6 +66,23 @@ def table(s):
     for x in (8, 34):
         s.rect(x, 6, 6, 10, '#6b6762'); s.vline(x, 6, 10, '#8a847b'); s.vline(x + 5, 6, 10, '#47433c')
     s.rect(23, 0, 2, 4, '#a9a7a7'); s.rect(35, 8, 3, 3, '#ff71f0'); s.rect(10, 9, 2, 2, '#71faff')
+
+
+def normaluhr(s):
+    """The city's standard street clock, 32x96. The hands are drawn by the game (src/systems/clock.ts), which knows
+    the time; they turn round pixel (15, 15)."""
+    s.rect(14, 26, 3, 70, '#3c3a3a'); s.vline(14, 26, 70, '#807e7e')
+    s.rect(13, 87, 5, 3, '#3c3a3a'); s.rect(12, 90, 7, 6, '#262525'); s.hline(12, 90, 7, '#5b5a5a')
+    for r, col in ((12, '#121114'), (11, '#3c3a3a'), (10, '#fff4d0')):
+        s.ellipse(15, 15, r + 0.3, r + 0.3, col)
+    for i in range(12):
+        a = i * math.pi / 6
+        s.set(15 + round(math.sin(a) * 8.6), 15 - round(math.cos(a) * 8.6), '#807e7e' if i % 3 else '#121114')
+
+
+def street_clock(sheet):
+    sheet.group('street clock')
+    normaluhr(sheet.add('normaluhr', 2, 6))
 
 
 def plaza(sheet):

@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Depth, MessageType } from '../config';
+import { dawn } from './clock';
 import type { MessageQueue } from './messages';
 import type { NightLight, Rgb } from './nightlight';
 import { playerState, type WeatherKind } from './state';
@@ -25,6 +26,8 @@ const NIGHT: Record<WeatherKind, { ambient: Rgb; sky: Rgb; haze: number }> = {
   snow: { ambient: [0.53, 0.6, 0.9], sky: [1.2, 1.25, 1.7], haze: 0.17 },
   wind: { ambient: [0.33, 0.37, 0.62], sky: [0.85, 0.85, 1], haze: 0.07 },
 };
+const MORNING: { ambient: Rgb; sky: Rgb; haze: number } = { ambient: [0.92, 0.8, 0.86], sky: [1, 1, 1], haze: 0.12 };
+const mix = (from: Rgb, to: Rgb, k: number) => from.map((v, i) => v + (to[i] - v) * k) as Rgb;
 const blend = (from: Rgb, to: Rgb, k: number) => from.map((v, i) => v + to[i] * k) as Rgb;
 
 // A handful of 1-3 native pixel shapes, drawn here rather than through the art pipeline because they are too
@@ -321,6 +324,11 @@ export class Weather {
       sky = blend(sky, NIGHT[k].sky, w);
       haze += NIGHT[k].haze * w;
     }
+    // The morning takes over from whatever the night was like
+    const k = dawn();
+    ambient = mix(ambient, MORNING.ambient, k);
+    sky = mix(sky, MORNING.sky, k);
+    haze += (MORNING.haze - haze) * k;
     Object.assign(night, { ambient, skyLight: sky, haze, wet: playerState.wet, rain: this.level.rain, flash: this.lightning });
   }
 

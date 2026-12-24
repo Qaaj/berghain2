@@ -176,7 +176,7 @@ a target no level has, a hotspot outside its art, a missing item sprite.
 | `has(item)`, `count(item)` | inventory |
 | `here(tag)` | place graphs: the scene passed this tag (`meta.here` lists them) |
 | `flag(name)` | a remembered fact |
-| `money`, `chapter` | numbers (money in cents) |
+| `money`, `chapter`, `time` | numbers (money in cents, time in minutes since 22:00; the night ends at 480) |
 | `price(item)`, `const(name)` | numbers from the registry |
 | `started(m)`, `active(m)`, `done(m)`, `failed(m)`, `at(m, step)` | mission state |
 | `give(item)`, `take(item, n?)` | effect: inventory; `take(bottle, count(bottle))` takes them all |
@@ -185,6 +185,7 @@ a target no level has, a hotspot outside its art, a missing item sprite.
 | `emit(event)` | effect: an event that missions and the story can wait on |
 | `start(mission)` | effect: start a mission |
 | `chapter(n)` | effect: set the chapter (story only, by convention) |
+| `pass(minutes)` | effect: that much of the night goes by; the HUD shows `+30 min` |
 | `message(key, size?)` | effect: show a localised message (`small`, `medium`, `large`) |
 
 ## Pipeline node types
@@ -240,11 +241,11 @@ the pipeline evaluator, so they can't drift apart. `npm run graph` with no argum
 - Edges follow the editor's rules: a flow output leads to one place, a single pipeline input takes one edge, socket
   types must match.
 - `simulate` runs the game's `FlowRuntime` over a starting state and a script of steps: `boot`, `talk <npc>: a, b`,
-  `emit <event>`, `give|take <item>`, `pay|charge|money <cents>`, `set|unset <flag>`, `expect <condition>`, and for
+  `emit <event>`, `give|take <item>`, `pay|charge|money <cents>`, `time <minutes>`, `set|unset <flag>`, `expect <condition>`, and for
   places `enter <place>[: tags]`, `interact <place> <target>[: tags]`, `use <place> <inspect node> <spot>` and
   `says <text>` (the last script said it, in any variant). It prints the effect log, what each place played, the
   final state and the mission states. A scenario file adds `expect`, the final state to check:
-  money and chapter exactly, inventory and flags as sets, missions per key.
+  money, chapter and time exactly, inventory and flags as sets, missions per key.
 - `get_node_output`, `list_variants` and `regenerate` return thumbnails as MCP image content, so an agent can see
   them.
 - `regenerate` returns the cost estimate and does nothing until it's called again with `confirm_cost_usd` at or above

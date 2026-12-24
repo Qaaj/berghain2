@@ -1,0 +1,16 @@
+{
+  "name": "Every train ride takes half an hour; being turned away at the train doesn't",
+  "steps": [
+    "time 60",
+    "interact ubahn train: neukoelln",
+    "says Get a ticket first.",
+    "expect time == 60",
+    "give ticket",
+    "interact ubahn train: neukoelln",
+    "interact ubahn train: fhain, arriving"
+  ],
+  "expect": {
+    "time": 120,
+    "inventory": ["ticket"]
+  }
+}

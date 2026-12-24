@@ -1,4 +1,5 @@
 import { cachedExpr, evaluate, type Effect } from './expr';
+import { clockText } from './night';
 import { fillVars, inspectKey, variants } from './places';
 import { FlowRuntime } from './runtime';
 import type { FlowState, Graph, PlaceStep, Registry } from './types';
@@ -13,6 +14,7 @@ import type { FlowState, Graph, PlaceStep, Registry } from './types';
 //   emit jule.delivered          an event arrives (as if the game or a graph emitted it)
 //   give weed [n] / take weed    the game changes the inventory (then re-checks condition exits)
 //   pay 500 / charge 500 / money 1500
+//   time 90                      it is 23:30 now (minutes since 22:00)
 //   set jule.met / unset jule.met
 //   enter ubahn: neukoelln, arriving     a place's scene starts (after ':' the here() tags the scene passes)
 //   interact spati pfand                 the action button at a place's interactable (here tags after ':' too)
@@ -48,7 +50,7 @@ export interface SimOptions {
   text?: (key: string) => string | undefined; // localisation lookup, for readable lines in the log
 }
 
-export const blankState = (): FlowState => ({ inventory: [], flags: [], money: 0, chapter: 0, missions: {} });
+export const blankState = (): FlowState => ({ inventory: [], flags: [], money: 0, chapter: 0, time: 0, missions: {} });
 
 export function fmtEffect(e: Effect) {
   if (e.fn === 'take' && e.count !== 1) return `take(${e.id}, ${e.count})`;
@@ -153,6 +155,13 @@ export function simulate(graphs: Graph[], registry: Registry, scenario: Scenario
           rt.changed();
           break;
         }
+        case 'time': {
+          const n = Number(need(arg, 'time <minutes since 22:00>'));
+          if (!Number.isFinite(n)) throw new Error(`time needs a number of minutes, got '${arg}'`);
+          state.time = n;
+          rt.changed();
+          break;
+        }
         case 'set':
           if (!state.flags.includes(need(arg, 'set <flag>'))) state.flags.push(arg);
           rt.changed();
@@ -194,7 +203,7 @@ export function simulate(graphs: Graph[], registry: Registry, scenario: Scenario
           if (!evaluate(cachedExpr(need(arg, 'expect <condition>')), { state, registry })) fail(`expected ${arg}`);
           break;
         default:
-          throw new Error(`unknown step '${verb}' (boot, talk, emit, give, take, pay, charge, money, set, unset, enter, interact, use, says, expect)`);
+          throw new Error(`unknown step '${verb}' (boot, talk, emit, give, take, pay, charge, money, time, set, unset, enter, interact, use, says, expect)`);
       }
     } catch (e) {
       fail(`${step}: ${e instanceof Error ? e.message : String(e)}`);
@@ -218,7 +227,7 @@ const sorted = (a: string[]) => [...a].sort().join(', ');
 
 export function compareState(state: FlowState, want: Partial<FlowState>): string[] {
   const out: string[] = [];
-  for (const k of ['money', 'chapter'] as const) {
+  for (const k of ['money', 'chapter', 'time'] as const) {
     if (want[k] !== undefined && state[k] !== want[k]) out.push(`${k}: expected ${want[k]}, got ${state[k]}`);
   }
   for (const k of ['inventory', 'flags'] as const) {
@@ -235,7 +244,7 @@ export function formatSim(r: SimResult): string {
   const lines = r.log.map((l) => `${mark[l.kind]} ${l.text}`);
   const s = r.state;
   lines.push('');
-  lines.push(`money ${euros(s.money)} (${s.money}), chapter ${s.chapter}`);
+  lines.push(`money ${euros(s.money)} (${s.money}), chapter ${s.chapter}, ${clockText(s.time)}`);
   lines.push(`inventory: ${s.inventory.join(', ') || '—'}`);
   lines.push(`flags: ${s.flags.join(', ') || '—'}`);
   lines.push(`missions: ${Object.entries(s.missions).map(([k, v]) => `${k}=${v}`).join(', ') || '—'}`);

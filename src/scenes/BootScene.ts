@@ -6,7 +6,7 @@ import { newGame } from '../systems/content';
 import { loadGame, resumeGame, type SavedGame } from '../systems/save';
 import { preloadItems, preloadTalkArt } from '../systems/dialogue';
 import { preloadInspectArt } from '../systems/inspect';
-import { PAD_KEYS } from '../systems/overlay';
+import { addMenu } from '../systems/menu';
 import { preloadStreetLife } from '../systems/street';
 import { TileLevel } from '../systems/tilelevel';
 
@@ -83,35 +83,11 @@ export class BootScene extends Phaser.Scene {
     const logo = this.add.image(width / 2, height / 2 - 150, 'logo').setOrigin(0.5, 0);
     const y = logo.y + logo.height + 50;
     const saved = loadGame();
-    if (saved) return this.menu(y, [['menu.continue', () => start(saved)], ['menu.newgame', () => start()]]);
+    if (saved) return addMenu(this, y, [['menu.continue', () => start(saved)], ['menu.newgame', () => start()]]);
 
     this.add.bitmapText(width / 2, y, FONT, localise(this, 'menu.presskey'), MessageType.LARGE / 1.6).setOrigin(0.5, 0);
     this.input.keyboard!.once('keydown', () => start());
     this.input.once('pointerdown', () => start());
     this.input.gamepad?.once('down', () => start());
-  }
-
-  private menu(y: number, items: [key: string, pick: () => void][]) {
-    let at = 0;
-    const labels = items.map(([key, pick], i) =>
-      this.add
-        .bitmapText(this.scale.width / 2, y + i * 40, FONT, localise(this, key), MessageType.LARGE / 1.6)
-        .setOrigin(0.5, 0)
-        .setInteractive({ useHandCursor: true })
-        .on('pointerover', () => select(i))
-        .on('pointerdown', pick),
-    );
-    const select = (i: number) => {
-      at = (i + items.length) % items.length;
-      labels.forEach((l, j) => l.setTint(j === at ? 0xffffff : 0x5b5a5a));
-    };
-    select(0);
-    const press = (code: string) => {
-      if (['ArrowUp', 'KeyW'].includes(code)) select(at - 1);
-      if (['ArrowDown', 'KeyS'].includes(code)) select(at + 1);
-      if (['Enter', 'Space', 'KeyE'].includes(code)) items[at][1]();
-    };
-    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => press(e.code));
-    this.input.gamepad?.on('down', (_pad: Phaser.Input.Gamepad.Gamepad, button: Phaser.Input.Gamepad.Button) => press(PAD_KEYS[button.index] ?? ''));
   }
 }

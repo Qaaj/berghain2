@@ -3,6 +3,7 @@ import { config, Depth, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
 import { BLOCK_PREFIX, CLOSED_DOORS, markerTarget, NPC_ROLES } from '../graph/places';
+import { addClocks, dawn, runClock } from '../systems/clock';
 import { enterPlace, flow, onFlowEffect } from '../systems/content';
 import { openTalk } from '../systems/dialogue';
 import { Controls } from '../systems/input';
@@ -55,6 +56,7 @@ export class StreetScene extends Phaser.Scene {
   private notification!: PlayerNotification;
   private bubble!: SpeechBubble;
   private script!: PlaceScript;
+  private morning!: Phaser.GameObjects.Graphics;
   weather!: Weather;
   life!: StreetLife;
   private interactables: Interactable[] = [];
@@ -90,11 +92,19 @@ export class StreetScene extends Phaser.Scene {
       .fillRect(0, 0, W, H)
       .setScrollFactor(0)
       .setDepth(-1);
+    // ...and the morning that comes up over it (systems/clock.ts)
+    this.morning = this.add
+      .graphics()
+      .fillGradientStyle(0x2c3e6e, 0x2c3e6e, 0xf09a5c, 0xf09a5c, 1)
+      .fillRect(0, 0, W, 560)
+      .setScrollFactor(0)
+      .setDepth(-1);
 
     const level = new TileLevel(this, LEVEL_KEY[this.district]);
     // The weather sets the light that is everywhere; lamps, windows and signs add theirs
     const night = NightLight.create(this, { ambient: [0.5, 0.5, 0.7], level });
     night?.addStreetLamps(level);
+    addClocks(this, level);
     // Traffic lights run the German cycle: red, red+amber, green, amber (frames drawn by art/scripts/street_props.py)
     const ampeln = level.blocksNamed(AMPEL[0].block).map((b) => ({ top: b.y, light: night?.add({ x: b.x + 24, y: b.y, radius: 130, color: 0, strength: 0.75 }) }));
     let signal: number | undefined;
@@ -230,6 +240,7 @@ export class StreetScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, resumed));
     autosave(this, { district: this.district });
 
+    if (playerState.night > 1 && playerState.time === 0) this.messages.show(localise(this, 'clock.night').replace('{n}', String(playerState.night)), MessageType.LARGE);
     // The place's arrival messages (welcome and level name), then the story's first chapter waiting to be shown
     this.script.play(enterPlace(this, this.messages, place));
 
@@ -241,6 +252,7 @@ export class StreetScene extends Phaser.Scene {
     this.controls.update();
     this.updateInteractionPrompt();
     this.player.tick(this.controls);
+    this.morning.setAlpha(dawn());
     this.weather.update(delta);
     this.life.update(delta);
     if (this.district === 'neukoelln' && this.player.alpha === 1) playerState.streetX = this.player.x; // a saved game continues here
@@ -251,6 +263,7 @@ export class StreetScene extends Phaser.Scene {
     if (this.player.body.y > this.scale.height + 100) playerState.health = 0;
     if (playerState.health <= 0 && playerState.isAlive) this.die();
     this.hud.update();
+    runClock(this, this.player, delta);
   }
 
   // OG player_ground.checkForInteractionWithBackdropObject

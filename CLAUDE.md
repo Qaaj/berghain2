@@ -32,7 +32,13 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
   same kind of overlay for NPCs you can have a branching conversation with (buy things, get remembered): on the
   Neukölln street the dealer, and Jule, who fronts you a tenner to buy her weed from him and tips you a fiver when you
   bring it back; the DJ and the bouncer are part of the scenery, and a `place.talk` node opens theirs. `Club` is the
-  ending: it plays the lines of the `berghain` place over a dance floor and goes back to the title.
+  ending: it plays the lines of the `berghain` place over a dance floor and goes back to the title. `Morning` is the
+  overlay at 06:00 when you're not in yet: sleep and try again (`nextNight()` in `systems/state.ts`), or the title.
+- `systems/clock.ts` is the night's clock: 22:00 to 06:00, two seconds a minute, `playerState.time` in minutes since
+  22:00. Scenes you walk around in call `runClock()`; under `Talk` and `Inspect` it stands still. A graph takes time
+  with `pass(minutes)` (a train ride costs `const(ride_minutes)`) and reads it as `time`. From 05:00 `dawn()` brings
+  the morning up (sky in `Street`, light in `weather.ts`). Clocks in the art have no hands: `addClocks()` draws them on
+  the `normaluhr` and `clock` blocks, so they're always right.
 - `systems/save.ts` keeps one saved game (all of `playerState` and which scene you're in) in local storage; scenes call
   `autosave()` when they start. Raise its `VERSION` when `playerState` changes shape; a save whose missions no longer fit
   the graphs is ignored.

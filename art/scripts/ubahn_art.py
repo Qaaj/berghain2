@@ -290,8 +290,7 @@ def clock(s):
     s.ellipse(8, 8, 6, 6, '#f0ece0')
     for x, y in ((8, 3), (8, 13), (3, 8), (13, 8)):
         s.set(x, y, '#121114')
-    s.line(8, 8, 8, 4, '#121114'); s.line(8, 8, 11, 9, '#121114')
-    s.set(8, 8, '#be2633')
+    # the hands are drawn by the game (src/systems/clock.ts)
 
 
 def departure_board(s):

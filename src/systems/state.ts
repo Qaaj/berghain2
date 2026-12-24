@@ -15,6 +15,8 @@ const fresh = () => ({
   flags: [] as string[],
   chapter: 1, // set by the story graph (content/story/story.graph.json)
   money: 0, // in cents
+  time: 0, // minutes into the night, from 22:00 to 06:00 (systems/clock.ts)
+  night: 1, // how many nights you've been trying
   // Story and missions: machine id -> the step it's on, or "done" / "failed" (FlowState in src/graph/types.ts)
   missions: {} as Record<string, string>,
   // Where to put the player when coming back to the street (null = the level's start marker)
@@ -35,6 +37,20 @@ export const playerState = fresh();
 /** Back to a new game, or to a saved one. */
 export function setState(saved: Partial<PlayerState> = {}) {
   Object.assign(playerState, fresh(), saved);
+}
+
+/** You slept through the day. You keep your things and people remember you, but the ticket was for last night. */
+export function nextNight() {
+  const { inventory, night } = playerState;
+  Object.assign(playerState, {
+    time: 0,
+    night: night + 1,
+    inventory: inventory.filter((item) => item !== 'ticket'),
+    streetX: null,
+    weather: null,
+    bottles: {}, // people had a whole evening to leave new ones
+  });
+  resetPlayer();
 }
 
 export function resetPlayer() {

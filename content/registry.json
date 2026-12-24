@@ -66,6 +66,7 @@
   "constants": {
     "jule_tip": 500,
     "pfand_deposit": 25,
-    "record_price": 1500
+    "record_price": 1500,
+    "ride_minutes": 30
   }
 }

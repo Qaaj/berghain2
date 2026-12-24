@@ -1,9 +1,11 @@
 import * as Phaser from 'phaser';
 import { FONT, MessageType } from '../config';
 import { enterPlace, sayText } from '../systems/content';
+import { clockText } from '../graph/night';
 import { MessageQueue } from '../systems/messages';
 import { BPM } from '../systems/nightlight';
 import { clearSave } from '../systems/save';
+import { playerState } from '../systems/state';
 import { COLUMNS, STAND } from '../systems/street/passersby';
 import { localise } from '../systems/text';
 
@@ -96,8 +98,11 @@ export class ClubScene extends Phaser.Scene {
   private finish() {
     const { width: W } = this.scale;
     const title = this.add.bitmapText(W / 2, 110, FONT, localise(this, 'ending.title'), MessageType.LARGE * 1.6).setOrigin(0.5, 0);
-    const hint = this.add.bitmapText(W / 2, 190, FONT, localise(this, 'ending.hint'), MessageType.SMALL).setOrigin(0.5, 0).setTint(0xb3ac99);
-    this.tweens.add({ targets: [title, hint], alpha: { from: 0, to: 1 }, duration: 800 });
+    const hint = this.add.bitmapText(W / 2, 202, FONT, localise(this, 'ending.hint'), MessageType.SMALL).setOrigin(0.5, 0).setTint(0xb3ac99);
+    const { night, time } = playerState;
+    const how = localise(this, night > 1 ? 'ending.when_night' : 'ending.when').replace('{time}', clockText(time)).replace('{n}', String(night));
+    const when = this.add.bitmapText(W / 2, 160, FONT, how, MessageType.MEDIUM).setOrigin(0.5, 0).setTint(0xf0ece0);
+    this.tweens.add({ targets: [title, when, hint], alpha: { from: 0, to: 1 }, duration: 800 });
     let left = false;
     const leave = () => {
       if (left) return;

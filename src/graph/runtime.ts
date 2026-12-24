@@ -430,6 +430,9 @@ export class FlowRuntime {
       case 'chapter':
         s.chapter = e.n;
         break;
+      case 'pass':
+        s.time += e.n;
+        break;
       case 'message':
         break;
     }

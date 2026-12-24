@@ -3,6 +3,7 @@ import { config, Depth, FONT, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
 import { markerTarget, NPC_ROLES } from '../graph/places';
+import { addClocks, runClock } from '../systems/clock';
 import { enterPlace, flow, onFlowEffect } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
@@ -98,6 +99,7 @@ export class UbahnScene extends Phaser.Scene {
     // Tubes along the ceiling do most of the work; the polished platform mirrors them
     const night = NightLight.create(this, { ambient: STATIONS[this.station].ambient, haze: 0.05, shine: 0.2, level });
     this.night = night;
+    addClocks(this, level);
     const people: Phaser.GameObjects.Sprite[] = [];
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx + 200);
     this.cameras.main.setBounds(0, 0, level.widthPx, level.heightPx).setBackgroundColor(0x0d0c12);
@@ -246,7 +248,7 @@ export class UbahnScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------ interaction
-  update() {
+  update(_time: number, delta: number) {
     this.controls.update();
     this.zones = [...this.fixedZones, ...this.doorZones()];
     const x = this.player.body.center.x;
@@ -260,6 +262,7 @@ export class UbahnScene extends Phaser.Scene {
     this.player.tick(this.controls);
     this.notification.follow(this.player.body);
     this.hud.update();
+    runClock(this, this.player, delta);
   }
 
   private interact(): boolean {

@@ -243,14 +243,15 @@ const flowState = z
     flags: z.array(z.string()).optional(),
     money: z.number().optional().describe('cents'),
     chapter: z.number().optional(),
+    time: z.number().optional().describe('minutes since 22:00; the night ends at 480'),
     missions: z.record(z.string(), z.string()).optional(),
   })
   .optional();
 
 tool(
   'simulate',
-  'Run a flow scenario non-interactively with the game\'s runtime and return the effect log and final state. Steps: "boot" (new game: starts the story), "talk <npc>: <choice>, <choice>" (fails if a choice isn\'t offered), "emit <event>", "give <item> [n]", "take <item>", "pay <cents>", "charge <cents>", "money <cents>", "set <flag>", "unset <flag>", "expect <condition>"; places: "enter <place>[: here tags]" (the scene starts, e.g. "enter ubahn: fhain, arriving"), "interact <place> <target>[: here tags]" (the action button, e.g. "interact spati pfand"), "use <place> <inspect node> <spot>" (a close-up hotspot), "says <text>" (the last enter/interact said this, any variant). Use before browser-testing any story, mission, dialogue or place change.',
-  { steps: z.array(z.string()), state: flowState.describe('Starting state; default empty, chapter 0'), expect: flowState.describe('Final state to check: money/chapter exact, inventory/flags as sets, missions per key') },
+  'Run a flow scenario non-interactively with the game\'s runtime and return the effect log and final state. Steps: "boot" (new game: starts the story), "talk <npc>: <choice>, <choice>" (fails if a choice isn\'t offered), "emit <event>", "give <item> [n]", "take <item>", "pay <cents>", "charge <cents>", "money <cents>", "time <minutes since 22:00>", "set <flag>", "unset <flag>", "expect <condition>"; places: "enter <place>[: here tags]" (the scene starts, e.g. "enter ubahn: fhain, arriving"), "interact <place> <target>[: here tags]" (the action button, e.g. "interact spati pfand"), "use <place> <inspect node> <spot>" (a close-up hotspot), "says <text>" (the last enter/interact said this, any variant). Use before browser-testing any story, mission, dialogue or place change.',
+  { steps: z.array(z.string()), state: flowState.describe('Starting state; default empty, chapter 0'), expect: flowState.describe('Final state to check: money/chapter/time exact, inventory/flags as sets, missions per key') },
   ({ steps, state, expect }) => {
     const r = ops.runScenario({ steps, state: state as Partial<FlowState>, expect: expect as Partial<FlowState> });
     return { content: [text(formatSim(r)), json({ ok: r.ok, failures: r.failures, state: r.state, talk: r.talk, script: r.script })], isError: !r.ok };

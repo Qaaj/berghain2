@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Effect } from '../graph/expr';
+import { clockText } from '../graph/night';
 import { fillVars, inspectKey, sayKey, variants } from '../graph/places';
 import { FlowRuntime, type OfferedChoice } from '../graph/runtime';
 import type { DialogueChoice, FlowState, Graph, InspectSpot, PlaceStep, Registry } from '../graph/types';
@@ -137,7 +138,7 @@ export function RefsPanel() {
 
 // --- Simulate ------------------------------------------------------------------------------------------------------
 
-const blank = (): FlowState => ({ inventory: [], flags: [], money: 0, chapter: 0, missions: {} });
+const blank = (): FlowState => ({ inventory: [], flags: [], money: 0, chapter: 0, time: 0, missions: {} });
 
 interface LogEntry {
   text: string;
@@ -317,6 +318,11 @@ export function SimulatePanel() {
         <div className="kv">
           <label>chapter</label>
           <input className="inset num" type="number" value={st.chapter} onChange={(e) => setSt({ ...st, chapter: Number(e.target.value) || 0 })} />
+        </div>
+        <div className="kv">
+          <label>time</label>
+          <input className="inset num" type="number" value={st.time} onChange={(e) => setSt({ ...st, time: Number(e.target.value) || 0 })} />
+          <span className="muted">{clockText(st.time)}</span>
         </div>
         <div className="kv wrap">
           <label>inventory</label>

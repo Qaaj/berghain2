@@ -147,6 +147,7 @@ export interface FlowState {
   flags: string[];
   money: number;
   chapter: number;
+  time: number; // minutes into the night, which starts at 22:00 (night.ts)
   // machine id (story id or mission id) -> current step node id, or "done" / "failed"
   missions: Record<string, string>;
 }

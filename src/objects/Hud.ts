@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { Depth, FONT } from '../config';
+import { clockText } from '../graph/night';
+import { dawn, justPassed } from '../systems/clock';
 import { flow } from '../systems/content';
 import { playerState } from '../systems/state';
 import { localise } from '../systems/text';
@@ -29,7 +31,7 @@ const DIGITS = [
   ['www', 'w.w', 'www', 'w.w', 'www'], ['www', 'w.w', 'www', '..w', 'ww.'],
 ];
 const ICON_COLOURS: Record<string, number> = {
-  r: C.R3, d: C.R2, w: C.W2, o: C.O1, y: C.Y3, l: C.W2, g: C.K4,
+  r: C.R3, d: C.R2, w: C.W2, o: C.O1, y: C.Y3, l: C.W2, g: C.K4, n: C.K2,
 };
 
 // Layout in native pixels. No backing panel, so icons and text carry a 1px dark drop shadow
@@ -50,6 +52,9 @@ const TEXT_SPACING = -2;
 // Glyphs are ~15.5px tall; this offset puts their middle on the coin's middle
 const TEXT_TOP = 2;
 const TEXT_SHADOW = 2;
+// What time it is, in the middle: a crescent moon and the digits, and next to them what a ride just cost
+const CLOCK = { x: 192, text: 205, size: 20, spent: 244, spentSize: 11 };
+const MOON = ['...wwn...', '.wwwnnnn.', '.wwwnnnn.', 'wwwwnnnnn', 'wwwwnnnnn', 'wwwwnnnnn', '.wwwwnnn.', '.wwwwwww.', '...www...'];
 // What you're doing, under the health bar: the story's step and your errands, one per line
 const GOALS = { y: 16, step: 7, size: 11 };
 
@@ -62,6 +67,10 @@ export class Hud {
   private moneyShadow: Phaser.GameObjects.BitmapText;
   private items: Phaser.GameObjects.GameObject[] = [];
   private goals: Phaser.GameObjects.BitmapText[] = [];
+  private digits: Phaser.GameObjects.BitmapText[];
+  private spent: Phaser.GameObjects.BitmapText[];
+  private shownTime = '';
+  private shownSpent = -1;
   private shownGoals = '';
   private shownHealth = -1;
   private shownMoney = -1;
@@ -84,6 +93,12 @@ export class Hud {
     this.money = this.fixed(scene.add.bitmapText(0, 0, FONT, '', TEXT_SIZE))
       .setLetterSpacing(TEXT_SPACING)
       .setTint(C.W2);
+
+    const moon = this.fixed(scene.add.graphics()).setPosition(CLOCK.x * S, MARGIN * S);
+    this.icon(moon, MOON, 0, 0);
+    this.digits = this.shadowed(CLOCK.text * S, MARGIN * S, CLOCK.size);
+    this.spent = this.shadowed(CLOCK.spent * S, (MARGIN + 2) * S, CLOCK.spentSize);
+    this.spent[1].setTint(C.O3);
 
     // Bottom right: item slots, out of the way of the road and of whoever you're talking to
     const slots = this.fixed(scene.add.graphics()).setPosition(this.slotsX(), this.slotsY());
@@ -111,6 +126,18 @@ export class Hud {
       if (gained) this.celebrate();
     }
 
+    const time = clockText(playerState.time);
+    if (time !== this.shownTime) {
+      this.shownTime = time;
+      for (const t of this.digits) t.setText(time);
+      this.digits[1].setTint(dawn() > 0 ? C.O3 : C.W2); // getting late
+    }
+    const spent = justPassed();
+    if (spent !== this.shownSpent) {
+      this.shownSpent = spent;
+      for (const t of this.spent) t.setText(spent ? localise(this.scene, 'clock.passed').replace('{n}', String(spent)) : '');
+    }
+
     const items = this.stacks().map(([name, n]) => `${name}x${n}`).join(',');
     if (items !== this.shownItems) {
       this.shownItems = items;
@@ -135,6 +162,11 @@ export class Hud {
       this.scene.time.delayedCall(2500, () => line.active && line.setTint(C.W2));
       return [shadow, line];
     });
+  }
+
+  // An empty line of text with its shadow: [shadow, text]
+  private shadowed(x: number, y: number, size: number) {
+    return [TEXT_SHADOW, 0].map((dy) => this.fixed(this.scene.add.bitmapText(x, y + dy, FONT, '', size)).setLetterSpacing(TEXT_SPACING).setTint(dy ? C.K0 : C.W2));
   }
 
   private fixed<T extends Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(o: T): T {

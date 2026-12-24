@@ -437,15 +437,11 @@ def pfand():
 
 
 def clock():
-    s = Sprite(10, 10)
-    ell(s, 4.5, 4.5, 4.7, 4.7, 'K3')
-    ell(s, 4.5, 4.5, 3.6, 3.6, 'W2')
-    for x, y in ((4, 1), (5, 1), (1, 4), (1, 5), (8, 4), (8, 5), (4, 8), (5, 8)):
+    s = Sprite(12, 11)                                     # the face is 11 wide: the game's hands turn round (5, 5)
+    ell(s, 5, 5, 5.2, 5.2, 'K3')
+    ell(s, 5, 5, 4.2, 4.2, 'W2')
+    for x, y in ((5, 1), (9, 5), (5, 9), (1, 5)):
         s.set(x, y, 'K4')
-    for x, y in ((4, 4), (5, 5), (3, 3), (6, 3)):
-        s.set(x, y, 'K0')
-    s.set(5, 4, 'K0')
-    s.set(7, 2, 'K0')
     return s
 
 
