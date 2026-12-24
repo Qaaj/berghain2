@@ -233,6 +233,9 @@ def build():
     L.put('markers', 'marker_cop', 99, 12)
     L.put('markers', 'marker_dealer', 125, 12)     # on the wall under the KOTTI tag, next to the closed-down shop
 
+    for x in (8, 21, 30, 40, 47, 55, 61, 76, 89, 95, 105, 113, 118, 137, 150, 160):    # empties, clear of doors and people
+        L.put('markers', 'marker_bottle', x, 12)
+
     # Built last, with its own random generator, so changes to the lot leave the street before it alone
     vacant_lot(L, 155, 12, random.Random(2))
     rng.seed(3)

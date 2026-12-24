@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "id": "dj",
+  "kind": "dialogue",
+  "title": "The DJ",
+  "notes": "Behind the decks of the record shop. A snob until you have been turned away; then he offers his word for his dub plate (mission dub_plate), and sets dj.vouched.",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "dialogue.start",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "after",
+            "when": "flag(dj.vouched)"
+          },
+          {
+            "id": "waiting",
+            "when": "active(dub_plate)"
+          },
+          {
+            "id": "face",
+            "when": "flag(bouncer.met)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hello",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "panorama"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "panorama",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "help"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "early",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        600
+      ],
+      "params": {}
+    },
+    {
+      "id": "face",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "help"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offer",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "deal",
+            "do": "start(dub_plate)"
+          },
+          {
+            "id": "what"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "what",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        600
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "deal",
+            "do": "start(dub_plate)"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        0
+      ],
+      "params": {}
+    },
+    {
+      "id": "waiting",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "give",
+            "when": "has(dubplate)",
+            "do": "take(dubplate); set(dj.vouched); emit(dj.plate_back)"
+          },
+          {
+            "id": "where",
+            "when": "!has(dubplate)"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thanks",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        600
+      ],
+      "params": {}
+    },
+    {
+      "id": "after",
+      "type": "dialogue.line",
+      "pos": [
+        1360,
+        0
+      ],
+      "params": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "start",
+        "branch:after"
+      ],
+      "to": [
+        "after",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "branch:waiting"
+      ],
+      "to": [
+        "waiting",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "branch:face"
+      ],
+      "to": [
+        "face",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "else"
+      ],
+      "to": [
+        "hello",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:panorama"
+      ],
+      "to": [
+        "panorama",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "panorama",
+        "choice:help"
+      ],
+      "to": [
+        "early",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "face",
+        "choice:help"
+      ],
+      "to": [
+        "offer",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "offer",
+        "choice:deal"
+      ],
+      "to": [
+        "go",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "offer",
+        "choice:what"
+      ],
+      "to": [
+        "what",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "what",
+        "choice:deal"
+      ],
+      "to": [
+        "go",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "waiting",
+        "choice:give"
+      ],
+      "to": [
+        "thanks",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "waiting",
+        "choice:where"
+      ],
+      "to": [
+        "go",
+        "in"
+      ]
+    }
+  ]
+}

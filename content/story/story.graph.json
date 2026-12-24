@@ -2,8 +2,8 @@
   "version": 1,
   "id": "story",
   "kind": "story",
-  "title": "Neukölln",
-  "notes": "Chapter 1: get cigarettes at the Späti. Chapter 2: get money by returning a bottle at the Pfand machine.",
+  "title": "Getting into the Berghain",
+  "notes": "One night. Get cigarettes (they cost two bottles of Pfand), hear where everybody is, get a ticket and get turned away at the door, find someone to vouch for you, get in. Exits are conditions, so doing things out of order just moves on.",
   "meta": {
     "autostart": true
   },
@@ -21,7 +21,7 @@
       "id": "chapter1",
       "type": "machine.step",
       "pos": [
-        300,
+        280,
         0
       ],
       "params": {
@@ -36,32 +36,98 @@
       }
     },
     {
-      "id": "chapter2",
+      "id": "rumour",
       "type": "machine.step",
       "pos": [
-        640,
+        620,
         0
       ],
       "params": {
-        "enter": "chapter(2); message(levels.level1.chapter2.text, large)",
+        "enter": "chapter(2)",
         "exits": [
           {
-            "id": "pfand",
-            "on": "pfand.returned",
-            "do": "message(levels.level1.chapter2.done, medium)"
+            "id": "heard",
+            "when": "flag(rumour.heard) || flag(bouncer.met)"
           }
         ]
       }
     },
     {
-      "id": "chapter3",
-      "type": "machine.end",
+      "id": "ticket",
+      "type": "machine.step",
       "pos": [
-        980,
+        960,
         0
       ],
       "params": {
-        "enter": "chapter(3)",
+        "enter": "chapter(3); message(levels.level1.chapter3.text, large)",
+        "exits": [
+          {
+            "id": "bought",
+            "when": "has(ticket)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "door",
+      "type": "machine.step",
+      "pos": [
+        1300,
+        0
+      ],
+      "params": {
+        "exits": [
+          {
+            "id": "refused",
+            "when": "flag(bouncer.met)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "list",
+      "type": "machine.step",
+      "pos": [
+        1640,
+        0
+      ],
+      "params": {
+        "enter": "chapter(4)",
+        "exits": [
+          {
+            "id": "vouched",
+            "when": "flag(dj.vouched)",
+            "do": "message(levels.level1.chapter4.done, large)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "type": "machine.step",
+      "pos": [
+        1980,
+        0
+      ],
+      "params": {
+        "enter": "chapter(5)",
+        "exits": [
+          {
+            "id": "in",
+            "on": "berghain.entered"
+          }
+        ]
+      }
+    },
+    {
+      "id": "end",
+      "type": "machine.end",
+      "pos": [
+        2320,
+        0
+      ],
+      "params": {
         "outcome": "done"
       }
     }
@@ -83,17 +149,57 @@
         "exit:cigarettes"
       ],
       "to": [
-        "chapter2",
+        "rumour",
         "in"
       ]
     },
     {
       "from": [
-        "chapter2",
-        "exit:pfand"
+        "rumour",
+        "exit:heard"
       ],
       "to": [
-        "chapter3",
+        "ticket",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "ticket",
+        "exit:bought"
+      ],
+      "to": [
+        "door",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "door",
+        "exit:refused"
+      ],
+      "to": [
+        "list",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "list",
+        "exit:vouched"
+      ],
+      "to": [
+        "back",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "back",
+        "exit:in"
+      ],
+      "to": [
+        "end",
         "in"
       ]
     }

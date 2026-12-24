@@ -6,6 +6,7 @@ from street_props import marker_tile
 BULB = '#ffe08a'
 MARKERS = [('marker_busker', 'B', '#71a0a8'), ('marker_drinkers', 'D', '#8fd18a'),
            ('marker_pingpong', 'P', '#71faff'), ('marker_firefolk', 'F', '#e08a3c')]
+BOTTLE = ('marker_bottle', 'E', '#6aa04e')                 # an empty: somewhere people leave their bottles (both streets)
 
 
 def bear(s):
@@ -71,5 +72,5 @@ def plaza(sheet):
     lights(sheet.add('lights', 5, 1))
     table(sheet.add('pingpong_table', 3, 1))
     sheet.group('markers')
-    for name, letter, col in MARKERS:
+    for name, letter, col in MARKERS + [BOTTLE]:
         marker_tile(sheet.add(name), letter, col)

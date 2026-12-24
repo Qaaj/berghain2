@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "dub_plate",
+  "kind": "mission",
+  "title": "The dub plate",
+  "notes": "Started in the DJ's dialogue. The people at the fire fan it with his record and swap it for cigarettes; he vouches for you when he has it back.",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "machine.start",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {}
+    },
+    {
+      "id": "fetch",
+      "type": "machine.step",
+      "pos": [
+        280,
+        0
+      ],
+      "params": {
+        "exits": [
+          {
+            "id": "got",
+            "when": "has(dubplate)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bring",
+      "type": "machine.step",
+      "pos": [
+        620,
+        0
+      ],
+      "params": {
+        "exits": [
+          {
+            "id": "returned",
+            "on": "dj.plate_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "done",
+      "type": "machine.end",
+      "pos": [
+        960,
+        0
+      ],
+      "params": {
+        "outcome": "done"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "start",
+        "next"
+      ],
+      "to": [
+        "fetch",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "fetch",
+        "exit:got"
+      ],
+      "to": [
+        "bring",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "bring",
+        "exit:returned"
+      ],
+      "to": [
+        "done",
+        "in"
+      ]
+    }
+  ]
+}

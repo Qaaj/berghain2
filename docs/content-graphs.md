@@ -19,8 +19,8 @@ graphs at runtime; the asset pipelines run at design time and write the files th
    - A mission graph tracks steps.
    - A dialogue graph does the transactions (take, give, pay) and *emits events*.
    - A place graph (one per location) is the same for everything else you meet there: what the scene says when you
-     arrive, and what each interactable shows, says and does (the Pfand machine takes a bottle, pays and emits
-     `pfand.returned`). Scenes keep navigation (doors, stairs, the train) and presentation (sprites, bubble positions,
+     arrive, and what each interactable shows, says and does (the Pfand machine takes your bottles and pays, the train wants a ticket and emits
+     `ubahn.board`). Scenes keep navigation (doors, stairs, the train) and presentation (sprites, bubble positions,
      animations, timing), and no player-facing content.
    - Graphs never link across files with edges. They talk through events and shared state (`flag()`, `at(mission,
      step)`, `done(mission)`).
@@ -110,12 +110,14 @@ Place graphs use `meta.maps` (the levels they run in, names under `public/assets
 | `place.enter` | place | `branches: [{id, when?, do?}]`, `else?` (effects) | out `branch:<id>`…, `else` |
 | `place.interact` | place | `target`, `prompt` (text key), `branches: [{id, when?, do?}]`, `else?` | out `branch:<id>`…, `else` |
 | `place.say` | place | `text?` (shared key), `speaker: target\|player\|keeper`, `ms?`, `do?`, `vars: [{id, value}]` | in `in`; out `then` |
+| `place.talk` | place | `npc` (a dialogue graph: opens that conversation) | in `in` |
 | `place.inspect` | place | `art`, `spots: [{id, x, y, w, h, item?, when?, do?}]` | in `in` |
 
 Text lives in localisation under fixed keys:
 
 - dialogue: `talk.<npc>.<node>.line` and `talk.<npc>.<node>.<choice>`
-- missions: `missions.<mission>.title` and `missions.<mission>.<step>`
+- missions and the story: `missions.<mission>.title` and `missions.<id>.<step>` (`missions.story.<step>`), which is the goal
+  line the HUD shows while it's at that step
 - places: `place.<place>.<say node>` (`a|b` picks one at random), or, for a line several places say (the cat's purr,
   the smoker), the shared key in the say node's `text`, `place.shared.<line>`; a close-up's `place.<place>.<node>.title`,
   `.intro`, `.<spot>.look`, `.<spot>.use` (falls back to `inspect.nothing`) and `.<spot>.take`; interaction labels are
@@ -136,7 +138,7 @@ How an exit fires:
 A scene that starts calls `flow.enter(place, here)`; the action button at an interactable calls
 `flow.interact(place, target, here)`. The runtime takes the first branch whose `when` holds (else `else`), runs its
 effects, follows its edge and returns a **script**: `say` steps (speaker, text key, vars already evaluated in cents,
-ms) one after another along `then` edges, ending optionally in an `inspect` step (the close-up). Effects run in the
+ms) one after another along `then` edges, ending optionally in an `inspect` step (the close-up) or a `talk` step (a conversation). Effects run in the
 runtime, as the script is built, so a place advances missions and the story exactly like a dialogue choice;
 `message()` effects show through the host. The scene only plays the script (`src/systems/place.ts`): where a bubble
 goes, how long it stays, the cop turning to answer, freezing the player while they speak. A close-up asks
@@ -148,12 +150,17 @@ Targets name interactables the way the scenes find them (`src/graph/places.ts`, 
 | Interactable | Target |
 |---|---|
 | interior zone (`build_<shop>_map.py`) | its id: `shopkeeper`, `pfand`, `record_bin` (`exit` is the scene's) |
-| street/platform marker | its name: `cat`, `ticket`; OG street people `npc.<role>`; doors that lead nowhere yet `door.<marker>` |
+| street/platform marker | its name: `cat`, `ticket`; OG street people `npc.<role>`; doors the scene doesn't open itself `door.<marker>`; `train`: may you get on (it answers by emitting `ubahn.board`) |
 | tile block | `block.<name>`, every placed copy: `block.bin_black_full` |
 
-Doors, stairs, the train and NPCs with a dialogue graph are not places' business. `here(tag)` is a condition for one
+Doors, stairs and NPCs with a dialogue graph and a marker of their own are not places' business; an NPC who is part of the
+scenery (the bouncer, the DJ) gets a `place.talk`. `here(tag)` is a condition for one
 graph shared by several scenes: the U-Bahn passes its station and `arriving` when you step off a train. Say text gets
-`{name}` for each var in euros (`Price tag: {price} EUR` with `price = const(record_price)`) and `{money}`.
+`{name}` for each var in euros (`Price tag: {price} EUR` with `price = const(record_price)`), as it was before the node's `do` ran, and `{money}` as
+it is after.
+
+When a graph wants something only a scene can do, it emits an event the registry marks `"game": "hears"`
+(`ubahn.board`, `berghain.entered`) and the scene listens with `onFlowEffect`.
 
 Validation adds: targets unique per place, text keys present, `here()` tags declared in `meta.here`, `{name}`
 placeholders backed by vars, and (tools side) every place against its `meta.maps`: a zone or marker no node handles,
@@ -172,7 +179,7 @@ a target no level has, a hotspot outside its art, a missing item sprite.
 | `money`, `chapter` | numbers (money in cents) |
 | `price(item)`, `const(name)` | numbers from the registry |
 | `started(m)`, `active(m)`, `done(m)`, `failed(m)`, `at(m, step)` | mission state |
-| `give(item)`, `take(item)` | effect: inventory |
+| `give(item)`, `take(item, n?)` | effect: inventory; `take(bottle, count(bottle))` takes them all |
 | `pay(n)` / `charge(n)` | effect: the player receives / pays cents |
 | `set(flag)`, `unset(flag)` | effect: flags |
 | `emit(event)` | effect: an event that missions and the story can wait on |

@@ -2,8 +2,8 @@ import * as Phaser from 'phaser';
 import type { Street } from '.';
 
 // Sheet: two rows per person (dry, umbrella) of 8 walking frames and one standing still
-const COLUMNS = 9;
-const STAND = 8;
+export const COLUMNS = 9;
+export const STAND = 8;
 // A foot on the ground moves back this many px per frame, so walking at this rate doesn't look like skating
 const PX_PER_FRAME = 7.5;
 const DEPTH = 6.5; // behind the people who have something to say

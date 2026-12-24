@@ -1,13 +1,23 @@
 {
-  "name": "The ticket machine names the price and what you have, on both platforms",
-  "state": { "money": 1234 },
+  "name": "The ticket machine names the price, sells one night ticket, and only then the train takes you",
+  "state": {
+    "money": 349
+  },
   "steps": [
-    "enter ubahn: neukoelln",
     "interact ubahn ticket: neukoelln",
-    "says Single ticket 3.50 EUR. You have 12.34 EUR",
-    "pay 25",
+    "says Night ticket 3.50 EUR. You have 3.49 EUR",
+    "interact ubahn train: neukoelln",
+    "says Get a ticket first.",
+    "pay 1",
+    "interact ubahn ticket: neukoelln",
+    "says Clunk.",
     "interact ubahn ticket: fhain, arriving",
-    "says You have 12.59 EUR"
+    "says You have a ticket."
   ],
-  "expect": { "money": 1259 }
+  "expect": {
+    "money": 0,
+    "inventory": [
+      "ticket"
+    ]
+  }
 }

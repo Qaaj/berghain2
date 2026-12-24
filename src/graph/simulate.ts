@@ -10,7 +10,7 @@ import type { FlowState, Graph, PlaceStep, Registry } from './types';
 // Steps, one per string:
 //   boot                         start autostart machines (the story), like a new game
 //   talk jule: sure, deal, take  open a conversation and pick these choices in order (fails if one isn't offered)
-//   emit pfand.returned          an event arrives (as if the game or a graph emitted it)
+//   emit jule.delivered          an event arrives (as if the game or a graph emitted it)
 //   give weed [n] / take weed    the game changes the inventory (then re-checks condition exits)
 //   pay 500 / charge 500 / money 1500
 //   set jule.met / unset jule.met
@@ -51,6 +51,7 @@ export interface SimOptions {
 export const blankState = (): FlowState => ({ inventory: [], flags: [], money: 0, chapter: 0, missions: {} });
 
 export function fmtEffect(e: Effect) {
+  if (e.fn === 'take' && e.count !== 1) return `take(${e.id}, ${e.count})`;
   if ('id' in e) return `${e.fn}(${e.id})`;
   if ('n' in e) return `${e.fn}(${e.n})`;
   return `message(${e.key}, ${e.size})`;
@@ -76,7 +77,8 @@ export function simulate(graphs: Graph[], registry: Registry, scenario: Scenario
   const play = (place: string, steps: PlaceStep[]) => {
     script = steps;
     for (const st of steps) {
-      if (st.kind === 'inspect') log.push({ kind: 'say', text: `${place} [${st.node}]: opens the close-up inspect_${st.art}` });
+      if (st.kind === 'talk') log.push({ kind: 'say', text: `${place}: opens the conversation with ${st.npc}` });
+      else if (st.kind === 'inspect') log.push({ kind: 'say', text: `${place} [${st.node}]: opens the close-up inspect_${st.art}` });
       else {
         const all = lines(st);
         log.push({ kind: 'say', text: `${place} [${st.node}] ${st.speaker}: “${all[0]}”${all.length > 1 ? ` (+${all.length - 1} variant${all.length > 2 ? 's' : ''})` : ''}` });

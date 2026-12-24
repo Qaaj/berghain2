@@ -1,0 +1,62 @@
+{
+  "name": "The whole night: Pfand, cigarettes, rumour, ticket, refused, the DJ's favour, in",
+  "steps": [
+    "boot",
+    "expect chapter == 1",
+    "interact spati cigarettes",
+    "says 0.50 EUR. Bring bottles, the machine gives 0.25 each.",
+    "interact neukoelln bottle",
+    "interact neukoelln bottle",
+    "interact neukoelln bottle",
+    "interact spati pfand",
+    "says Pfand! +0.75 EUR",
+    "expect money == 75 && !has(bottle)",
+    "interact spati cigarettes",
+    "says You found them on the floor.",
+    "expect money == 25 && at(story, rumour)",
+    "interact spati cigarettes",
+    "says One pack at a time.",
+    "interact neukoelln drinkers",
+    "says At the Berghain.",
+    "says Take our empties",
+    "expect count(bottle) == 4 && at(story, ticket)",
+    "interact ubahn train: neukoelln",
+    "says Get a ticket first.",
+    "pay 500",
+    "interact ubahn ticket: neukoelln",
+    "says Clunk.",
+    "expect at(story, door) && money == 175",
+    "interact ubahn train: neukoelln",
+    "interact fhain door.berghain",
+    "talk bouncer: one, why, who",
+    "expect at(story, list)",
+    "interact dj dj",
+    "talk dj: help, what, deal",
+    "expect at(dub_plate, fetch)",
+    "talk dj: where",
+    "interact neukoelln firefolk",
+    "says Is that a record?",
+    "says We'll use the pizza box.",
+    "expect at(dub_plate, bring) && !has(cigarettes)",
+    "talk dj: give",
+    "expect at(story, back) && done(dub_plate)",
+    "talk bouncer: sent, why, give, in",
+    "enter berghain",
+    "says You're in.",
+    "says Everybody dances."
+  ],
+  "expect": {
+    "chapter": 5,
+    "missions": {
+      "story": "done",
+      "dub_plate": "done"
+    },
+    "inventory": [
+      "bottle",
+      "bottle",
+      "bottle",
+      "bottle",
+      "ticket"
+    ]
+  }
+}

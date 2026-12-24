@@ -7,7 +7,11 @@ export class MessageQueue {
   private queue: { text: string; size: number }[] = [];
   private showing = false;
 
-  constructor(private scene: Phaser.Scene) {}
+  // Under the goals in the HUD; overlays without a HUD of their own show them higher up
+  constructor(
+    private scene: Phaser.Scene,
+    private y = 110,
+  ) {}
 
   show(text: string, size: number = MessageType.MEDIUM) {
     this.queue.push({ text, size });
@@ -22,7 +26,7 @@ export class MessageQueue {
     }
     this.showing = true;
     const t = this.scene.add
-      .bitmapText(this.scene.scale.width / 2, 50, FONT, msg.text, msg.size)
+      .bitmapText(this.scene.scale.width / 2, this.y, FONT, msg.text, msg.size)
       .setOrigin(0.5, 0)
       .setScrollFactor(0)
       .setDepth(Depth.HUD);

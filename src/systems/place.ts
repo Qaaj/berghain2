@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import type { PlaceStep } from '../graph/types';
 import { sayText } from './content';
+import { openTalk } from './dialogue';
 import { openInspect } from './inspect';
 import type { SpeechBubble } from './messages';
 
@@ -19,7 +20,7 @@ export interface ScriptStage {
 }
 
 // Plays what a place graph returns (FlowRuntime.enter / interact) in a scene: speech bubbles one after another, then
-// a close-up if the script ends in one. The effects already happened in the runtime; this is only timing and
+// a close-up or a conversation if the script ends in one. The effects already happened in the runtime; this is only timing and
 // presentation, so every location scene plays scripts the same way.
 export class PlaceScript {
   private timer: Phaser.Time.TimerEvent | null = null;
@@ -55,6 +56,11 @@ export class PlaceScript {
     if (step.kind === 'inspect') {
       this.finish();
       openInspect(this.scene, step, loot ?? `${step.place}:${step.node}`, this.stage.here?.() ?? []);
+      return;
+    }
+    if (step.kind === 'talk') {
+      this.finish();
+      openTalk(this.scene, step.npc);
       return;
     }
     const ms = step.ms ?? this.stage.defaultMs;

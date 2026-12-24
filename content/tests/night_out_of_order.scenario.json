@@ -1,0 +1,25 @@
+{
+  "name": "Going to the door first still leads through the same night",
+  "steps": [
+    "boot",
+    "money 1000",
+    "interact ubahn ticket: neukoelln",
+    "talk bouncer: queue, one, bye",
+    "expect at(story, chapter1)",
+    "talk dj: help, deal",
+    "interact neukoelln firefolk",
+    "says Bring cigarettes, then we talk.",
+    "interact spati cigarettes",
+    "expect at(story, list)",
+    "interact neukoelln firefolk",
+    "talk dj: give",
+    "expect at(story, back)"
+  ],
+  "expect": {
+    "money": 600,
+    "missions": {
+      "story": "back",
+      "dub_plate": "done"
+    }
+  }
+}

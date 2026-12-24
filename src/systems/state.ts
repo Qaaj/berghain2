@@ -2,8 +2,8 @@ export type WeatherKind = 'clear' | 'rain' | 'snow' | 'wind';
 // A street with a U-Bahn station under it; the train runs between them
 export type District = 'neukoelln' | 'fhain';
 
-// Shared game state across scenes (OG player_model)
-export const playerState = {
+// A new game (OG player_model)
+const fresh = () => ({
   health: 100,
   mana: 5,
   isAlive: true,
@@ -23,7 +23,19 @@ export const playerState = {
   weather: null as WeatherKind | null,
   weatherLeft: 0, // ms of street time until the weather turns
   wet: 0, // how wet the streets are, 0..1: rain soaks them, afterwards they dry slowly
-};
+  streetTime: 0, // ms spent on the streets
+  // Empties standing around (systems/street/bottles.ts): spot -> the streetTime from which there's a new one
+  bottles: {} as Record<string, number>,
+});
+export type PlayerState = ReturnType<typeof fresh>;
+
+// Shared across scenes; always this one object, the flow runtime holds on to it
+export const playerState = fresh();
+
+/** Back to a new game, or to a saved one. */
+export function setState(saved: Partial<PlayerState> = {}) {
+  Object.assign(playerState, fresh(), saved);
+}
 
 export function resetPlayer() {
   playerState.health = 100;

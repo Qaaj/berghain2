@@ -42,7 +42,7 @@ function setRowField(nodeId: string, list: string, i: number, field: string, val
 // interactables share (prompt.<verb>), so it doesn't move when the node is renamed.
 function textKeys(kind: GraphKind, graphId: string, nodeId: string, type: string, params?: Record<string, unknown>) {
   if (kind === 'dialogue' && type === 'dialogue.line') return { line: `talk.${graphId}.${nodeId}.line`, row: (id: string) => `talk.${graphId}.${nodeId}.${id}` };
-  if (kind === 'mission' && (type === 'machine.step' || type === 'machine.end')) return { line: `missions.${graphId}.${nodeId}`, row: null };
+  if ((kind === 'mission' && type === 'machine.end') || type === 'machine.step') return { line: `missions.${graphId}.${nodeId}`, row: null };
   if (type === 'place.say') {
     const line = sayKey(graphId, { id: nodeId, params: params ?? {} });
     return line.startsWith(SHARED_TEXT) ? { line, row: null, shared: true } : { line, row: null };

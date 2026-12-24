@@ -1,22 +1,71 @@
 {
   "items": {
-    "bottle": { "icon": "pickups/pickup_bottle.png", "notes": "Empty beer bottle, 25 cents Pfand at the Späti machine" },
-    "cigarettes": { "icon": "pickups/pickup_cigarettes.png" },
-    "weed": { "price": 1000, "icon": "pickups/pickup_weed.png" },
-    "poppers": { "price": 800, "icon": "pickups/pickup_poppers.png" },
-    "ketamine": { "price": 2500, "icon": "pickups/pickup_ketamine.png" },
-    "heroin": { "price": 4000, "icon": "pickups/pickup_heroin.png" },
-    "cocaine": { "price": 7000, "icon": "pickups/pickup_cocaine.png" }
+    "bottle": {
+      "icon": "pickups/pickup_bottle.png",
+      "notes": "Empty beer bottle, 25 cents Pfand at the Späti machine"
+    },
+    "cigarettes": {
+      "price": 50,
+      "icon": "pickups/pickup_cigarettes.png",
+      "notes": "On the floor of the Späti. Also what the people at the fire want."
+    },
+    "weed": {
+      "price": 1000,
+      "icon": "pickups/pickup_weed.png"
+    },
+    "poppers": {
+      "price": 800,
+      "icon": "pickups/pickup_poppers.png"
+    },
+    "ketamine": {
+      "price": 2500,
+      "icon": "pickups/pickup_ketamine.png"
+    },
+    "heroin": {
+      "price": 4000,
+      "icon": "pickups/pickup_heroin.png"
+    },
+    "cocaine": {
+      "price": 7000,
+      "icon": "pickups/pickup_cocaine.png"
+    },
+    "ticket": {
+      "price": 350,
+      "icon": "pickups/pickup_ticket.png",
+      "notes": "Night ticket: every U-Bahn ride until sunrise"
+    },
+    "dubplate": {
+      "icon": "pickups/pickup_dubplate.png",
+      "notes": "The DJ's one-off record, lent to the people at the fire"
+    }
   },
   "npcs": {
-    "dealer": { "notes": "The guy in the doorway on Neukölln's main street. Terse, suspicious, sells to anyone with cash, wants nothing to do with Pfand." },
-    "jule": { "notes": "On the stoop of her building near the Späti. Wry, tired, a bit dramatic. Won't buy from the dealer herself." }
+    "dealer": {
+      "notes": "The guy in the doorway on Neukölln's main street. Terse, suspicious, sells to anyone with cash, wants nothing to do with Pfand."
+    },
+    "jule": {
+      "notes": "On the stoop of her building near the Späti. Wry, tired, a bit dramatic. Won't buy from the dealer herself."
+    },
+    "bouncer": {
+      "notes": "At the steel door of the Berghain. Sunglasses at night, few words, never rude, never explains. He always knows what is in your pockets."
+    },
+    "dj": {
+      "notes": "Behind the decks of the record shop. A snob with one great story: he played the Panorama Bar once, Sunday 11 am."
+    }
   },
-  "events": {},
+  "events": {
+    "ubahn.board": {
+      "game": "hears",
+      "notes": "the U-Bahn scene: get on the train"
+    },
+    "berghain.entered": {
+      "game": "hears",
+      "notes": "the street: walk through the door once the conversation closes; the story ends"
+    }
+  },
   "constants": {
     "jule_tip": 500,
     "pfand_deposit": 25,
-    "record_price": 1500,
-    "ticket_price": 350
+    "record_price": 1500
   }
 }

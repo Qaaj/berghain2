@@ -56,9 +56,19 @@
         500
       ],
       "params": {
-        "branches": [],
         "target": "ticket",
-        "prompt": "prompt.buy_ticket"
+        "prompt": "prompt.buy_ticket",
+        "branches": [
+          {
+            "id": "have",
+            "when": "has(ticket)"
+          },
+          {
+            "id": "buy",
+            "when": "money >= price(ticket)",
+            "do": "charge(price(ticket)); give(ticket); message(inventory.ticket, small)"
+          }
+        ]
       }
     },
     {
@@ -73,7 +83,7 @@
         "vars": [
           {
             "id": "price",
-            "value": "const(ticket_price)"
+            "value": "price(ticket)"
           }
         ],
         "ms": 3200
@@ -130,19 +140,62 @@
         "vars": [],
         "ms": 2600
       }
+    },
+    {
+      "id": "ticket_have",
+      "type": "place.say",
+      "pos": [
+        340,
+        1400
+      ],
+      "params": {
+        "speaker": "target"
+      }
+    },
+    {
+      "id": "ticket_buy",
+      "type": "place.say",
+      "pos": [
+        340,
+        1600
+      ],
+      "params": {
+        "speaker": "target"
+      }
+    },
+    {
+      "id": "train",
+      "type": "place.interact",
+      "pos": [
+        0,
+        1800
+      ],
+      "params": {
+        "target": "train",
+        "prompt": "interactable.ubahn.door",
+        "branches": [
+          {
+            "id": "ride",
+            "when": "has(ticket)",
+            "do": "emit(ubahn.board)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_ticket",
+      "type": "place.say",
+      "pos": [
+        340,
+        1800
+      ],
+      "params": {
+        "speaker": "target",
+        "ms": 3200
+      }
     }
   ],
   "edges": [
-    {
-      "from": [
-        "machine",
-        "else"
-      ],
-      "to": [
-        "ticket",
-        "in"
-      ]
-    },
     {
       "from": [
         "smoker",
@@ -160,6 +213,46 @@
       ],
       "to": [
         "weirdo_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "machine",
+        "branch:have"
+      ],
+      "to": [
+        "ticket_have",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "machine",
+        "branch:buy"
+      ],
+      "to": [
+        "ticket_buy",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "machine",
+        "else"
+      ],
+      "to": [
+        "ticket",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "train",
+        "else"
+      ],
+      "to": [
+        "no_ticket",
         "in"
       ]
     }

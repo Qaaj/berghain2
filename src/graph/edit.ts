@@ -229,7 +229,7 @@ export function summarize(g: Graph, text?: (key: string) => string | undefined):
     return t.length ? ` → ${t.join(', ')}` : familyOf(g.kind) === 'flow' ? ' → (end)' : '';
   };
   const textKey = (node: string, sub: string) =>
-    g.kind === 'dialogue' ? `talk.${g.id}.${node}.${sub}` : g.kind === 'mission' ? `missions.${g.id}.${node}` : g.kind === 'place' ? `place.${g.id}.${node}` : '';
+    g.kind === 'dialogue' ? `talk.${g.id}.${node}.${sub}` : g.kind === 'mission' || g.kind === 'story' ? `missions.${g.id}.${node}` : g.kind === 'place' ? `place.${g.id}.${node}` : '';
   const quote = (k: string) => {
     const v = k && text?.(k);
     return typeof v === 'string' ? `  “${v.length > 70 ? v.slice(0, 67) + '…' : v}”` : '';

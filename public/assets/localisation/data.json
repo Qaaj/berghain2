@@ -28,7 +28,9 @@
       }
     },
     "menu": {
-      "presskey": "Press any key to start"
+      "presskey": "Press any key to start",
+      "continue": "Continue",
+      "newgame": "New game"
     },
     "levels": {
       "level1": {
@@ -39,6 +41,12 @@
         "chapter2": {
           "text": "Get some money",
           "done": "Got some money!"
+        },
+        "chapter3": {
+          "text": "Get to the Berghain"
+        },
+        "chapter4": {
+          "done": "You're on the list"
         }
       }
     },
@@ -49,7 +57,9 @@
       "poppers": "A little bottle of poppers.",
       "ketamine": "A baggie of ketamine.",
       "heroin": "A wrap of heroin.",
-      "cocaine": "A paper wrap of cocaine."
+      "cocaine": "A paper wrap of cocaine.",
+      "dubplate": "A dub plate. The only one there is.",
+      "ticket": "A night ticket, valid until sunrise."
     },
     "game": {
       "over": "Game Over"
@@ -219,6 +229,108 @@
         "bye": {
           "line": "Okay. Never mind.|Sure. Forget I asked."
         }
+      },
+      "bouncer": {
+        "hello": {
+          "line": "Evening.",
+          "one": "One, please.",
+          "queue": "Is this the queue?"
+        },
+        "queue": {
+          "line": "It was. Now it's just you.",
+          "one": "Then one, please."
+        },
+        "no": {
+          "line": "Not tonight.",
+          "why": "Why not?",
+          "bye": "Okay."
+        },
+        "again": {
+          "line": "You again.|Still here. So am I.",
+          "dirty": "The guy from the record shop sent me.",
+          "sent": "The guy from the record shop sent me.",
+          "why": "Still no?",
+          "bye": "Just passing."
+        },
+        "why": {
+          "line": "I don't know you. Nobody in there knows you. Bring me one name I respect.",
+          "who": "Whose name do you respect?",
+          "bye": "I'll be back."
+        },
+        "who": {
+          "line": "People who've played here. Try the record shops. They all say they have. In Neukoelln there's one who isn't lying."
+        },
+        "pockets": {
+          "line": "He did text. But I can smell your pockets from here. You're not bringing that in.",
+          "bin": "Drop all of it in the bin.",
+          "bye": "I'll sort it out."
+        },
+        "clean": {
+          "line": "Good. That bin has a better night than most people here.",
+          "now": "And now?"
+        },
+        "list": {
+          "line": "Him. Sunday, eleven in the morning, four people and a dog. I was one of the four. ...Phone.",
+          "give": "Here.",
+          "why": "What for?"
+        },
+        "phone": {
+          "line": "What happens in there stays in there. Also, the lighting is terrible for photos.",
+          "give": "Fair enough."
+        },
+        "sticker": {
+          "line": "*puts a sticker on the lens* Have fun. Drink water.",
+          "in": "Go in.",
+          "bye": "Give me a minute."
+        },
+        "name": "The bouncer"
+      },
+      "dj": {
+        "hello": {
+          "line": "No requests.|Vinyl only. Phones in the pocket.",
+          "panorama": "Did you ever play the Berghain?",
+          "bye": "Just looking."
+        },
+        "panorama": {
+          "line": "Upstairs. Panorama Bar. Sunday, 11 am, four people and a dog. Best set of my life.",
+          "help": "Can you get me in?",
+          "bye": "The dog was lucky."
+        },
+        "early": {
+          "line": "Go and stand in front of the door first. Some people just get in. Not you, I'd guess, but it's a rite."
+        },
+        "face": {
+          "line": "I know that face. 'Not tonight', right?",
+          "help": "He wants a name he respects.",
+          "bye": "I don't want to talk about it."
+        },
+        "offer": {
+          "line": "He'd take mine. But I want something back first: my dub plate. I lent it to the two at the fire on the plaza. For one evening. In March.",
+          "deal": "I'll get it back.",
+          "what": "What's a dub plate?",
+          "bye": "Get it yourself."
+        },
+        "what": {
+          "line": "A record that exists once. Nobody's heard it. That's what's good about it.",
+          "deal": "Okay. I'll get it back.",
+          "bye": "Right. Bye."
+        },
+        "go": {
+          "line": "They won't hand it over for nothing. Bring them cigarettes. And hurry: it's a fire."
+        },
+        "waiting": {
+          "line": "Do you have it? Is it warped? Don't tell me.",
+          "give": "One dub plate. Lightly smoked.",
+          "where": "Where was it again?",
+          "bye": "Later."
+        },
+        "thanks": {
+          "line": "It smells like bratwurst. It's never sounded better. I'm texting the door now: tell him the guy from the record shop sent you. And empty your pockets first. He always knows."
+        },
+        "after": {
+          "line": "What are you still doing here? Say the record shop sent you. Empty pockets.|Go. The good part starts at eleven."
+        },
+        "name": "The DJ"
       }
     },
     "missions": {
@@ -226,6 +338,19 @@
         "title": "Jule's errand",
         "asked": "Buy a bag of weed from the dealer for Jule",
         "done": "Jule got her weed"
+      },
+      "story": {
+        "chapter1": "Get cigarettes at the Spaeti (bottles are money)",
+        "rumour": "Ask on the plaza where everybody is tonight",
+        "ticket": "Get a night ticket in the U-Bahn station",
+        "door": "Ride to Friedrichshain and try the Berghain door",
+        "list": "Find someone who has played the Berghain",
+        "back": "Back to the Berghain door, with empty pockets"
+      },
+      "dub_plate": {
+        "title": "The dub plate",
+        "fetch": "Swap cigarettes for the DJ's record at the fire",
+        "bring": "Bring the record back to the DJ"
       }
     },
     "prompt": {
@@ -239,7 +364,9 @@
       "queue_up": "Queue up",
       "buy_ticket": "BUY TICKET",
       "look_inside": "Look inside",
-      "watch": "WATCH"
+      "watch": "WATCH",
+      "pick_up": "PICK UP",
+      "buy": "BUY"
     },
     "place": {
       "neukoelln": {
@@ -312,30 +439,46 @@
         "busker_greet": "Do you take requests?",
         "busker_reply": "Anything but Wonderwall.|This one's about my landlord.|I had a band once. They got jobs.",
         "drinkers_greet": "Good evening?",
-        "drinkers_reply": "Best bar in town. No door, no list.|We said one beer. That was Tuesday.|Leave the bottles, someone always comes.",
+        "drinkers_reply": "Best bar in town. No door, no list.|Short on cash? The girl on the stoop by the Spaeti pays for favours.|We said one beer. That was Tuesday.",
         "firefolk_greet": "Is that legal?",
         "firefolk_reply": "It's warm. That's what it is.|Hands over it, not feet on it.|My heating bill came. So here I am.",
         "pingpong_greet": "Who's winning?",
-        "pingpong_reply": "Nobody's counted since 2009.|Him. The wind's on his side.|Winner stays. We both stayed."
+        "pingpong_reply": "Nobody's counted since 2009.|Him. The wind's on his side.|Winner stays. We both stayed.",
+        "empties": "Four empty beer bottles.",
+        "drinkers_ask": "Where is everybody?",
+        "drinkers_rumour": "At the Berghain. U-Bahn to Friedrichshain, follow the bass.",
+        "drinkers_offer": "Take our empties, they're no use to us.",
+        "plate_fan": "Best fan we ever had. What do you give us for it?",
+        "plate_swap": "A pack of cigarettes.",
+        "plate_got": "Deal. We'll use the pizza box.",
+        "plate_want": "Best fan we ever had. Bring cigarettes, then we talk.",
+        "fire_ask": "Quiet tonight.",
+        "fire_rumour": "They're all at the Berghain. Friedrichshain, two stops by U-Bahn. We're too warm to move."
       },
       "fhain": {
         "name": "Friedrichshain",
         "bouncer": "Not tonight."
       },
       "ubahn": {
-        "ticket": "Single ticket {price} EUR. You have {money} EUR",
+        "ticket": "Night ticket {price} EUR. You have {money} EUR",
         "smoker_greet": "Mind sharing those cigarettes?",
-        "weirdo_greet": "Where's the party?"
+        "weirdo_greet": "Where's the party?",
+        "ticket_have": "You have a ticket. Valid until sunrise.",
+        "ticket_buy": "Clunk. One night ticket, all lines.",
+        "no_ticket": "There's an inspector on board tonight. Get a ticket first."
       },
       "spati": {
         "welcome": "Welcome to the Spati",
-        "greet": "Cigarettes? Floor. Do not ask.|We close at never.",
+        "greet": "Cigarettes? Floor. {price} EUR. Do not ask.|We close at never.",
         "greet_smokes": "Enjoy the smokes. Bis spaeter.",
         "pfand_ok": "Pfand! +{deposit} EUR",
         "pfand_empty": "Bring me bottles.",
         "fridge_look": "Ice cold. Not free.",
         "freezer_look": "Eis. Mostly freezer burn.",
-        "magazines_look": "Old flyers. All sold out."
+        "magazines_look": "Old flyers. All sold out.",
+        "cig_have": "One pack at a time. This is not a casino.",
+        "cig_buy": "Enjoy. You found them on the floor.",
+        "cig_broke": "{price} EUR. Bring bottles, the machine gives {deposit} each."
       },
       "dj": {
         "welcome": "Plattenladen. Records only",
@@ -348,8 +491,21 @@
       "shared": {
         "purr": "Purr.",
         "smoker_greet": "Hi",
-        "smoker_reply": "..."
+        "smoker_reply": "...",
+        "plate_ask": "That thing you're fanning the fire with. Is that a record?",
+        "inside": "You're in."
+      },
+      "berghain": {
+        "jule": "Somewhere in Neukoelln, Jule is asleep. That was you.",
+        "dealer": "What you bought is in a bin outside. You don't miss it.",
+        "plain": "It cost a pack of cigarettes, a U-Bahn ticket and a lot of empty bottles.",
+        "fire": "Upstairs, someone puts on a record that smells of bratwurst.",
+        "last": "Nobody has ever heard it before. Everybody dances."
       }
+    },
+    "ending": {
+      "title": "BERGHAIN2",
+      "hint": "The end. Press any key"
     }
   },
   "de": {
@@ -381,7 +537,9 @@
       }
     },
     "menu": {
-      "presskey": "Press any key to start"
+      "presskey": "Press any key to start",
+      "continue": "Weiterspielen",
+      "newgame": "Neues Spiel"
     },
     "levels": {
       "level1": {
@@ -392,6 +550,12 @@
         "chapter2": {
           "text": "Get some money",
           "done": "Got some money!"
+        },
+        "chapter3": {
+          "text": "Auf zum Berghain"
+        },
+        "chapter4": {
+          "done": "Du stehst auf der Liste"
         }
       }
     },
@@ -402,7 +566,9 @@
       "poppers": "A little bottle of poppers.",
       "ketamine": "A baggie of ketamine.",
       "heroin": "A wrap of heroin.",
-      "cocaine": "A paper wrap of cocaine."
+      "cocaine": "A paper wrap of cocaine.",
+      "dubplate": "Eine Dubplate. Die einzige, die es gibt.",
+      "ticket": "Ein Nachtticket, gueltig bis Sonnenaufgang."
     },
     "game": {
       "over": "Game Over"
@@ -572,13 +738,128 @@
         "bye": {
           "line": "Okay. Never mind.|Sure. Forget I asked."
         }
+      },
+      "bouncer": {
+        "hello": {
+          "line": "'n Abend.",
+          "one": "Einmal, bitte.",
+          "queue": "Ist das die Schlange?"
+        },
+        "queue": {
+          "line": "War es. Jetzt bist es nur noch du.",
+          "one": "Dann einmal, bitte."
+        },
+        "no": {
+          "line": "Heute leider nicht.",
+          "why": "Warum nicht?",
+          "bye": "Okay."
+        },
+        "again": {
+          "line": "Du schon wieder.|Noch da. Ich auch.",
+          "dirty": "Der Typ aus dem Plattenladen schickt mich.",
+          "sent": "Der Typ aus dem Plattenladen schickt mich.",
+          "why": "Immer noch nicht?",
+          "bye": "Bin nur auf der Durchreise."
+        },
+        "why": {
+          "line": "Ich kenn dich nicht. Da drin kennt dich keiner. Bring mir einen Namen, den ich respektiere.",
+          "who": "Welchen Namen respektierst du?",
+          "bye": "Ich komm wieder."
+        },
+        "who": {
+          "line": "Leute, die hier gespielt haben. Frag in den Plattenlaeden. Sagen tun das alle. In Neukoelln gibt es einen, der nicht luegt."
+        },
+        "pockets": {
+          "line": "Er hat geschrieben. Aber deine Taschen riech ich bis hier. Damit kommst du nicht rein.",
+          "bin": "Alles in die Tonne werfen.",
+          "bye": "Ich klaer das."
+        },
+        "clean": {
+          "line": "Gut. Die Tonne hat jetzt eine bessere Nacht als die meisten hier.",
+          "now": "Und jetzt?"
+        },
+        "list": {
+          "line": "Der. Sonntag, elf Uhr morgens, vier Leute und ein Hund. Ich war einer von den vier. ...Handy.",
+          "give": "Hier.",
+          "why": "Wozu?"
+        },
+        "phone": {
+          "line": "Was da drin passiert, bleibt da drin. Ausserdem ist das Licht furchtbar fuer Fotos.",
+          "give": "Na gut."
+        },
+        "sticker": {
+          "line": "*klebt einen Sticker auf die Linse* Viel Spass. Trink Wasser.",
+          "in": "Reingehen.",
+          "bye": "Gib mir eine Minute."
+        },
+        "name": "Der Tuersteher"
+      },
+      "dj": {
+        "hello": {
+          "line": "Keine Wuensche.|Nur Vinyl. Handys bleiben in der Tasche.",
+          "panorama": "Hast du mal im Berghain gespielt?",
+          "bye": "Ich schau nur."
+        },
+        "panorama": {
+          "line": "Oben. Panorama Bar. Sonntag, 11 Uhr, vier Leute und ein Hund. Bestes Set meines Lebens.",
+          "help": "Kriegst du mich da rein?",
+          "bye": "Glueck fuer den Hund."
+        },
+        "early": {
+          "line": "Stell dich erst mal selbst vor die Tuer. Manche kommen einfach rein. Du eher nicht, aber das gehoert dazu."
+        },
+        "face": {
+          "line": "Das Gesicht kenn ich. 'Heute leider nicht', oder?",
+          "help": "Er will einen Namen, den er respektiert.",
+          "bye": "Ich will nicht drueber reden."
+        },
+        "offer": {
+          "line": "Meinen nimmt er. Aber erst will ich was zurueck: meine Dubplate. Die hab ich den beiden am Feuer auf dem Platz geliehen. Fuer einen Abend. Im Maerz.",
+          "deal": "Ich hol sie dir.",
+          "what": "Was ist eine Dubplate?",
+          "bye": "Hol sie dir selbst."
+        },
+        "what": {
+          "line": "Eine Platte, die es einmal gibt. Keiner hat sie gehoert. Das ist ja das Gute daran.",
+          "deal": "Okay. Ich hol sie dir.",
+          "bye": "Alles klar. Tschuess."
+        },
+        "go": {
+          "line": "Umsonst ruecken die sie nicht raus. Bring Kippen mit. Und beeil dich: es ist ein Feuer."
+        },
+        "waiting": {
+          "line": "Hast du sie? Ist sie verzogen? Sag es mir nicht.",
+          "give": "Eine Dubplate. Leicht geraeuchert.",
+          "where": "Wo war die noch mal?",
+          "bye": "Spaeter."
+        },
+        "thanks": {
+          "line": "Sie riecht nach Bratwurst. Sie klang nie besser. Ich schreib der Tuer: sag, der Typ aus dem Plattenladen schickt dich. Und mach vorher die Taschen leer. Er merkt alles."
+        },
+        "after": {
+          "line": "Was machst du noch hier? Sag, der Plattenladen schickt dich. Leere Taschen.|Geh. Um elf wird es gut."
+        },
+        "name": "Der DJ"
       }
     },
     "missions": {
       "jule_errand": {
         "title": "Jules Besorgung",
-        "asked": "Kauf beim Dealer ein Tütchen Gras für Jule",
+        "asked": "Kauf beim Dealer ein Tuetchen Gras fuer Jule",
         "done": "Jule hat ihr Gras"
+      },
+      "story": {
+        "chapter1": "Hol Kippen im Spaeti (Pfand ist Geld)",
+        "rumour": "Frag auf dem Platz, wo heute alle sind",
+        "ticket": "Kauf ein Nachtticket in der U-Bahn-Station",
+        "door": "Fahr nach Friedrichshain und probier es am Berghain",
+        "list": "Finde jemanden, der schon im Berghain aufgelegt hat",
+        "back": "Zurueck zum Berghain, mit leeren Taschen"
+      },
+      "dub_plate": {
+        "title": "Die Dubplate",
+        "fetch": "Tausch am Feuer Kippen gegen die Platte vom DJ",
+        "bring": "Bring dem DJ seine Platte zurueck"
       }
     },
     "prompt": {
@@ -592,7 +873,9 @@
       "queue_up": "Anstellen",
       "buy_ticket": "BUY TICKET",
       "look_inside": "Look inside",
-      "watch": "ZUSCHAUEN"
+      "watch": "ZUSCHAUEN",
+      "pick_up": "AUFHEBEN",
+      "buy": "KAUFEN"
     },
     "place": {
       "neukoelln": {
@@ -665,30 +948,46 @@
         "busker_greet": "Spielst du auch Wuensche?",
         "busker_reply": "Alles ausser Wonderwall.|Das hier handelt von meinem Vermieter.|Ich hatte mal 'ne Band. Die haben jetzt Jobs.",
         "drinkers_greet": "Schoenen Abend?",
-        "drinkers_reply": "Beste Bar der Stadt. Keine Tuer, keine Liste.|Ein Bier, haben wir gesagt. Das war Dienstag.|Lass die Flaschen stehen, die holt schon wer.",
+        "drinkers_reply": "Beste Bar der Stadt. Keine Tuer, keine Liste.|Knapp bei Kasse? Die Frau am Hauseingang beim Spaeti zahlt fuer Gefallen.|Ein Bier, haben wir gesagt. Das war Dienstag.",
         "firefolk_greet": "Ist das erlaubt?",
         "firefolk_reply": "Es ist warm. Das ist es.|Haende drueber, nicht Fuesse drauf.|Die Heizkosten sind da. Also bin ich hier.",
         "pingpong_greet": "Wer gewinnt?",
-        "pingpong_reply": "Seit 2009 zaehlt keiner mehr.|Er. Der Wind hilft ihm.|Wer gewinnt, bleibt. Wir sind beide geblieben."
+        "pingpong_reply": "Seit 2009 zaehlt keiner mehr.|Er. Der Wind hilft ihm.|Wer gewinnt, bleibt. Wir sind beide geblieben.",
+        "empties": "Vier leere Bierflaschen.",
+        "drinkers_ask": "Wo sind denn alle?",
+        "drinkers_rumour": "Im Berghain. U-Bahn nach Friedrichshain, immer dem Bass nach.",
+        "drinkers_offer": "Nimm unser Leergut mit, wir brauchen es nicht.",
+        "plate_fan": "Bester Faecher aller Zeiten. Was kriegen wir dafuer?",
+        "plate_swap": "Eine Schachtel Kippen.",
+        "plate_got": "Abgemacht. Wir nehmen den Pizzakarton.",
+        "plate_want": "Bester Faecher aller Zeiten. Bring Kippen, dann reden wir.",
+        "fire_ask": "Ruhig heute.",
+        "fire_rumour": "Die sind alle im Berghain. Friedrichshain, zwei Stationen mit der U-Bahn. Wir sitzen hier zu warm."
       },
       "fhain": {
         "name": "Friedrichshain",
         "bouncer": "Heute nicht."
       },
       "ubahn": {
-        "ticket": "Single ticket {price} EUR. You have {money} EUR",
+        "ticket": "Nachtticket {price} EUR. Du hast {money} EUR",
         "smoker_greet": "Mind sharing those cigarettes?",
-        "weirdo_greet": "Where's the party?"
+        "weirdo_greet": "Where's the party?",
+        "ticket_have": "Du hast ein Ticket. Gueltig bis Sonnenaufgang.",
+        "ticket_buy": "Klonk. Ein Nachtticket, alle Linien.",
+        "no_ticket": "Heute faehrt ein Kontrolleur mit. Erst ein Ticket kaufen."
       },
       "spati": {
         "welcome": "Welcome to the Spati",
-        "greet": "Cigarettes? Floor. Do not ask.|We close at never.",
+        "greet": "Kippen? Boden. {price} EUR. Frag nicht.|Wir schliessen nie.",
         "greet_smokes": "Enjoy the smokes. Bis spaeter.",
         "pfand_ok": "Pfand! +{deposit} EUR",
         "pfand_empty": "Bring me bottles.",
         "fridge_look": "Ice cold. Not free.",
         "freezer_look": "Eis. Mostly freezer burn.",
-        "magazines_look": "Old flyers. All sold out."
+        "magazines_look": "Old flyers. All sold out.",
+        "cig_have": "Eine Schachtel reicht. Ist hier kein Casino.",
+        "cig_buy": "Viel Spass. Du hast sie am Boden gefunden.",
+        "cig_broke": "{price} EUR. Bring Flaschen, der Automat gibt {deposit} pro Stueck."
       },
       "dj": {
         "welcome": "Plattenladen. Records only",
@@ -701,8 +1000,21 @@
       "shared": {
         "purr": "Purr.",
         "smoker_greet": "Hi",
-        "smoker_reply": "..."
+        "smoker_reply": "...",
+        "plate_ask": "Das Ding, mit dem ihr da wedelt. Ist das eine Platte?",
+        "inside": "Du bist drin."
+      },
+      "berghain": {
+        "jule": "Irgendwo in Neukoelln schlaeft Jule. Das warst du.",
+        "dealer": "Was du gekauft hast, liegt draussen in der Tonne. Es fehlt dir nicht.",
+        "plain": "Gekostet hat es eine Schachtel Kippen, ein Ticket und eine Menge Pfandflaschen.",
+        "fire": "Oben legt jemand eine Platte auf, die nach Bratwurst riecht.",
+        "last": "Keiner hat sie je gehoert. Alle tanzen."
       }
+    },
+    "ending": {
+      "title": "BERGHAIN2",
+      "hint": "Ende. Druecke eine Taste"
     }
   }
 }

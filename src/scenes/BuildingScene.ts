@@ -8,6 +8,7 @@ import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
 import { NightLight, type LightSource, type Rgb } from '../systems/nightlight';
 import { PlaceScript } from '../systems/place';
+import { autosave } from '../systems/save';
 import { playerState } from '../systems/state';
 import { localise } from '../systems/text';
 
@@ -128,6 +129,11 @@ export class BuildingScene extends Phaser.Scene {
       // Remembered per placement, not by name: you can carry a bottle from the street and still find this one
       const place = `${this.shop}:${o.name}@${o.x},${o.y}`;
       if (playerState.looted.includes(place)) continue;
+      // For sale: the place graph has something to say about it, so it isn't just picked up
+      if (prompts.has(o.name!)) {
+        this.add.image(o.x!, o.y!, String(prop(o, 'spriteName'))).setOrigin(0, 0).setDepth(o.y! + o.height!);
+        continue;
+      }
       pickups
         .create(o.x!, o.y!, String(prop(o, 'spriteName')))
         .setOrigin(0, 0)
@@ -151,6 +157,7 @@ export class BuildingScene extends Phaser.Scene {
         return step.speaker === 'keeper' ? { ...keeper, minX: 56, maxX: 712 } : { x: this.player.x + 48, y: this.player.y - 6, minX: 56, maxX: 712 };
       },
     });
+    autosave(this, { shop: this.shop });
     this.script.play(enterPlace(this, this.messages, this.shop));
 
     if (config.debug) this.physics.world.createDebugGraphic();
@@ -212,7 +219,7 @@ export class BuildingScene extends Phaser.Scene {
     playerState.looted.push(sprite.getData('place'));
     this.messages.show(localise(this, `inventory.${sprite.name}`), MessageType.SMALL);
     sprite.destroy();
-    flow.changed(); // the story waits for the cigarettes
+    flow.changed();
   }
 
   // Action button near something. Returns true when it did something.
@@ -226,7 +233,7 @@ export class BuildingScene extends Phaser.Scene {
       this.player.freeze();
       this.player.body.setVelocity(0, 0);
       this.cameras.main.fadeOut(400);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Street'));
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Street', { district: 'neukoelln' }));
       return true;
     }
     const steps = flow.interact(this.shop, zone.id);

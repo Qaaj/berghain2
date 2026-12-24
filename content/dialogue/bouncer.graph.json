@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "id": "bouncer",
+  "kind": "dialogue",
+  "title": "The bouncer",
+  "notes": "At the Berghain door. First visit is always no. Needs the DJ's word (dj.vouched) and then empty pockets; every no hints at what is missing. Emits berghain.entered.",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "dialogue.start",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "again",
+            "when": "flag(bouncer.met)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hello",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "one",
+            "do": "set(bouncer.met)"
+          },
+          {
+            "id": "queue"
+          }
+        ]
+      }
+    },
+    {
+      "id": "queue",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "one",
+            "do": "set(bouncer.met)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no",
+      "type": "dialogue.line",
+      "pos": [
+        340,
+        600
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "why"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "dirty",
+            "when": "flag(dj.vouched) && (has(weed) || has(poppers) || has(ketamine) || has(heroin) || has(cocaine))"
+          },
+          {
+            "id": "sent",
+            "when": "flag(dj.vouched) && !(has(weed) || has(poppers) || has(ketamine) || has(heroin) || has(cocaine))"
+          },
+          {
+            "id": "why",
+            "when": "!flag(dj.vouched)"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "why",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "who"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "who",
+      "type": "dialogue.line",
+      "pos": [
+        680,
+        600
+      ],
+      "params": {}
+    },
+    {
+      "id": "pockets",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "bin",
+            "do": "take(weed, count(weed)); take(poppers, count(poppers)); take(ketamine, count(ketamine)); take(heroin, count(heroin)); take(cocaine, count(cocaine))"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "now"
+          }
+        ]
+      }
+    },
+    {
+      "id": "list",
+      "type": "dialogue.line",
+      "pos": [
+        1020,
+        600
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "give"
+          },
+          {
+            "id": "why"
+          }
+        ]
+      }
+    },
+    {
+      "id": "phone",
+      "type": "dialogue.line",
+      "pos": [
+        1360,
+        0
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "give"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sticker",
+      "type": "dialogue.line",
+      "pos": [
+        1360,
+        300
+      ],
+      "params": {
+        "choices": [
+          {
+            "id": "in",
+            "do": "emit(berghain.entered)"
+          },
+          {
+            "id": "bye"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "start",
+        "branch:again"
+      ],
+      "to": [
+        "again",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "start",
+        "else"
+      ],
+      "to": [
+        "hello",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:one"
+      ],
+      "to": [
+        "no",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "hello",
+        "choice:queue"
+      ],
+      "to": [
+        "queue",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "queue",
+        "choice:one"
+      ],
+      "to": [
+        "no",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "no",
+        "choice:why"
+      ],
+      "to": [
+        "why",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:dirty"
+      ],
+      "to": [
+        "pockets",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:sent"
+      ],
+      "to": [
+        "list",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "again",
+        "choice:why"
+      ],
+      "to": [
+        "why",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "why",
+        "choice:who"
+      ],
+      "to": [
+        "who",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "pockets",
+        "choice:bin"
+      ],
+      "to": [
+        "clean",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "clean",
+        "choice:now"
+      ],
+      "to": [
+        "list",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "list",
+        "choice:give"
+      ],
+      "to": [
+        "sticker",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "list",
+        "choice:why"
+      ],
+      "to": [
+        "phone",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "phone",
+        "choice:give"
+      ],
+      "to": [
+        "sticker",
+        "in"
+      ]
+    }
+  ]
+}

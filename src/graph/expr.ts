@@ -197,7 +197,7 @@ export const FUNCTIONS: Record<string, FnDef> = {
   here: { args: ['here'], ret: 'bool', doc: "place graphs: the scene says this applies here (meta.here lists them, e.g. the station, 'arriving')" },
 
   give: { args: ['item'], ret: 'effect', doc: 'the player gets the item' },
-  take: { args: ['item'], ret: 'effect', doc: 'the player hands one over' },
+  take: { args: ['item', 'num'], optional: 1, ret: 'effect', doc: 'the player hands one over, or this many: take(bottle, count(bottle))' },
   pay: { args: ['num'], ret: 'effect', doc: 'the player receives cents' },
   charge: { args: ['num'], ret: 'effect', doc: 'the player pays cents' },
   set: { args: ['flag'], ret: 'effect', doc: 'remember a fact' },
@@ -408,7 +408,8 @@ export function evaluate(a: Ast, env: EvalEnv): number | boolean {
 
 // A resolved effect, for the runtime to apply and the game to show
 export type Effect =
-  | { fn: 'give' | 'take' | 'set' | 'unset' | 'emit' | 'start'; id: string }
+  | { fn: 'take'; id: string; count: number }
+  | { fn: 'give' | 'set' | 'unset' | 'emit' | 'start'; id: string }
   | { fn: 'pay' | 'charge' | 'chapter'; n: number }
   | { fn: 'message'; key: string; size: MessageSize };
 
@@ -416,8 +417,9 @@ export function resolveEffect(a: Ast, env: EvalEnv): Effect {
   if (a.k !== 'call') throw new ExprError('not an effect', a.at);
   const sym = (i: number) => (a.args[i] as { v: string }).v;
   switch (a.fn) {
-    case 'give':
     case 'take':
+      return { fn: 'take', id: sym(0), count: a.args[1] ? (evaluate(a.args[1], env) as number) : 1 };
+    case 'give':
     case 'set':
     case 'unset':
     case 'emit':

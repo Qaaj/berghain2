@@ -3,6 +3,7 @@ import type { NightLight } from '../nightlight';
 import type { TileLevel } from '../tilelevel';
 import type { Weather } from '../weather';
 import { Cat, Pigeons, Rat } from './animals';
+import { Bottles } from './bottles';
 import { Facades } from './facades';
 import { Passersby } from './passersby';
 import { Regulars } from './regulars';
@@ -27,6 +28,7 @@ const SHEETS: Record<string, [number, number]> = {
   drinkers: [40, 34],
   firefolk: [64, 34],
   pingpong: [112, 34],
+  bottle: [6, 11],
 };
 
 export function preloadStreetLife(scene: Phaser.Scene) {
@@ -55,6 +57,7 @@ export class StreetLife {
   readonly traffic: Traffic;
   readonly cats: Cat[] = [];
   readonly regulars: Regulars;
+  readonly bottles: Bottles;
   private passersby: Passersby;
   private facades: Facades;
   private pigeons: Pigeons;
@@ -65,6 +68,7 @@ export class StreetLife {
     this.passersby = new Passersby(street);
     this.facades = new Facades(street);
     this.regulars = new Regulars(street);
+    this.bottles = new Bottles(street);
     this.pigeons = new Pigeons(street);
     this.rat = new Rat(street);
   }
@@ -83,6 +87,7 @@ export class StreetLife {
     this.passersby.update(dt);
     this.facades.update(dt);
     this.regulars.update(dt);
+    this.bottles.update(dt);
     for (const cat of this.cats) cat.update(dt);
     const running = Math.abs(player.body!.velocity.x) > 500;
     this.pigeons.update(dt, [

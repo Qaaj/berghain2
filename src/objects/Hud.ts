@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
 import { Depth, FONT } from '../config';
+import { flow } from '../systems/content';
 import { playerState } from '../systems/state';
+import { localise } from '../systems/text';
 
 // Drawn on the same 3x native pixel grid as the sprites, so the HUD reads as pixel art too.
 // Colours come from the shared art palette (art/scripts/spriteart.py P).
@@ -38,7 +40,7 @@ const BAR = { x: HEART_W + 2, w: 60, h: 8 };
 const COIN_W = 7;
 const EUR_W = EUR[0].length;
 // Square item slots, big enough for the tallest pickup (the bottle, 17 native) without scaling
-const SLOT = { size: 21, gap: 2, count: 3 };
+const SLOT = { size: 21, gap: 2, count: 5 };
 // Stack-count badge: a 9px round pill (outline included) hanging off the slot's top-right corner
 const BADGE = { h: 9, overhang: 2 };
 // The bitmap font is 32px with 4px font pixels; at 16px they are a whole 2px and the glyphs
@@ -48,6 +50,8 @@ const TEXT_SPACING = -2;
 // Glyphs are ~15.5px tall; this offset puts their middle on the coin's middle
 const TEXT_TOP = 2;
 const TEXT_SHADOW = 2;
+// What you're doing, under the health bar: the story's step and your errands, one per line
+const GOALS = { y: 16, step: 7, size: 11 };
 
 export class Hud {
   private scene: Phaser.Scene;
@@ -57,6 +61,8 @@ export class Hud {
   private money: Phaser.GameObjects.BitmapText;
   private moneyShadow: Phaser.GameObjects.BitmapText;
   private items: Phaser.GameObjects.GameObject[] = [];
+  private goals: Phaser.GameObjects.BitmapText[] = [];
+  private shownGoals = '';
   private shownHealth = -1;
   private shownMoney = -1;
   private shownItems = '';
@@ -79,7 +85,7 @@ export class Hud {
       .setLetterSpacing(TEXT_SPACING)
       .setTint(C.W2);
 
-    // Bottom centre: item slots
+    // Bottom right: item slots, out of the way of the road and of whoever you're talking to
     const slots = this.fixed(scene.add.graphics()).setPosition(this.slotsX(), this.slotsY());
     for (let i = 0; i < SLOT.count; i++) {
       const x = i * (SLOT.size + SLOT.gap);
@@ -110,6 +116,25 @@ export class Hud {
       this.shownItems = items;
       this.drawItems();
     }
+
+    const goals = flow.goals().join(',');
+    if (goals !== this.shownGoals) {
+      this.shownGoals = goals;
+      this.drawGoals(goals ? goals.split(',') : []);
+    }
+  }
+
+  // A new one comes up bright, then settles into the background
+  private drawGoals(keys: string[]) {
+    this.goals.forEach((g) => g.destroy());
+    this.goals = keys.flatMap((key, i) => {
+      const text = `> ${localise(this.scene, key)}`;
+      const at = (dy: number) => this.fixed(this.scene.add.bitmapText(MARGIN * S, (GOALS.y + i * GOALS.step) * S + dy, FONT, text, GOALS.size)).setLetterSpacing(TEXT_SPACING);
+      const shadow = at(TEXT_SHADOW).setTint(C.K0);
+      const line = at(0).setTint(C.Y3);
+      this.scene.time.delayedCall(2500, () => line.active && line.setTint(C.W2));
+      return [shadow, line];
+    });
   }
 
   private fixed<T extends Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(o: T): T {
@@ -117,8 +142,7 @@ export class Hud {
   }
 
   private slotsX() {
-    const width = (SLOT.count * SLOT.size + (SLOT.count - 1) * SLOT.gap) * S;
-    return Math.round((this.scene.scale.width - width) / 2);
+    return this.right - (SLOT.count * SLOT.size + (SLOT.count - 1) * SLOT.gap) * S;
   }
 
   private slotsY() {

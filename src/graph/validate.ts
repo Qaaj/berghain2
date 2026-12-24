@@ -1,7 +1,7 @@
 import { checkCondition, checkEffects, checkNumber, type CheckContext, type Ref } from './expr';
 import { inputsOf, nodeDef, outputsOf } from './nodes';
-import { inspectKey, placeholders, sayKey, SHARED_TEXT } from './places';
-import type { DialogueBranch, DialogueChoice, Graph, MachineExit, PlaceBranch, PlaceInspectParams, PlaceInteractParams, PlaceSayParams, Registry } from './types';
+import { inspectKey, placeholders, sayKey, SHARED_TEXT, stepKey } from './places';
+import type { DialogueBranch, DialogueChoice, Graph, MachineExit, PlaceBranch, PlaceInspectParams, PlaceInteractParams, PlaceSayParams, PlaceTalkParams, Registry } from './types';
 import { familyOf } from './types';
 
 // Checks graphs one by one (structure, sockets, expressions) and together (flags read but never set, events waited on
@@ -165,6 +165,11 @@ export function validate(input: ValidateInput): { problems: Problem[]; refs: Ref
           textKey(input, `talk.${g.id}.${n.id}.line`, gid, n.id, problems);
           cs.forEach((c) => textKey(input, `talk.${g.id}.${n.id}.${c.id}`, gid, n.id, problems));
         }
+        if (n.type === 'machine.step') textKey(input, stepKey(g.id, n.id), gid, n.id, problems);
+        if (n.type === 'place.talk') {
+          const npc = (n.params as PlaceTalkParams).npc;
+          if (!npc || !graphs.some((d) => d.kind === 'dialogue' && d.id === npc)) p(`no dialogue graph '${npc ?? ''}'`, n.id, 'npc');
+        }
         if (n.type === 'machine.step' || n.type === 'machine.end') expr(n.params.enter, 'effects', n.id, 'enter');
         if (n.type === 'machine.step') {
           const xs = (n.params.exits as MachineExit[] | undefined) ?? [];
@@ -251,12 +256,12 @@ export function validate(input: ValidateInput): { problems: Problem[]; refs: Ref
     if (!refs.flagsSet.has(flag)) problems.push({ graph: where[0].split('/')[0], node: where[0].split('/')[1], message: `flag '${flag}' is read but never set`, severity: 'warning' });
   }
   for (const [event, where] of refs.eventsHeard) {
-    if (!refs.eventsEmitted.has(event) && !(event in registry.events)) {
+    if (!refs.eventsEmitted.has(event) && (registry.events[event]?.game ?? 'hears') !== 'emits') {
       problems.push({ graph: where[0].split('/')[0], node: where[0].split('/')[1], message: `event '${event}' is waited on but nothing emits it`, severity: 'error' });
     }
   }
   for (const [event, where] of refs.eventsEmitted) {
-    if (!refs.eventsHeard.has(event)) problems.push({ graph: where[0].split('/')[0], node: where[0].split('/')[1], message: `event '${event}' is emitted but nothing waits on it`, severity: 'warning' });
+    if (!refs.eventsHeard.has(event) && registry.events[event]?.game !== 'hears') problems.push({ graph: where[0].split('/')[0], node: where[0].split('/')[1], message: `event '${event}' is emitted but nothing waits on it`, severity: 'warning' });
   }
   for (const g of graphs) {
     if (g.kind === 'mission' && !g.meta?.autostart && !refs.missionsStarted.has(g.id)) {

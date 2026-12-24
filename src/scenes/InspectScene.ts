@@ -96,7 +96,7 @@ export class InspectScene extends Phaser.Scene {
 
     this.cursor = this.add.graphics();
     this.tweens.add({ targets: this.cursor, alpha: 0.45, duration: 450, yoyo: true, repeat: -1 });
-    this.messages = new MessageQueue(this);
+    this.messages = new MessageQueue(this, 50);
     showFlowMessages(this, this.messages);
     this.caption.setText(this.text('intro'));
     this.drawCursor();

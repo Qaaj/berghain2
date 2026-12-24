@@ -342,6 +342,32 @@
         "scale": 3,
         "aseprite": "art/street_pingpong.aseprite"
       }
+    },
+    {
+      "id": "bottle",
+      "type": "source.python",
+      "pos": [
+        0,
+        4420
+      ],
+      "params": {
+        "module": "street_life_art",
+        "function": "bottle",
+        "args": ""
+      }
+    },
+    {
+      "id": "bottle_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        4420
+      ],
+      "params": {
+        "path": "public/assets/street/bottle.png",
+        "scale": 3,
+        "aseprite": "art/street_bottle.aseprite"
+      }
     }
   ],
   "edges": [
@@ -472,6 +498,16 @@
       ],
       "to": [
         "pingpong_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "bottle",
+        "image"
+      ],
+      "to": [
+        "bottle_png",
         "image"
       ]
     }

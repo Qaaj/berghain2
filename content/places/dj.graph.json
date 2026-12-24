@@ -36,18 +36,6 @@
       }
     },
     {
-      "id": "greet",
-      "type": "place.say",
-      "pos": [
-        380,
-        160
-      ],
-      "params": {
-        "speaker": "keeper",
-        "vars": []
-      }
-    },
-    {
       "id": "record_bin",
       "type": "place.interact",
       "pos": [
@@ -151,19 +139,20 @@
         "speaker": "target",
         "vars": []
       }
+    },
+    {
+      "id": "greet",
+      "type": "place.talk",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "npc": "dj"
+      }
     }
   ],
   "edges": [
-    {
-      "from": [
-        "dj",
-        "else"
-      ],
-      "to": [
-        "greet",
-        "in"
-      ]
-    },
     {
       "from": [
         "record_bin",
@@ -201,6 +190,16 @@
       ],
       "to": [
         "sofa_look",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "dj",
+        "else"
+      ],
+      "to": [
+        "greet",
         "in"
       ]
     }

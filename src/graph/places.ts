@@ -12,6 +12,9 @@ export const SHARED_TEXT = 'place.shared.';
 // place.inspect: title, intro, and <spot>.look / .use / .take
 export const inspectKey = (place: string, node: string, sub: string) => `place.${place}.${node}.${sub}`;
 
+// machine.step, for a mission or the story: the goal line the HUD shows while it's at that step
+export const stepKey = (machine: string, step: string) => `missions.${machine}.${step}`;
+
 export const euros = (cents: number) => (cents / 100).toFixed(2);
 
 export const variants = (text: string) => text.split('|').map((v) => v.trim());
@@ -25,9 +28,9 @@ export const placeholders = (text: string) => [...text.matchAll(/\{([a-z0-9_]+)\
 
 // --- Targets ---------------------------------------------------------------------------------------------------------
 
-// Markers the scenes handle themselves: where you start, doors and stairs that lead somewhere, the train's stop,
-// burning bins. NPCs with a dialogue graph are talked to in the Talk overlay, not through a place.
-export const NAV_MARKERS = ['start', 'door', 'djdoor', 'ubahn', 'exit', 'train', 'fire'];
+// Markers the scenes handle themselves: where you start, doors and stairs that lead somewhere, burning bins. (The
+// train is the scene's too, but the place graph decides whether you may get on.) NPCs with a dialogue graph are talked to in the Talk overlay, not through a place.
+export const NAV_MARKERS = ['start', 'door', 'djdoor', 'ubahn', 'exit', 'fire'];
 // The OG street people: a sprite frame each, and a greet/reply exchange in the place graph
 export const NPC_ROLES = ['smoker', 'weirdo', 'cop'] as const;
 // Doors that don't lead anywhere (yet): the place graph decides what happens

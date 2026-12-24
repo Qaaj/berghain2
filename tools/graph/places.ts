@@ -83,7 +83,7 @@ export function placeValidator(graphs: Graph[]): (g: Graph) => Problem[] {
       problems.push({ graph: gid, node, field, message, severity });
 
     const maps = Array.isArray(g.meta?.maps) ? (g.meta.maps as string[]) : [];
-    if (!maps.length) warn(`meta.maps lists no level (public/assets/tilemaps/<name>.json), so its interactables aren't cross-checked`);
+    if (!Array.isArray(g.meta?.maps)) warn(`no meta.maps (levels under public/assets/tilemaps/, [] for a scene without one), so its interactables aren't cross-checked`);
     const levels: Exposed[] = [];
     for (const m of maps) {
       const level = readLevel(m, talkers);

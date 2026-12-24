@@ -1,18 +1,18 @@
 {
-  "name": "Pfand with a bottle: the machine pays 25 cents and chapter 2 ends",
+  "name": "The Pfand machine takes every bottle at once, 25 cents each",
   "steps": [
     "boot",
-    "give cigarettes",
-    "expect chapter == 2",
     "interact neukoelln block.bin_black_full",
     "use neukoelln container bottle",
+    "interact neukoelln bottle",
     "interact spati pfand",
-    "says Pfand! +0.25 EUR"
+    "says Pfand! +0.50 EUR"
   ],
   "expect": {
-    "chapter": 3,
-    "money": 25,
-    "inventory": ["cigarettes"],
-    "missions": { "story": "done" }
+    "money": 50,
+    "inventory": [],
+    "missions": {
+      "story": "chapter1"
+    }
   }
 }

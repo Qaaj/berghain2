@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "id": "berghain",
+  "kind": "place",
+  "title": "Inside the Berghain",
+  "notes": "The ending. Nothing to interact with: the Club scene shows these lines one after another over the dance floor.",
+  "meta": {
+    "maps": []
+  },
+  "nodes": [
+    {
+      "id": "enter",
+      "type": "place.enter",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "branches": [
+          {
+            "id": "jule",
+            "when": "done(jule_errand)"
+          },
+          {
+            "id": "dealer",
+            "when": "flag(dealer.customer)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "in_jule",
+      "type": "place.say",
+      "pos": [
+        340,
+        0
+      ],
+      "params": {
+        "text": "place.shared.inside"
+      }
+    },
+    {
+      "id": "in_dealer",
+      "type": "place.say",
+      "pos": [
+        340,
+        200
+      ],
+      "params": {
+        "text": "place.shared.inside"
+      }
+    },
+    {
+      "id": "in_plain",
+      "type": "place.say",
+      "pos": [
+        340,
+        400
+      ],
+      "params": {
+        "text": "place.shared.inside"
+      }
+    },
+    {
+      "id": "jule",
+      "type": "place.say",
+      "pos": [
+        680,
+        0
+      ],
+      "params": {}
+    },
+    {
+      "id": "dealer",
+      "type": "place.say",
+      "pos": [
+        680,
+        200
+      ],
+      "params": {}
+    },
+    {
+      "id": "plain",
+      "type": "place.say",
+      "pos": [
+        680,
+        400
+      ],
+      "params": {}
+    },
+    {
+      "id": "fire",
+      "type": "place.say",
+      "pos": [
+        1020,
+        200
+      ],
+      "params": {}
+    },
+    {
+      "id": "last",
+      "type": "place.say",
+      "pos": [
+        1360,
+        200
+      ],
+      "params": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": [
+        "enter",
+        "branch:jule"
+      ],
+      "to": [
+        "in_jule",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "in_jule",
+        "then"
+      ],
+      "to": [
+        "jule",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "jule",
+        "then"
+      ],
+      "to": [
+        "fire",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "enter",
+        "branch:dealer"
+      ],
+      "to": [
+        "in_dealer",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "in_dealer",
+        "then"
+      ],
+      "to": [
+        "dealer",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "dealer",
+        "then"
+      ],
+      "to": [
+        "fire",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "enter",
+        "else"
+      ],
+      "to": [
+        "in_plain",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "in_plain",
+        "then"
+      ],
+      "to": [
+        "plain",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "plain",
+        "then"
+      ],
+      "to": [
+        "fire",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "fire",
+        "then"
+      ],
+      "to": [
+        "last",
+        "in"
+      ]
+    }
+  ]
+}

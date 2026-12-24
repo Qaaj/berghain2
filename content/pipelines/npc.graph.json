@@ -281,6 +281,110 @@
         "scale": 3,
         "aseprite": ""
       }
+    },
+    {
+      "id": "bouncer_talk",
+      "type": "source.python",
+      "pos": [
+        0,
+        1498
+      ],
+      "params": {
+        "module": "club_art",
+        "function": "bouncer_talk",
+        "args": ""
+      }
+    },
+    {
+      "id": "bouncer_talk_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1498
+      ],
+      "params": {
+        "path": "public/assets/talk/bouncer.png",
+        "scale": 3,
+        "aseprite": "art/npc_bouncer_talk.aseprite"
+      }
+    },
+    {
+      "id": "dj_talk",
+      "type": "source.python",
+      "pos": [
+        0,
+        1838
+      ],
+      "params": {
+        "module": "club_art",
+        "function": "dj_talk",
+        "args": ""
+      }
+    },
+    {
+      "id": "dj_talk_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        1838
+      ],
+      "params": {
+        "path": "public/assets/talk/dj.png",
+        "scale": 3,
+        "aseprite": "art/npc_dj_talk.aseprite"
+      }
+    },
+    {
+      "id": "ticket",
+      "type": "source.python",
+      "pos": [
+        0,
+        2178
+      ],
+      "params": {
+        "module": "club_art",
+        "function": "ticket",
+        "args": ""
+      }
+    },
+    {
+      "id": "ticket_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2178
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_ticket.png",
+        "scale": 3,
+        "aseprite": "art/npc_pickup_ticket.aseprite"
+      }
+    },
+    {
+      "id": "dubplate",
+      "type": "source.python",
+      "pos": [
+        0,
+        2518
+      ],
+      "params": {
+        "module": "club_art",
+        "function": "dubplate",
+        "args": ""
+      }
+    },
+    {
+      "id": "dubplate_png",
+      "type": "out.asset",
+      "pos": [
+        340,
+        2518
+      ],
+      "params": {
+        "path": "public/assets/pickups/pickup_dubplate.png",
+        "scale": 3,
+        "aseprite": "art/npc_pickup_dubplate.aseprite"
+      }
     }
   ],
   "edges": [
@@ -391,6 +495,46 @@
       ],
       "to": [
         "cigarettes_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "bouncer_talk",
+        "image"
+      ],
+      "to": [
+        "bouncer_talk_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "dj_talk",
+        "image"
+      ],
+      "to": [
+        "dj_talk_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "ticket",
+        "image"
+      ],
+      "to": [
+        "ticket_png",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "dubplate",
+        "image"
+      ],
+      "to": [
+        "dubplate_png",
         "image"
       ]
     }

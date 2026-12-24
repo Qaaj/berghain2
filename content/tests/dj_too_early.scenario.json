@@ -1,0 +1,16 @@
+{
+  "name": "The DJ only offers his word once you've been refused",
+  "steps": [
+    "boot",
+    "talk dj: panorama, help",
+    "expect !started(dub_plate)",
+    "talk bouncer: one, bye",
+    "talk dj: help, bye",
+    "expect !started(dub_plate)"
+  ],
+  "expect": {
+    "flags": [
+      "bouncer.met"
+    ]
+  }
+}

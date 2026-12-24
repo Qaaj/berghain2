@@ -1314,6 +1314,14 @@
    "h": 1,
    "id": 1411,
    "group": "markers"
+  },
+  "marker_bottle": {
+   "x": 4,
+   "y": 88,
+   "w": 1,
+   "h": 1,
+   "id": 1412,
+   "group": "markers"
   }
  }
 }

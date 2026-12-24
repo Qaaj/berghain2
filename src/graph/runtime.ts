@@ -1,5 +1,5 @@
 import { cachedEffects, cachedExpr, evaluate, resolveEffect, type Effect, type EvalEnv } from './expr';
-import { sayKey } from './places';
+import { sayKey, stepKey } from './places';
 import type {
   DialogueBranch,
   DialogueChoice,
@@ -15,6 +15,7 @@ import type {
   PlaceInteractParams,
   PlaceSayParams,
   PlaceStep,
+  PlaceTalkParams,
   Registry,
 } from './types';
 
@@ -97,6 +98,11 @@ export class FlowRuntime {
 
   dialogueNpcs() {
     return [...this.graphs.values()].filter((g) => g.kind === 'dialogue').map((g) => g.id);
+  }
+
+  // NPCs a place opens the conversation with (place.talk): they're part of the scenery, not a sprite of their own
+  placeNpcs() {
+    return [...this.graphs.values()].flatMap((g) => g.nodes.filter((n) => n.type === 'place.talk').map((n) => (n.params as PlaceTalkParams).npc ?? ''));
   }
 
   private dialogue(npc: string) {
@@ -251,11 +257,19 @@ export class FlowRuntime {
         out.push({ kind: 'inspect', place: g.id, node: id, art: (node.params as PlaceInspectParams).art ?? '' });
         break;
       }
+      if (node.type === 'place.talk') {
+        const npc = (node.params as PlaceTalkParams).npc ?? '';
+        this.dialogue(npc); // throws when there is none
+        out.push({ kind: 'talk', node: id, npc });
+        break;
+      }
       if (node.type !== 'place.say') break;
       const p = node.params as PlaceSayParams;
-      this.run(p.do, `place:${g.id}`);
-      const vars: Record<string, number> = { money: this.state.money };
+      // Vars first: "+0.75" for the three bottles you had before `do` took them. {money} is what you have after it.
+      const vars: Record<string, number> = {};
       for (const v of p.vars ?? []) if (v.value?.trim()) vars[v.id] = evaluate(cachedExpr(v.value), this.env()) as number;
+      this.run(p.do, `place:${g.id}`);
+      vars.money ??= this.state.money;
       out.push({ kind: 'say', node: id, speaker: p.speaker ?? 'target', key: sayKey(g.id, node), vars, ...(p.ms !== undefined && { ms: p.ms }) });
       id = this.target(g, id, 'then');
     }
@@ -283,6 +297,21 @@ export class FlowRuntime {
   // Game code changed the state directly (picked something up): re-check condition-only exits
   changed() {
     this.settle();
+  }
+
+  // What the player is supposed to be doing: the text key of the step each unfinished machine is at, the story's first
+  goals(): string[] {
+    const active = Object.entries(this.state.missions).filter(([, at]) => at !== 'done' && at !== 'failed');
+    const story = (id: string) => (this.graphs.has(`story:${id}`) ? 0 : 1);
+    return active.sort(([a], [b]) => story(a) - story(b)).map(([id, at]) => stepKey(id, at));
+  }
+
+  // Whether a saved game still fits these graphs: every machine is at a step that exists
+  fits(missions: Record<string, string>) {
+    return Object.entries(missions).every(([id, at]) => {
+      const g = this.machine(id);
+      return !!g && (at === 'done' || at === 'failed' || g.nodes.some((n) => n.id === at && n.type === 'machine.step'));
+    });
   }
 
   private machine(id: string): Graph | undefined {
@@ -373,11 +402,13 @@ export class FlowRuntime {
       case 'give':
         s.inventory.push(e.id);
         break;
-      case 'take': {
-        const i = s.inventory.lastIndexOf(e.id);
-        if (i >= 0) s.inventory.splice(i, 1);
+      case 'take':
+        for (let n = 0; n < e.count; n++) {
+          const i = s.inventory.lastIndexOf(e.id);
+          if (i < 0) break;
+          s.inventory.splice(i, 1);
+        }
         break;
-      }
       case 'pay':
         s.money += e.n;
         break;

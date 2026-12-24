@@ -10,5 +10,11 @@
     "says Is that legal?",
     "interact neukoelln pingpong",
     "says Who's winning?"
-  ]
+  ],
+  "state": {
+    "flags": [
+      "rumour.heard",
+      "drinkers.empties"
+    ]
+  }
 }

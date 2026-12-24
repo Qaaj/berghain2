@@ -364,9 +364,18 @@
         2860
       ],
       "params": {
-        "branches": [],
         "target": "drinkers",
-        "prompt": "prompt.talk"
+        "prompt": "prompt.talk",
+        "branches": [
+          {
+            "id": "rumour",
+            "when": "!flag(rumour.heard)"
+          },
+          {
+            "id": "empties",
+            "when": "!flag(drinkers.empties)"
+          }
+        ]
       }
     },
     {
@@ -403,9 +412,22 @@
         3120
       ],
       "params": {
-        "branches": [],
         "target": "firefolk",
-        "prompt": "prompt.talk"
+        "prompt": "prompt.talk",
+        "branches": [
+          {
+            "id": "swap",
+            "when": "at(dub_plate, fetch) && has(cigarettes)"
+          },
+          {
+            "id": "plate",
+            "when": "at(dub_plate, fetch)"
+          },
+          {
+            "id": "rumour",
+            "when": "!flag(rumour.heard)"
+          }
+        ]
       }
     },
     {
@@ -471,6 +493,158 @@
         "speaker": "target",
         "vars": [],
         "ms": 2600
+      }
+    },
+    {
+      "id": "bottle",
+      "type": "place.interact",
+      "pos": [
+        0,
+        2400
+      ],
+      "params": {
+        "target": "bottle",
+        "prompt": "prompt.pick_up",
+        "else": "give(bottle); message(inventory.bottle, small)"
+      }
+    },
+    {
+      "id": "drinkers_ask",
+      "type": "place.say",
+      "pos": [
+        340,
+        2600
+      ],
+      "params": {
+        "speaker": "player",
+        "ms": 1500
+      }
+    },
+    {
+      "id": "drinkers_rumour",
+      "type": "place.say",
+      "pos": [
+        680,
+        2600
+      ],
+      "params": {
+        "speaker": "target",
+        "ms": 4200,
+        "do": "set(rumour.heard)"
+      }
+    },
+    {
+      "id": "drinkers_offer",
+      "type": "place.say",
+      "pos": [
+        1020,
+        2600
+      ],
+      "params": {
+        "speaker": "target",
+        "ms": 3400,
+        "do": "give(bottle); give(bottle); give(bottle); give(bottle); set(drinkers.empties); message(place.neukoelln.empties, small)"
+      }
+    },
+    {
+      "id": "plate_ask",
+      "type": "place.say",
+      "pos": [
+        340,
+        2900
+      ],
+      "params": {
+        "speaker": "player",
+        "ms": 2600,
+        "text": "place.shared.plate_ask"
+      }
+    },
+    {
+      "id": "plate_fan",
+      "type": "place.say",
+      "pos": [
+        680,
+        2900
+      ],
+      "params": {
+        "speaker": "target",
+        "ms": 3400
+      }
+    },
+    {
+      "id": "plate_swap",
+      "type": "place.say",
+      "pos": [
+        1020,
+        2900
+      ],
+      "params": {
+        "speaker": "player",
+        "ms": 1800,
+        "do": "take(cigarettes)"
+      }
+    },
+    {
+      "id": "plate_got",
+      "type": "place.say",
+      "pos": [
+        1360,
+        2900
+      ],
+      "params": {
+        "speaker": "target",
+        "ms": 3000,
+        "do": "give(dubplate); message(inventory.dubplate, small)"
+      }
+    },
+    {
+      "id": "plate_ask2",
+      "type": "place.say",
+      "pos": [
+        340,
+        3100
+      ],
+      "params": {
+        "speaker": "player",
+        "ms": 2600,
+        "text": "place.shared.plate_ask"
+      }
+    },
+    {
+      "id": "plate_want",
+      "type": "place.say",
+      "pos": [
+        680,
+        3100
+      ],
+      "params": {
+        "speaker": "target",
+        "ms": 3600
+      }
+    },
+    {
+      "id": "fire_ask",
+      "type": "place.say",
+      "pos": [
+        340,
+        3300
+      ],
+      "params": {
+        "speaker": "player",
+        "ms": 1500
+      }
+    },
+    {
+      "id": "fire_rumour",
+      "type": "place.say",
+      "pos": [
+        680,
+        3300
+      ],
+      "params": {
+        "speaker": "target",
+        "ms": 4200,
+        "do": "set(rumour.heard)"
       }
     }
   ],
@@ -587,31 +761,11 @@
     },
     {
       "from": [
-        "drinkers",
-        "else"
-      ],
-      "to": [
-        "drinkers_greet",
-        "in"
-      ]
-    },
-    {
-      "from": [
         "drinkers_greet",
         "then"
       ],
       "to": [
         "drinkers_reply",
-        "in"
-      ]
-    },
-    {
-      "from": [
-        "firefolk",
-        "else"
-      ],
-      "to": [
-        "firefolk_greet",
         "in"
       ]
     },
@@ -642,6 +796,146 @@
       ],
       "to": [
         "pingpong_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "drinkers",
+        "branch:rumour"
+      ],
+      "to": [
+        "drinkers_ask",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "drinkers_ask",
+        "then"
+      ],
+      "to": [
+        "drinkers_rumour",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "drinkers_rumour",
+        "then"
+      ],
+      "to": [
+        "drinkers_offer",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "drinkers",
+        "branch:empties"
+      ],
+      "to": [
+        "drinkers_offer",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "drinkers",
+        "else"
+      ],
+      "to": [
+        "drinkers_greet",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "firefolk",
+        "branch:swap"
+      ],
+      "to": [
+        "plate_ask",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "plate_ask",
+        "then"
+      ],
+      "to": [
+        "plate_fan",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "plate_fan",
+        "then"
+      ],
+      "to": [
+        "plate_swap",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "plate_swap",
+        "then"
+      ],
+      "to": [
+        "plate_got",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "firefolk",
+        "branch:plate"
+      ],
+      "to": [
+        "plate_ask2",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "plate_ask2",
+        "then"
+      ],
+      "to": [
+        "plate_want",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "firefolk",
+        "branch:rumour"
+      ],
+      "to": [
+        "fire_ask",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "fire_ask",
+        "then"
+      ],
+      "to": [
+        "fire_rumour",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "firefolk",
+        "else"
+      ],
+      "to": [
+        "firefolk_greet",
         "in"
       ]
     }

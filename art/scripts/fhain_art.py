@@ -11,6 +11,7 @@ import street_facades as F
 import street_props as P
 from sheet import TileSheet
 from spriteart import ART_DIR, Studio, mix, noise, shade
+from street_plaza import BOTTLE
 
 OUT = os.path.join(ART_DIR, 'tilesets')
 
@@ -175,7 +176,7 @@ def barrier(s):
     s.rect(0, 28, 8, 2, '#5b5a5a'); s.rect(40, 28, 8, 2, '#5b5a5a')
 
 
-MARKERS = [('marker_berghain', 'B', '#9b9b9b')]
+MARKERS = [('marker_berghain', 'B', '#9b9b9b'), BOTTLE]
 
 
 def build():

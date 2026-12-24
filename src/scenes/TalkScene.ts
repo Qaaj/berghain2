@@ -74,7 +74,7 @@ export class TalkScene extends Phaser.Scene {
     this.arrow = this.add.bitmapText(0, 0, FONT, '>', CHOICE_SIZE).setTint(C.Y3).setVisible(false);
     this.hint = this.add.bitmapText(W / 2, H - 26, FONT, '', MessageType.LOCK_ON_PLAYER).setOrigin(0.5, 0).setTint(C.K4);
     this.showHint(!!this.input.gamepad?.total);
-    this.messages = new MessageQueue(this);
+    this.messages = new MessageQueue(this, 50);
     showFlowMessages(this, this.messages);
     this.showWallet();
     // What the conversation's choices do, as it happens: money changing hands and what you come away with

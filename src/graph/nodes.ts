@@ -247,6 +247,17 @@ const placeDefs: NodeTypeDef[] = [
     ],
   },
   {
+    type: 'place.talk',
+    kinds: ['place'],
+    title: 'Talk',
+    category: 'place',
+    color: '#c9b8f0',
+    doc: 'Opens the conversation with `npc` (content/dialogue/<npc>), for someone who is part of the scenery: the bouncer at the door, the DJ behind the counter. NPCs with a marker of their own on the street need no node.',
+    inputs: [FLOW_IN],
+    outputs: [],
+    params: [{ name: 'npc', type: 'string', doc: 'a dialogue graph id' }],
+  },
+  {
     type: 'place.inspect',
     kinds: ['place'],
     title: 'Inspect',

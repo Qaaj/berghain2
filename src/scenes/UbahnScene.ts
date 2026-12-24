@@ -3,11 +3,12 @@ import { config, Depth, FONT, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
 import { markerTarget, NPC_ROLES } from '../graph/places';
-import { enterPlace, flow } from '../systems/content';
+import { enterPlace, flow, onFlowEffect } from '../systems/content';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
 import { NightLight, type LightSource, type Rgb } from '../systems/nightlight';
 import { PlaceScript } from '../systems/place';
+import { autosave } from '../systems/save';
 import { type District } from '../systems/state';
 import { localise } from '../systems/text';
 import { TileLevel } from '../systems/tilelevel';
@@ -150,6 +151,10 @@ export class UbahnScene extends Phaser.Scene {
         return npc ? { x: npc.x + 48, y: npc.y - 6 } : { x: this.player.x + 48, y: this.player.y - 6 };
       },
     });
+    onFlowEffect(this, (e) => {
+      if (e.fn === 'emit' && e.id === 'ubahn.board') this.board();
+    });
+    autosave(this, { station: this.station, arriving: this.arriving });
     // The station's name, bigger when you step off a train
     this.script.play(enterPlace(this, this.messages, PLACE, this.here()));
 
@@ -270,11 +275,10 @@ export class UbahnScene extends Phaser.Scene {
         this.cameras.main.fadeOut(400);
         this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Street', { district: this.station }));
         return true;
+      // Getting on is the place graph's decision (do you have a ticket?); it answers with ubahn.board
       case 'door':
-        this.board();
-        return true;
       case 'content': {
-        const steps = flow.interact(PLACE, zone.target!, this.here());
+        const steps = flow.interact(PLACE, zone.target ?? 'train', this.here());
         if (!steps) return false;
         this.speaking = zone;
         this.script.play(steps);
@@ -284,6 +288,7 @@ export class UbahnScene extends Phaser.Scene {
   }
 
   private board() {
+    if (this.leaving) return;
     this.leaving = true;
     this.player.freeze();
     this.tweens.add({ targets: this.player, alpha: 0, duration: 400 });

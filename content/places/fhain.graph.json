@@ -3,7 +3,7 @@
   "id": "fhain",
   "kind": "place",
   "title": "Friedrichshain",
-  "notes": "Reached by U5. The Berghain is here and you are not getting in yet.",
+  "notes": "Reached by U5. The Berghain is here; the bouncer is part of the building and talks through his dialogue graph.",
   "meta": {
     "maps": [
       "fhain"
@@ -33,19 +33,6 @@
         "branches": [],
         "target": "door.berghain",
         "prompt": "prompt.queue_up"
-      }
-    },
-    {
-      "id": "bouncer",
-      "type": "place.say",
-      "pos": [
-        380,
-        160
-      ],
-      "params": {
-        "speaker": "target",
-        "vars": [],
-        "ms": 2600
       }
     },
     {
@@ -88,19 +75,33 @@
         "ms": 2000,
         "text": "place.shared.smoker_reply"
       }
+    },
+    {
+      "id": "bottle",
+      "type": "place.interact",
+      "pos": [
+        0,
+        2400
+      ],
+      "params": {
+        "target": "bottle",
+        "prompt": "prompt.pick_up",
+        "else": "give(bottle); message(inventory.bottle, small)"
+      }
+    },
+    {
+      "id": "bouncer",
+      "type": "place.talk",
+      "pos": [
+        340,
+        300
+      ],
+      "params": {
+        "npc": "bouncer"
+      }
     }
   ],
   "edges": [
-    {
-      "from": [
-        "berghain",
-        "else"
-      ],
-      "to": [
-        "bouncer",
-        "in"
-      ]
-    },
     {
       "from": [
         "smoker",
@@ -118,6 +119,16 @@
       ],
       "to": [
         "smoker_reply",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "berghain",
+        "else"
+      ],
+      "to": [
+        "bouncer",
         "in"
       ]
     }

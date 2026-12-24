@@ -112,10 +112,16 @@ export interface PlaceInspectParams {
   spots?: InspectSpot[];
 }
 
+// Ends a place script in a conversation (content/dialogue/<npc>), for NPCs who are part of the scenery
+export interface PlaceTalkParams {
+  npc?: string;
+}
+
 // What a place node asks the scene to play, in order (FlowRuntime.enter / interact)
 export type PlaceStep =
   | { kind: 'say'; node: string; speaker: PlaceSpeaker; key: string; vars: Record<string, number>; ms?: number }
-  | { kind: 'inspect'; place: string; node: string; art: string };
+  | { kind: 'inspect'; place: string; node: string; art: string }
+  | { kind: 'talk'; node: string; npc: string };
 
 // --- Registry ------------------------------------------------------------------------------------------------------
 
@@ -128,8 +134,9 @@ export interface RegistryItem {
 export interface Registry {
   items: Record<string, RegistryItem>;
   npcs: Record<string, { notes?: string }>;
-  // Events the game code emits itself (graphs emit their own with emit()); listed so `on` can be checked
-  events: Record<string, { notes?: string }>;
+  // Events between graphs and game code: ones the code emits itself (so `on` can be checked), and with `game: 'hears'`
+  // ones graphs emit for a scene to act on (boarding the train, walking into the club)
+  events: Record<string, { notes?: string; game?: 'emits' | 'hears' }>;
   constants: Record<string, number>;
 }
 

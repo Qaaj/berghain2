@@ -29,7 +29,7 @@ not scene code:
    that don't lead anywhere yet (`door.berghain`), `block.<name>` for tile blocks. `prompt` is the label's text key.
 3. Its branches (`when` conditions, `do` effects) lead to `place.say` bubbles (`speaker` target, player or keeper;
    `ms`; `do` effects as it's said; `vars` shown in euros as `{name}`, `{money}` built in; `then` chains the next
-   bubble) or to a `place.inspect` close-up. Text: `place.<place>.<say node>`, `a|b` picks one at random;
+   bubble), to a `place.talk` conversation or to a `place.inspect` close-up. Text: `place.<place>.<say node>`, `a|b` picks one at random;
    a line another place already says goes under `place.shared.<line>` and the node's `text` points at it.
 4. `npm run graph -- validate` cross-checks the place against the levels in its `meta.maps` (every zone/marker
    handled, every target present), then `simulate 'interact <place> <target>'`.
@@ -104,7 +104,8 @@ expression language.
    and choice ids stable (the text keys use them) and lay out `pos` left to right in ~340px columns.
 3. Text, under `talk.<npc>`: `name`, and per node `line` (`a|b` picks one at random, `{money}` is the wallet) plus one
    key per choice id. The prompt is `interactable.npc.<npc>.action`; given items say `inventory.<item>`.
-4. The street spawns every talker that has a marker. Anywhere else, call `openTalk(this, '<npc>')` from `interact()`.
+4. The street spawns every talker that has a marker. Someone who is already part of the scenery (the bouncer, the DJ)
+   needs no street sprite: lead a `place.interact` to a `place.talk` node with their id.
 
 ## A mission or a chapter step
 
@@ -112,11 +113,11 @@ Missions (`content/missions/<id>.graph.json`) and the chapters (`content/story/s
 `machine.step` nodes run `enter` effects and wait for an exit (`on` an event, `when` a condition, then `do` effects);
 `machine.end` finishes them. The story starts itself; a mission starts from a `start(<id>)` effect, usually a dialogue
 choice. Rule: dialogue does things, missions track things, the story sequences missions; they talk through events and
-flags, never edges across files. Messages are `message(<key>, small|medium|large)`, text under
-`missions.<id>.<step>` or `levels.level1.chapterN`.
+flags, never edges across files. Messages are `message(<key>, small|medium|large)`. Every step
+needs a text `missions.<id>.<step>` (`missions.story.<step>`): it's the goal line in the HUD while it's at that step.
 
-When something you interact with is the trigger (the Pfand machine), the place graph emits the event from a `do`
-(`emit(pfand.returned)`). Only when scene code itself is the trigger, list the event in the registry's `events` and
+When something you interact with is the trigger (the train doors), the place graph emits the event from a `do`
+(`emit(ubahn.board)`). Only when scene code itself is the trigger, list the event in the registry's `events` and
 call `flow.emit('<event>')`; after code changes the inventory or money, call `flow.changed()` so `when` exits
 re-check. Numbers the code and graphs share go in the registry's `constants`. Check everything with
 `npm run graph -- validate` (zero errors) and `simulate`, then play it: `window.flow` and `playerState.missions` show
@@ -125,7 +126,7 @@ where things stand.
 ## State and progress
 
 `systems/state.ts` is the single shared object (`health`, `inventory`, `flags`, `chapter`, `money`, `missions`,
-`streetX`). The story graph sets `chapter`; don't set it from code. Scenes are recreated on every visit, so
+`streetX`, `bottles`), and all of it is saved (`systems/save.ts`; raise its `VERSION` when the shape changes). The story graph sets `chapter`; don't set it from code. Scenes are recreated on every visit, so
 initialise scene fields in `create()`, not in field initialisers. Pickups already taken are skipped by checking
 `playerState.looted` when the scene is built.
 

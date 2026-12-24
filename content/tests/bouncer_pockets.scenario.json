@@ -1,0 +1,35 @@
+{
+  "name": "The bouncer won't have you with full pockets; the bin takes everything",
+  "state": {
+    "flags": [
+      "bouncer.met",
+      "dj.vouched"
+    ],
+    "inventory": [
+      "weed",
+      "weed",
+      "cocaine",
+      "bottle",
+      "ticket"
+    ],
+    "missions": {
+      "story": "back"
+    }
+  },
+  "steps": [
+    "talk bouncer: dirty, bye",
+    "expect count(weed) == 2",
+    "talk bouncer: dirty, bin, now, give, bye",
+    "expect at(story, back)",
+    "talk bouncer: sent, give, in"
+  ],
+  "expect": {
+    "inventory": [
+      "bottle",
+      "ticket"
+    ],
+    "missions": {
+      "story": "done"
+    }
+  }
+}

@@ -252,6 +252,8 @@ export function SimulatePanel() {
       if (s.kind === 'say') {
         const all = variants(textOf(s.key, lang) ?? `(no text for ${s.key})`);
         out.push({ text: `${s.speaker}: “${fillVars(all[0], s.vars)}”${all.length > 1 ? `  (+${all.length - 1})` : ''}${s.ms ? `  ${s.ms}ms` : ''}`, kind: 'say' });
+      } else if (s.kind === 'talk') {
+        out.push({ text: `opens the conversation with ${s.npc}`, kind: 'info' });
       } else {
         out.push({ text: `opens the close-up ${s.node} (inspect_${s.art})`, kind: 'info' });
         setCloseup({ place: p, node: s.node, spots: rt.inspectSpots(p, s.node, hereTags) });

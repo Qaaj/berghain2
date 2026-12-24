@@ -3,7 +3,7 @@
   "id": "spati",
   "kind": "place",
   "title": "Späti",
-  "notes": "The corner shop. Cigarettes on the floor, a Pfand machine, a cat. The shopkeeper is terse and never closes.",
+  "notes": "The corner shop. Cigarettes on the floor for 50 cents, a Pfand machine that takes everything you carry, a cat. The shopkeeper is terse and never closes.",
   "meta": {
     "maps": [
       "building"
@@ -61,7 +61,12 @@
       ],
       "params": {
         "speaker": "keeper",
-        "vars": []
+        "vars": [
+          {
+            "id": "price",
+            "value": "price(cigarettes)"
+          }
+        ]
       }
     },
     {
@@ -94,10 +99,10 @@
         "vars": [
           {
             "id": "deposit",
-            "value": "const(pfand_deposit)"
+            "value": "count(bottle) * const(pfand_deposit)"
           }
         ],
-        "do": "take(bottle); pay(const(pfand_deposit)); emit(pfand.returned)"
+        "do": "pay(count(bottle) * const(pfand_deposit)); take(bottle, count(bottle))"
       }
     },
     {
@@ -212,6 +217,73 @@
         "speaker": "target",
         "vars": []
       }
+    },
+    {
+      "id": "cigarettes",
+      "type": "place.interact",
+      "pos": [
+        0,
+        2000
+      ],
+      "params": {
+        "target": "cigarettes",
+        "prompt": "prompt.buy",
+        "branches": [
+          {
+            "id": "have",
+            "when": "has(cigarettes)"
+          },
+          {
+            "id": "buy",
+            "when": "money >= price(cigarettes)",
+            "do": "charge(price(cigarettes)); give(cigarettes); message(inventory.cigarettes, small)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cig_have",
+      "type": "place.say",
+      "pos": [
+        340,
+        1900
+      ],
+      "params": {
+        "speaker": "keeper"
+      }
+    },
+    {
+      "id": "cig_buy",
+      "type": "place.say",
+      "pos": [
+        340,
+        2100
+      ],
+      "params": {
+        "speaker": "keeper"
+      }
+    },
+    {
+      "id": "cig_broke",
+      "type": "place.say",
+      "pos": [
+        340,
+        2300
+      ],
+      "params": {
+        "speaker": "keeper",
+        "ms": 4200,
+        "vars": [
+          {
+            "id": "price",
+            "value": "price(cigarettes)"
+          },
+          {
+            "id": "deposit",
+            "value": "const(pfand_deposit)"
+          }
+        ]
+      }
     }
   ],
   "edges": [
@@ -292,6 +364,36 @@
       ],
       "to": [
         "magazines_look",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cigarettes",
+        "branch:have"
+      ],
+      "to": [
+        "cig_have",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cigarettes",
+        "branch:buy"
+      ],
+      "to": [
+        "cig_buy",
+        "in"
+      ]
+    },
+    {
+      "from": [
+        "cigarettes",
+        "else"
+      ],
+      "to": [
+        "cig_broke",
         "in"
       ]
     }

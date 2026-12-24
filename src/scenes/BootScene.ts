@@ -3,8 +3,10 @@ import { config, FONT, MessageType } from '../config';
 import { localise } from '../systems/text';
 import { createPlayerAnimations } from '../objects/Player';
 import { newGame } from '../systems/content';
-import { preloadTalkArt } from '../systems/dialogue';
+import { loadGame, resumeGame, type SavedGame } from '../systems/save';
+import { preloadItems, preloadTalkArt } from '../systems/dialogue';
 import { preloadInspectArt } from '../systems/inspect';
+import { PAD_KEYS } from '../systems/overlay';
 import { preloadStreetLife } from '../systems/street';
 import { TileLevel } from '../systems/tilelevel';
 
@@ -28,6 +30,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    if (this.textures.exists('logo')) return; // back here after the ending: it's all loaded
     this.load.setPath('assets/');
     TileLevel.preload(this, 'street');
     TileLevel.preload(this, 'ubahn');
@@ -41,8 +44,7 @@ export class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON('dj', 'tilemaps/dj.json');
     this.load.image('dj_tiles', 'building/dj/dj_tiles.png');
     for (const name of DJ_PROPS) this.load.image(`dj_${name}`, `building/dj/${name}.png`);
-    this.load.image('pickup_bottle', 'pickups/pickup_bottle.png');
-    this.load.image('pickup_cigarettes', 'pickups/pickup_cigarettes.png');
+    preloadItems(this);
     preloadInspectArt(this);
     preloadTalkArt(this);
     this.load.image('spati_fridge', 'building/inside/spati_fridge.png');
@@ -56,7 +58,7 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     createPlayerAnimations(this);
-    this.anims.create({
+    if (!this.anims.exists('burn')) this.anims.create({
       key: 'burn',
       frames: this.anims.generateFrameNumbers('fire_bin', { start: 0, end: 2 }),
       frameRate: 10,
@@ -65,11 +67,12 @@ export class BootScene extends Phaser.Scene {
 
     // A key and a click can both arrive before the street takes over; the story should start once
     let started = false;
-    const start = () => {
+    const start = (saved?: SavedGame) => {
       if (started) return;
       started = true;
+      if (saved) return resumeGame(this, saved);
       newGame();
-      this.scene.start('Street');
+      this.scene.start('Street', { district: 'neukoelln' }); // said out loud: without data a scene keeps its last
     };
     if (config.skipIntro) {
       start();
@@ -78,12 +81,37 @@ export class BootScene extends Phaser.Scene {
 
     const { width, height } = this.scale;
     const logo = this.add.image(width / 2, height / 2 - 150, 'logo').setOrigin(0.5, 0);
-    this.add
-      .bitmapText(width / 2, logo.y + logo.height + 50, FONT, localise(this, 'menu.presskey'), MessageType.LARGE / 1.6)
-      .setOrigin(0.5, 0);
+    const y = logo.y + logo.height + 50;
+    const saved = loadGame();
+    if (saved) return this.menu(y, [['menu.continue', () => start(saved)], ['menu.newgame', () => start()]]);
 
-    this.input.keyboard!.once('keydown', start);
-    this.input.once('pointerdown', start);
-    this.input.gamepad?.once('down', start);
+    this.add.bitmapText(width / 2, y, FONT, localise(this, 'menu.presskey'), MessageType.LARGE / 1.6).setOrigin(0.5, 0);
+    this.input.keyboard!.once('keydown', () => start());
+    this.input.once('pointerdown', () => start());
+    this.input.gamepad?.once('down', () => start());
+  }
+
+  private menu(y: number, items: [key: string, pick: () => void][]) {
+    let at = 0;
+    const labels = items.map(([key, pick], i) =>
+      this.add
+        .bitmapText(this.scale.width / 2, y + i * 40, FONT, localise(this, key), MessageType.LARGE / 1.6)
+        .setOrigin(0.5, 0)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerover', () => select(i))
+        .on('pointerdown', pick),
+    );
+    const select = (i: number) => {
+      at = (i + items.length) % items.length;
+      labels.forEach((l, j) => l.setTint(j === at ? 0xffffff : 0x5b5a5a));
+    };
+    select(0);
+    const press = (code: string) => {
+      if (['ArrowUp', 'KeyW'].includes(code)) select(at - 1);
+      if (['ArrowDown', 'KeyS'].includes(code)) select(at + 1);
+      if (['Enter', 'Space', 'KeyE'].includes(code)) items[at][1]();
+    };
+    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => press(e.code));
+    this.input.gamepad?.on('down', (_pad: Phaser.Input.Gamepad.Gamepad, button: Phaser.Input.Gamepad.Button) => press(PAD_KEYS[button.index] ?? ''));
   }
 }

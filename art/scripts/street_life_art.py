@@ -480,3 +480,17 @@ def pingpong():
         s.rect(ball[f][0], ball[f][1], 2, 2, '#f0ece0')
         out.append(s)
     return sheet(out, 112, RH, 4)
+
+
+def bottle():
+    """An empty somebody left on the pavement: 2 frames, plain and catching the light."""
+    out = []
+    for f in range(2):
+        s = Sprite(6, 11, outline=False)
+        s.rect(2, 0, 2, 4, '#4a7a3a'); s.hline(2, 0, 2, '#c6c754')
+        s.rect(1, 4, 4, 7, '#3a6b32'); s.vline(4, 4, 7, '#274a24'); s.vline(1, 4, 7, '#6aa04e')
+        s.rect(1, 6, 4, 3, '#f0ece0'); s.hline(2, 7, 2, '#d93532')
+        if f:
+            s.rect(1, 1, 3, 1, '#ffffff'); s.vline(2, 0, 4, '#ffffff'); s.set(1, 4, '#ffffff'); s.set(1, 5, '#ffffff')
+        out.append(s)
+    return sheet(out, 6, 11, 2)

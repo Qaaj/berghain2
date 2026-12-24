@@ -3,12 +3,13 @@ import { config, Depth, MessageType } from '../config';
 import { Hud } from '../objects/Hud';
 import { Player } from '../objects/Player';
 import { BLOCK_PREFIX, CLOSED_DOORS, markerTarget, NPC_ROLES } from '../graph/places';
-import { enterPlace, flow } from '../systems/content';
+import { enterPlace, flow, onFlowEffect } from '../systems/content';
 import { openTalk } from '../systems/dialogue';
 import { Controls } from '../systems/input';
 import { MessageQueue, PlayerNotification, SpeechBubble } from '../systems/messages';
 import { NightLight } from '../systems/nightlight';
 import { PlaceScript } from '../systems/place';
+import { autosave } from '../systems/save';
 import { playerState, resetPlayer, type District } from '../systems/state';
 import { StreetLife } from '../systems/street';
 import type { Cat } from '../systems/street/animals';
@@ -38,6 +39,7 @@ interface Interactable {
   target?: string; // place.interact target (src/graph/places.ts)
   at?: Phaser.GameObjects.Sprite; // who answers for it, when it has a sprite
   loot?: string; // for close-ups: which copy of the object, so its contents are remembered
+  bottle?: string; // an empty standing about, by its spot
   cat?: Cat; // walks about, and its spot with it
   talker?: string; // an NPC you can have a conversation with (systems/dialogue.ts)
 }
@@ -215,6 +217,19 @@ export class StreetScene extends Phaser.Scene {
       content(markerTarget('cat', []), { x: cat.sprite.x - 50, width: 100, at: cat.sprite, cat });
     }
 
+    // Empties go behind even the cat, for the same reason
+    for (const { id, sprite } of this.life.bottles.spots) content('bottle', { x: sprite.x - 36, width: 72, at: sprite, bottle: id });
+
+    // The bouncer nodded: once the conversation closes, you walk in
+    let expected = false;
+    onFlowEffect(this, (e) => {
+      if (e.fn === 'emit' && e.id === 'berghain.entered') expected = true;
+    });
+    const resumed = () => expected && this.enterClub();
+    this.events.on(Phaser.Scenes.Events.RESUME, resumed);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, resumed));
+    autosave(this, { district: this.district });
+
     // The place's arrival messages (welcome and level name), then the story's first chapter waiting to be shown
     this.script.play(enterPlace(this, this.messages, place));
 
@@ -228,6 +243,7 @@ export class StreetScene extends Phaser.Scene {
     this.player.tick(this.controls);
     this.weather.update(delta);
     this.life.update(delta);
+    if (this.district === 'neukoelln' && this.player.alpha === 1) playerState.streetX = this.player.x; // a saved game continues here
     // Talkers are drawn facing left; they keep an eye on you
     for (const npc of this.talkers) npc.setFlipX(this.player.x > npc.x);
     this.notification.follow(this.player.body);
@@ -292,6 +308,7 @@ export class StreetScene extends Phaser.Scene {
     if (!steps) return false;
     this.speaking = target;
     target.cat?.pet();
+    if (target.bottle) this.life.bottles.take(target.bottle);
     // When you say something yourself you stop and talk until the exchange is over
     if (steps.some((s) => s.kind === 'say' && s.speaker === 'player')) {
       p.freeze();
@@ -300,6 +317,15 @@ export class StreetScene extends Phaser.Scene {
     }
     this.script.play(steps, target.loot);
     return true;
+  }
+
+  private enterClub() {
+    const p = this.player;
+    p.freeze();
+    p.play('go_inside');
+    this.tweens.add({ targets: p, alpha: 0, delay: 250, duration: 500 });
+    this.cameras.main.fadeOut(1200);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Club'));
   }
 
   // OG player_death_command

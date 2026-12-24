@@ -5,7 +5,7 @@ import { FlowRuntime } from '../graph/runtime';
 import { fillVars, variants } from '../graph/places';
 import type { Graph, MessageSize, PlaceStep, Registry } from '../graph/types';
 import type { MessageQueue } from './messages';
-import { playerState } from './state';
+import { playerState, setState } from './state';
 import { localise } from './text';
 
 // The story, missions, conversations and places under content/ (docs/content-graphs.md), run by one FlowRuntime over
@@ -103,7 +103,7 @@ export function onFlowEffect(scene: Phaser.Scene, listener: Listener) {
 }
 
 export function newGame() {
-  playerState.missions = {};
+  setState();
   flow.boot();
 }
 

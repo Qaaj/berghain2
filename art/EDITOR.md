@@ -73,6 +73,7 @@ markers of the same kind merge into one wider zone.
 | **F** fire | a burning bin (hurts) | |
 | **K** cat | a cat you can pet | |
 | **B / D / P / F** in the last row of the sheet | the plaza's regulars: busker, two drinkers (put a `bench` under them, 2 tiles), ping-pong players (on the middle tile of a `pingpong_table`), people round a burning bin (one row above its **F** fire marker; they stand on the pavement anyway) | |
+| **E** in the last row of the sheet | a spot where people leave empty bottles (both streets); keep it clear of doors and people | |
 
 ## 4. Export and import into the game
 

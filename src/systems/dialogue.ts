@@ -10,17 +10,21 @@ import { openOverlay } from './overlay';
 //   talk.<npc>.<node>.<choice id>  what you answer
 //   talk.<npc>.paid                shown when they hand you money ({money}), for NPCs whose choices pay()
 // To add a talking NPC: art in art/scripts/npc_art.py (street sprite npc/<npc>.png, close-up talk/<npc>.png), the
-// npc in content/registry.json, a dialogue graph, a marker_<npc> tile on the street, and the text.
+// npc in content/registry.json, a dialogue graph, a marker_<npc> tile on the street, and the text. Someone who is part
+// of the scenery already (the bouncer, the DJ) needs no street sprite or marker: a place.talk node opens the
+// conversation.
 
 export function preloadTalkArt(scene: Phaser.Scene) {
+  const scenery = flow.placeNpcs();
   for (const npc of flow.dialogueNpcs()) {
-    scene.load.spritesheet(`npc_${npc}`, `npc/${npc}.png`, { frameWidth: 96, frameHeight: 96 });
+    if (!scenery.includes(npc)) scene.load.spritesheet(`npc_${npc}`, `npc/${npc}.png`, { frameWidth: 96, frameHeight: 96 });
     scene.load.image(`talk_${npc}`, `talk/${npc}.png`);
   }
-  // Things you can buy in a conversation get a HUD icon (pickups/pickup_<item>.png)
-  for (const [item, def] of Object.entries(flow.registry.items)) {
-    if (def.price !== undefined) scene.load.image(`pickup_${item}`, def.icon ?? `pickups/pickup_${item}.png`);
-  }
+}
+
+// Everything you can carry has an icon (pickups/pickup_<item>.png)
+export function preloadItems(scene: Phaser.Scene) {
+  for (const [item, def] of Object.entries(flow.registry.items)) scene.load.image(`pickup_${item}`, def.icon ?? `pickups/pickup_${item}.png`);
 }
 
 // Opens the conversation with `npc` over the calling scene, which pauses until you walk away

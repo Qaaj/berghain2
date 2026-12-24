@@ -100,4 +100,6 @@ def build():
     for x in range(BH + 12, BH + 15):        # the steel door is at native x 200..236 in the block
         L.put('markers', 'marker_berghain', x, 12)
     L.put('markers', 'marker_smoker', BH + 8, 12)
+    for x in (6, 20, 27, BH + 1, BH + 4, BH + 10, BH + 19, BH + 23, BH + 30):     # empties, most of them along the queue
+        L.put('markers', 'marker_bottle', x, 12)
     return L

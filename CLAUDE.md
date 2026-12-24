@@ -3,7 +3,9 @@
 A pixel-art side-scroller set in Neukölln (Berlin), rebuilt in **Phaser 4 + TypeScript + Vite**. The 2015 original
 (Phaser 2 + Soma.js) lives untouched in `OG/` as a reference: read it, never edit it.
 
-Chapter 1 goal: get cigarettes (Späti) → chapter 2: get money (return a bottle at the Pfand machine).
+The goal is to get into the Berghain in one night: collect bottles for Pfand and buy cigarettes at the Späti → hear on
+the plaza where everybody is → buy a night ticket and get refused at the door → win the record shop DJ's word by getting
+his dub plate back from the people at the fire → get past the bouncer with empty pockets → the ending (`Club`).
 
 ## Commands
 
@@ -24,25 +26,29 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
 
 ## How it fits together
 
-- `src/scenes/` — `Boot` (preload, title) → `Street` ⇄ `Building` (Späti, record shop) and `Street` ⇄ `Ubahn`.
+- `src/scenes/` — `Boot` (preload, title, continue or new game) → `Street` ⇄ `Building` (Späti, record shop) and `Street` ⇄ `Ubahn`.
   `Inspect` is an overlay over any of them: the close-up of something you look into (the street container), with
   hotspots to read or take items from (`place.inspect` nodes; `src/systems/inspect.ts` is the plumbing). `Talk` is the
-  same kind of overlay for NPCs you can have a branching conversation with (buy things, get remembered). Both
-  talkers are on the Neukölln street: the dealer, and Jule, who fronts you a tenner to buy her weed from him and tips
-  you a fiver when you bring it back.
+  same kind of overlay for NPCs you can have a branching conversation with (buy things, get remembered): on the
+  Neukölln street the dealer, and Jule, who fronts you a tenner to buy her weed from him and tips you a fiver when you
+  bring it back; the DJ and the bouncer are part of the scenery, and a `place.talk` node opens theirs. `Club` is the
+  ending: it plays the lines of the `berghain` place over a dance floor and goes back to the title.
+- `systems/save.ts` keeps one saved game (all of `playerState` and which scene you're in) in local storage; scenes call
+  `autosave()` when they start. Raise its `VERSION` when `playerState` changes shape; a save whose missions no longer fit
+  the graphs is ignored.
 - Story, missions, conversations and places are JSON graphs under `content/` (`story/`, `missions/`, `dialogue/<npc>`,
   `places/<place>`, plus `registry.json` for items with prices, NPCs, game events and constants), interpreted at
   runtime by `src/graph/` (design: `docs/content-graphs.md`). `systems/content.ts` runs them over `playerState` as one
   `flow`: game code calls `flow.changed()` after it touches the inventory or wallet; graph messages show in the scene
   in front. Editing a graph hot-swaps it in `npm run dev` without losing state.
 - Every location has a place graph (`neukoelln`, `fhain`, `spati`, `dj`, `ubahn` for both platforms): its arrival
-  messages and what every interactable says and does (the Pfand machine pays and emits `pfand.returned`, the record bin
+  messages and what every interactable says and does (the Pfand machine pays for all your bottles, the record bin
   shows a price, the street people answer). Scenes only find interactables (zones, markers, blocks; naming in
   `src/graph/places.ts`), ask `flow.interact(place, target)` and play the bubbles (`systems/place.ts`); doors, stairs
   and the train stay scene code. No player-facing content branches in scenes.
   `Street` takes `{district: 'neukoelln' | 'fhain'}` and `Ubahn` takes `{station, arriving}`: boarding the train
-  plays a ride inside the carriage and arrives at the other station (Neukölln U7 ⇄ Friedrichshain U5), whose
-  stairs lead up to that district's street. Friedrichshain has the Berghain (door marker `berghain`, not enterable yet).
+  (the place graph wants a ticket first, then emits `ubahn.board`) plays a ride inside the carriage and arrives at the other station (Neukölln U7 ⇄ Friedrichshain U5), whose
+  stairs lead up to that district's street. Friedrichshain has the Berghain (door marker `berghain`: the bouncer's conversation emits `berghain.entered`).
 - `src/systems/tilelevel.ts` loads levels made in the **Sprite Fusion tilemap editor**: layer names decide
   behaviour (`far` half-speed parallax, `ground` etc. with the `collider` flag are solid, `markers` spawn entities,
   `front*` draws over the player). See `art/EDITOR.md`.
@@ -57,11 +63,13 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
 - `src/systems/street/` is what goes on in both streets by itself: passers-by (umbrellas when it rains, in and out of
   doors), cars that stop for the traffic light, cyclists, pigeons at the litter, a rat between the bins, the cat that
   follows you once petted, the plaza's regulars (busker, drinkers, ping-pong, people at the fire; `regulars.ts`, markers
-  of the same name; most go home when it rains), windows that switch on and off, steam, the Döner spit. It is scenery: no missions,
+  of the same name; most go home when it rains), empty bottles to collect (`bottles.ts`, `bottle` markers; a new one
+  turns up some time after you take one), windows that switch on and off, steam, the Döner spit. It is scenery: no missions,
   nothing that blocks or hurts, and what the regulars and the cat say is in the place graph. It places itself from the level's tile blocks and markers, so level changes need no
   code. A sprite given to `night.addCharacter` or a light from `night.add` that goes away before the scene does must be
   taken back with `removeCharacter` / `remove`.
-- `src/objects/Player.ts` — ground/jump/inside/zombie states. `Hud`, `systems/messages.ts` (title messages, prompts,
+- `src/objects/Player.ts` — ground/jump/inside/zombie states. `Hud` (its goal lines are the text of the step the story
+  and each open mission are at, `missions.<id>.<step>`), `systems/messages.ts` (title messages, prompts,
   speech bubbles), `systems/input.ts`, `systems/text.ts` (localisation from `public/assets/localisation/data.json`),
   `systems/state.ts` (shared player state, including `missions`: where the story and each mission are).
 - The Späti interior (`Building`) is laid out by `art/scripts/build_spati_map.py` (props by foot position,
@@ -100,7 +108,7 @@ localisation) or `art/tilesets/` that no pipeline owns.
 |---|---|---|
 | `art/tilesets/*` (kits, catalogs, `*_guide.png`), `art/*.aseprite` | pipelines `street`, `fhain`, `ubahn` (both stations, themed), `spati`, `dj`, `inspect` over `street_art.py`, `fhain_art.py`, `ubahn_art.py`, `spati_art.py`, `dj_art.py`, `inspect_art.py` | the PNG/JSON; change the script or graph (or the `.aseprite` and accept a regenerate will overwrite it); `art/pickup_{bottle,cigarettes}.aseprite` and `art/spati_fridge.aseprite` are hand-drawn sources: edit those |
 | `public/assets/building/spati/*`, `public/assets/ubahn/*`, `public/assets/inspect/*` | same | |
-| `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule}.png`, `public/assets/pickups/pickup_{weed,ketamine,cocaine,heroin,poppers}.png`, `art/npc_*.aseprite` | pipeline `npc` over `npc_art.py` (the talking NPCs: street sprites, conversation close-ups, what the dealer sells) | the PNGs |
+| `public/assets/npc/{dealer,jule}.png`, `public/assets/talk/{dealer,jule,bouncer,dj}.png`, `public/assets/pickups/pickup_{weed,ketamine,cocaine,heroin,poppers,ticket,dubplate}.png`, `art/npc_*.aseprite` | pipeline `npc` over `npc_art.py` (the dealer, Jule, what he sells) and `club_art.py` (the bouncer and the DJ, the ticket, the dub plate) | the PNGs |
 | `public/assets/street/*`, `art/street_*.aseprite` | pipeline `street_life` over `street_life_art.py` (sheets of equal frames facing right; frame order must match `src/systems/street/`) | the PNGs |
 | `public/assets/pickups/pickup_{bottle,cigarettes}.png`, `public/assets/building/inside/spati_fridge.png` | pipelines `npc`, `spati` from the hand-drawn `.aseprite` | the PNGs |
 | `public/assets/{punker,npc,fire_bin,logo}.png`, `public/assets/fonts/*` | pipeline `og` from `art/source/og/` | the copies |
