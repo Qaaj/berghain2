@@ -66,8 +66,8 @@ npm run import-map -- street ~/Downloads/map.zip   # keep a Sprite Fusion export
   `night.add({...})` lights in the scene, and `night.addCharacter(sprite)` lights a character: slightly brighter than
   the walls, with the side facing a lamp catching its light, always inside the silhouette (no outlines). It needs
   WebGL; without it `NightLight.create` returns null and the game is just evenly lit.
-- `src/systems/street/` is what goes on in both streets by itself: passers-by (umbrellas when it rains, in and out of
-  doors), cars that stop for the traffic light, cyclists, pigeons at the litter, a rat between the bins, the cat that
+- `src/systems/street/` is what goes on in both streets by itself: passers-by (umbrellas when it rains, into doors; people
+  only ever appear outside the view), cars that stop for the traffic light, cyclists, pigeons at the litter, a rat between the bins, the cat that
   follows you once petted, the plaza's regulars (busker, drinkers, ping-pong, people at the fire; `regulars.ts`, markers
   of the same name; most go home when it rains), empty bottles to collect (`bottles.ts`, `bottle` markers; a new one
   turns up some time after you take one), windows that switch on and off, steam, the Döner spit. It is scenery: no missions,

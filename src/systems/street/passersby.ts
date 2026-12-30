@@ -7,7 +7,6 @@ export const STAND = 8;
 // A foot on the ground moves back this many px per frame, so walking at this rate doesn't look like skating
 const PX_PER_FRAME = 7.5;
 const DEPTH = 6.5; // behind the people who have something to say
-const PLAYER_HALF = 48;
 
 // In sheet order. Speed in px/s; the player walks at 200.
 const PEOPLE = [
@@ -19,6 +18,7 @@ const PEOPLE = [
   { speed: 125, stops: 0.02 }, // headphones on
 ];
 const DOG_AHEAD = 66;
+const OUTSIDE = 110; // how far out of view people start, dog and all
 
 interface Walker {
   look: number;
@@ -33,8 +33,8 @@ interface Walker {
   dog?: { sprite: Phaser.GameObjects.Sprite; lead: Phaser.GameObjects.Graphics };
 }
 
-// People on their way somewhere: along the street, or out of and into the shops and the U-Bahn. There are only ever a
-// few, around the player; they come from outside the view or through a door.
+// People on their way somewhere: along the street, or into the shops and the U-Bahn. There are only ever a few, around
+// the player, and they always walk in from outside the view: nobody appears while you're looking.
 export class Passersby {
   private walkers: Walker[] = [];
   private doors: number[];
@@ -46,17 +46,17 @@ export class Passersby {
   }
 
   update(dt: number) {
-    const { scene, weather, player } = this.street;
+    const { scene, weather } = this.street;
     const cam = scene.cameras.main;
-    const [left, right] = [cam.scrollX, cam.scrollX + cam.width];
+    // On a scene's first frame the camera hasn't been kept inside the level yet
+    const left = cam.clampX(cam.scrollX);
+    const right = left + cam.width;
     const raining = weather.kind === 'rain';
 
     if (!this.seeded) {
       this.seeded = true;
-      for (let i = 0; i < 3; i++) {
-        const x = Phaser.Math.Between(left + 60, right - 60);
-        if (Math.abs(x - player.x - PLAYER_HALF) > 100) this.add(x, raining);
-      }
+      // Already on their way, so the street isn't empty for long
+      for (let i = 0; i < 3; i++) this.arrive(left, right, raining, Phaser.Math.Between(0, 250));
     }
     this.next -= dt;
     if (this.next <= 0) {
@@ -72,20 +72,15 @@ export class Passersby {
     });
   }
 
-  private arrive(left: number, right: number, raining: boolean) {
-    const doors = this.doors.filter((x) => x > left + 40 && x < right - 40);
-    if (doors.length && Math.random() < 0.3) {
-      this.add(Phaser.Utils.Array.GetRandom(doors), raining)?.sprite.setAlpha(0.01); // fades in, out of the doorway
-      return;
-    }
+  private arrive(left: number, right: number, raining: boolean, further = 0) {
     const fromLeft = Math.random() < 0.5;
-    this.add(fromLeft ? left - 110 : right + 110, raining, fromLeft ? 1 : -1);
+    this.add(fromLeft ? left - OUTSIDE - further : right + OUTSIDE + further, raining, fromLeft ? 1 : -1);
   }
 
-  private add(x: number, umbrella: boolean, dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1): Walker | null {
+  private add(x: number, umbrella: boolean, dir: 1 | -1) {
     const { scene, night, ground } = this.street;
     const free = PEOPLE.map((_, i) => i).filter((i) => !this.walkers.some((w) => w.look === i));
-    if (!free.length) return null;
+    if (!free.length) return;
     const look = Phaser.Utils.Array.GetRandom(free);
     const sprite = scene.add.sprite(x, ground, 'street_passersby', look * COLUMNS * 2 + STAND).setOrigin(0.5, 1).setDepth(DEPTH + look * 0.05);
     night?.addCharacter(sprite);
@@ -98,7 +93,6 @@ export class Passersby {
       w.dog = { sprite: dog, lead: scene.add.graphics().setDepth(sprite.depth + 0.015) };
     }
     this.walkers.push(w);
-    return w;
   }
 
   private remove(w: Walker) {

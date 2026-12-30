@@ -4,7 +4,7 @@ import { Depth } from '../../config';
 
 // The people who hang out on the plaza, each group one sprite standing at its marker: a busker, two friends on a
 // bench, whoever is warming up at the burning bin, a game of ping-pong. When it rains the ones with something to lose
-// pack up, and they're back when it's dry. What they say when you talk to them is in the place graph (their target is
+// pack up, and once it's dry they're back the next time you come by, never while you're looking. What they say when you talk to them is in the place graph (their target is
 // the marker's name).
 const PX = 3;
 const FADE_S = 0.8;
@@ -56,11 +56,14 @@ export class Regulars {
 
   update(dt: number) {
     const raining = this.street.weather.kind === 'rain';
+    const view = this.street.scene.cameras.main.worldView;
     for (const g of this.groups) {
       const kind = KINDS[g.marker];
       g.t += dt;
-      const here = kind.allWeather || !raining;
-      const alpha = Phaser.Math.Clamp(g.sprite.alpha + (here ? dt : -dt) / FADE_S, 0, 1);
+      const half = g.sprite.displayWidth / 2 + 50;
+      const seen = g.sprite.x + half > view.left && g.sprite.x - half < view.right;
+      const here = kind.allWeather || (!raining && (g.sprite.visible || !seen));
+      const alpha = here && !seen ? 1 : Phaser.Math.Clamp(g.sprite.alpha + (here ? dt : -dt) / FADE_S, 0, 1);
       g.sprite.setAlpha(alpha).setVisible(alpha > 0).setFrame(kind.frame(g.t));
       if (g.notes) g.notes.emitting = here;
     }
